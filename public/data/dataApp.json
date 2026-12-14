@@ -3043,8 +3043,12 @@
       "module_id": "linux-fondamentaux",
       "sous_module_id": "linux-arborescence",
       "difficulte": "intermediaire",
-      "enonce": "Tu es dans /var/log. Où t'emmène la commande cd ../lib ?",
+      "enonce": "Que va afficher le dernier pwd ?",
       "astuce": "Remplacez .. par le dossier parent, puis ajoutez la suite du chemin.",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ pwd\n/var/log\n$ cd ../lib\n$ pwd"
+      },
       "choix": [
         {
           "id": "a",
@@ -3770,6 +3774,10 @@
       "sous_module_id": "linux-services",
       "difficulte": "intermediaire",
       "enonce": "Un service refuse de démarrer. Quelle première étape de diagnostic est la plus utile ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ sudo systemctl start api\nJob for api.service failed because the control process exited with error code.\nSee \"systemctl status api.service\" and \"journalctl -xeu api.service\" for details."
+      },
       "choix": [
         {
           "id": "a",
@@ -3834,6 +3842,10 @@
       "sous_module_id": "linux-arborescence",
       "difficulte": "avance",
       "enonce": "Un disque est plein alors que du -sh /* ne trouve pas les gigaoctets manquants. Quelle est la cause la plus probable ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ df -h /\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        50G   50G     0 100% /\n$ sudo du -sh /* 2>/dev/null | sort -h | tail -3\n2.1G    /usr\n3.4G    /home\n6.0G    /var"
+      },
       "choix": [
         {
           "id": "a",
@@ -3964,6 +3976,10 @@
       "difficulte": "intermediaire",
       "enonce": "Un script lancé par cron échoue avec « config.yml: No such file », alors qu'il marche quand tu le lances depuis son dossier. Pourquoi ?",
       "astuce": "Demande-toi depuis quel dossier le script démarre quand ce n'est pas toi qui le lances.",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ crontab -l\n*/5 * * * * /opt/app/sync.sh\n$ cat /opt/app/sync.sh\n#!/bin/bash\ncurl -s -X POST -d @config.yml https://api.exemple.fr/sync"
+      },
       "choix": [
         {
           "id": "a",
@@ -4088,6 +4104,10 @@
       "sous_module_id": "linux-droits",
       "difficulte": "debutant",
       "enonce": "Le script deploy.sh a les droits -rw-r--r--. Que se passe-t-il quand tu tapes ./deploy.sh ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ ls -l deploy.sh\n-rw-r--r-- 1 alice dev 412 déc. 14 09:20 deploy.sh\n$ ./deploy.sh"
+      },
       "choix": [
         {
           "id": "a",
@@ -4121,6 +4141,10 @@
       "difficulte": "intermediaire",
       "enonce": "Alice a le droit w sur rapport.txt, mais pas sur le dossier qui le contient. Que peut-elle faire ?",
       "astuce": "Un dossier, c'est une liste de noms. Qui a le droit de modifier cette liste ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ls -ld /srv/rapports\ndr-xr-xr-x 2 bob dev 4096 déc. 14 09:00 /srv/rapports\n$ ls -l /srv/rapports/rapport.txt\n-rw-rw-r-- 1 bob dev  812 déc. 14 09:00 rapport.txt\n$ id alice\nuid=1002(alice) gid=1002(alice) groupes=1002(alice),1005(dev)"
+      },
       "choix": [
         {
           "id": "a",
@@ -4151,7 +4175,11 @@
       "module_id": "linux-fondamentaux",
       "sous_module_id": "linux-droits",
       "difficulte": "intermediaire",
-      "enonce": "Ta clé d'API est dans ~/.config/app/token. Quels droits lui donner ?",
+      "enonce": "Ta clé d'API a ces droits. Quels droits lui donner ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ls -l ~/.config/app/token\n-rw-r--r-- 1 alice alice 64 déc. 14 09:12 /home/alice/.config/app/token"
+      },
       "choix": [
         {
           "id": "a",
@@ -4308,7 +4336,11 @@
       "module_id": "linux-fondamentaux",
       "sous_module_id": "linux-services",
       "difficulte": "intermediaire",
-      "enonce": "Ton service redémarre en boucle et systemd finit par l'arrêter avec « start request repeated too quickly ». Que comprendre ?",
+      "enonce": "Que comprendre de cet état ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ systemctl status api\n× api.service - API interne\n     Loaded: loaded (/etc/systemd/system/api.service; enabled)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 09:41:07 CET\n    Process: 2214 ExecStart=/opt/api/bin/api (code=exited, status=1/FAILURE)\ndéc. 14 09:41:07 srv1 systemd[1]: api.service: Start request repeated too quickly.\ndéc. 14 09:41:07 srv1 systemd[1]: api.service: Failed with result 'exit-code'."
+      },
       "choix": [
         {
           "id": "a",
@@ -4340,7 +4372,11 @@
       "module_id": "linux-fondamentaux",
       "sous_module_id": "linux-services",
       "difficulte": "avance",
-      "enonce": "Ton application doit démarrer seulement quand le réseau est vraiment prêt. Que mets-tu dans la section [Unit] de son fichier d'unité ?",
+      "enonce": "Ton application démarre avant que le réseau soit prêt avec ce fichier d'unité. Que mettre dans la section [Unit] ?",
+      "extrait": {
+        "langage": "ini",
+        "code": "[Unit]\nDescription=API interne\nAfter=network.target\n\n[Service]\nExecStart=/opt/api/bin/api\n\n[Install]\nWantedBy=multi-user.target"
+      },
       "choix": [
         {
           "id": "a",
@@ -4559,7 +4595,11 @@
       "module_id": "linux-parcours",
       "sous_module_id": "lp-texte",
       "difficulte": "intermediaire",
-      "enonce": "Que produit grep ERROR app.log | sort | uniq -c ?",
+      "enonce": "Que produit la commande grep ERROR app.log | sort | uniq -c sur ce fichier ?",
+      "extrait": {
+        "langage": "log",
+        "code": "2026-12-14 09:01 ERROR db timeout\n2026-12-14 09:02 INFO requête OK\n2026-12-14 09:03 ERROR db timeout\n2026-12-14 09:04 ERROR cache miss"
+      },
       "choix": [
         {
           "id": "a",
@@ -4719,6 +4759,10 @@
       "sous_module_id": "lp-admin",
       "difficulte": "intermediaire",
       "enonce": "Pourquoi écrire usermod -aG docker alice plutôt que usermod -G docker alice ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ id alice\nuid=1002(alice) gid=1002(alice) groupes=1002(alice),27(sudo),1005(dev)\n$ sudo usermod -G docker alice\n$ id alice\nuid=1002(alice) gid=1002(alice) groupes=1002(alice),998(docker)"
+      },
       "choix": [
         {
           "id": "a",
@@ -4814,6 +4858,10 @@
       "sous_module_id": "lp-admin",
       "difficulte": "avance",
       "enonce": "Un serveur refuse sudo à bob alors qu'il est dans le groupe sudo depuis une minute. Que faut-il faire en premier ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ getent group sudo\nsudo:x:27:alice,bob\n# Dans la session de bob, ouverte avant l'ajout :\n$ id\nuid=1003(bob) gid=1003(bob) groupes=1003(bob)"
+      },
       "choix": [
         {
           "id": "a",
@@ -4969,7 +5017,11 @@
       "module_id": "linux-parcours",
       "sous_module_id": "lp-ssh",
       "difficulte": "intermediaire",
-      "enonce": "SSH refuse la clé avec « UNPROTECTED PRIVATE KEY FILE ». Que faut-il faire ?",
+      "enonce": "SSH refuse la clé avec ce message. Que faut-il faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/alice/.ssh/id_ed25519' are too open.\nThis private key will be ignored."
+      },
       "choix": [
         {
           "id": "a",
@@ -5001,7 +5053,11 @@
       "module_id": "linux-parcours",
       "sous_module_id": "lp-ssh",
       "difficulte": "avance",
-      "enonce": "Pour sécuriser un serveur exposé, quelle combinaison de réglages de sshd_config est recommandée ?",
+      "enonce": "Ce serveur est exposé sur Internet avec ce sshd_config. Quelle combinaison de réglages est recommandée ?",
+      "extrait": {
+        "langage": "ini",
+        "code": "Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\nPubkeyAuthentication yes"
+      },
       "choix": [
         {
           "id": "a",
@@ -5128,6 +5184,10 @@
       "sous_module_id": "lp-texte",
       "difficulte": "intermediaire",
       "enonce": "Tu tapes ./script.sh > sortie.log mais les messages d'erreur s'affichent quand même à l'écran. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ cat script.sh\n#!/bin/bash\necho \"Début\"\nls /dossier-absent\n$ ./script.sh > sortie.log\nls: cannot access '/dossier-absent': No such file or directory"
+      },
       "choix": [
         {
           "id": "a",
@@ -5160,6 +5220,10 @@
       "difficulte": "intermediaire",
       "enonce": "Dans access.log, l'adresse IP est le premier champ. Comment afficher les 5 IP qui font le plus de requêtes ?",
       "astuce": "Décompose : extraire, regrouper, compter, trier, garder le haut.",
+      "extrait": {
+        "langage": "log",
+        "code": "203.0.113.4 - - [14/Dec/2026:09:12:01 +0100] \"GET /api/users HTTP/1.1\" 200 512\n198.51.100.7 - - [14/Dec/2026:09:12:02 +0100] \"GET / HTTP/1.1\" 200 1024\n203.0.113.4 - - [14/Dec/2026:09:12:03 +0100] \"POST /api/login HTTP/1.1\" 401 64"
+      },
       "choix": [
         {
           "id": "a",
@@ -5660,7 +5724,11 @@
       "module_id": "linux-parcours",
       "sous_module_id": "lp-ssh",
       "difficulte": "intermediaire",
-      "enonce": "SSH affiche « REMOTE HOST IDENTIFICATION HAS CHANGED ». Quelle réaction est la bonne ?",
+      "enonce": "SSH affiche ceci en te connectant à un serveur connu. Quelle réaction est la bonne ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nIT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!\nHost key for 10.0.3.7 has changed and you have requested strict checking."
+      },
       "choix": [
         {
           "id": "a",
@@ -28912,6 +28980,681 @@
       "explication_erreur": "Un nettoyage manuel ne règle pas la cause, un artefact n'est pas fait pour ça, et relancer donnera le même résultat.",
       "termes_lexique": [
         "cache-ci"
+      ]
+    },
+    {
+      "id": "q-linux-049",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-arborescence",
+      "difficulte": "debutant",
+      "enonce": "Quel système de fichiers est presque plein ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ df -h\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        50G   48G  2.0G  97% /\n/dev/sdb1       200G   61G  139G  31% /data\ntmpfs           3.9G     0  3.9G   0% /dev/shm"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "/data, à 31 %"
+        },
+        {
+          "id": "b",
+          "texte": "/dev/shm, à 0 %"
+        },
+        {
+          "id": "c",
+          "texte": "La racine /, à 97 %"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun, il reste de la place partout"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Use% est la colonne à surveiller ; au-delà de 90 %, cherche ce qui grossit avec du.",
+      "explication_erreur": "/data et /dev/shm ont de la marge. 2 Go libres sur la racine, c'est très peu pour un serveur.",
+      "termes_lexique": [
+        "fhs"
+      ]
+    },
+    {
+      "id": "q-linux-050",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-arborescence",
+      "difficulte": "intermediaire",
+      "enonce": "Le disque se remplit. Que regarder ensuite ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ sudo du -sh /var/* 2>/dev/null | sort -h | tail -4\n512M    /var/cache\n1.1G    /var/lib\n2.3G    /var/tmp\n18G     /var/log"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "/var/cache, à vider en priorité"
+        },
+        {
+          "id": "b",
+          "texte": "/var/lib, à supprimer entièrement"
+        },
+        {
+          "id": "c",
+          "texte": "Rien, ces tailles sont normales"
+        },
+        {
+          "id": "d",
+          "texte": "Le contenu de /var/log, qui occupe 18 Go : des journaux qui ne sont pas archivés ni purgés"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Continue avec sudo du -sh /var/log/* | sort -h, puis vérifie la configuration de logrotate.",
+      "explication_erreur": "/var/lib contient les données des applications : ne jamais le supprimer. 18 Go de journaux n'a rien de normal.",
+      "termes_lexique": [
+        "fhs",
+        "find"
+      ]
+    },
+    {
+      "id": "q-linux-051",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-arborescence",
+      "difficulte": "avance",
+      "enonce": "Après le déploiement de la version 1.4.2, l'application lit encore l'ancienne configuration. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ls -l /etc/app/\nlrwxrwxrwx 1 root root 37 déc. 2 10:14 config.yml -> /opt/app/releases/1.4.1/config.yml\n$ ls /opt/app/releases/\n1.4.1  1.4.2"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le lien symbolique config.yml pointe toujours vers la version 1.4.1"
+        },
+        {
+          "id": "b",
+          "texte": "Le dossier 1.4.2 n'existe pas"
+        },
+        {
+          "id": "c",
+          "texte": "Les liens symboliques sont interdits dans /etc"
+        },
+        {
+          "id": "d",
+          "texte": "L'application doit être en lecture seule"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le déploiement doit aussi mettre à jour le lien : ln -sfn /opt/app/releases/1.4.2/config.yml /etc/app/config.yml.",
+      "explication_erreur": "Le dossier 1.4.2 est bien présent, et les liens symboliques sont courants dans /etc.",
+      "termes_lexique": [
+        "chemin-absolu-relatif",
+        "fhs"
+      ]
+    },
+    {
+      "id": "q-linux-052",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-droits",
+      "difficulte": "debutant",
+      "enonce": "Que peut faire un membre du groupe ops avec ce script ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ls -l deploy.sh\n-rwxr-x--- 1 deploy ops 812 déc. 14 09:20 deploy.sh"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le lire, le modifier et l'exécuter"
+        },
+        {
+          "id": "b",
+          "texte": "Le lire et l'exécuter, mais pas le modifier"
+        },
+        {
+          "id": "c",
+          "texte": "Seulement le lire"
+        },
+        {
+          "id": "d",
+          "texte": "Rien du tout"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le deuxième trio (r-x) concerne le groupe : lecture et exécution, pas d'écriture.",
+      "explication_erreur": "rwx est réservé au propriétaire deploy ; les autres utilisateurs n'ont aucun droit (---).",
+      "termes_lexique": [
+        "permissions-unix"
+      ]
+    },
+    {
+      "id": "q-linux-053",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-droits",
+      "difficulte": "intermediaire",
+      "enonce": "bob peut-il lire index.html ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ id bob\nuid=1003(bob) gid=1003(bob) groupes=1003(bob),33(www-data)\n$ ls -l /var/www/site/index.html\n-rw-r----- 1 root www-data 2048 déc. 14 09:00 index.html"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Non, seul root peut le lire"
+        },
+        {
+          "id": "b",
+          "texte": "Oui, car tout le monde peut lire un fichier HTML"
+        },
+        {
+          "id": "c",
+          "texte": "Oui, grâce au groupe www-data qui a le droit de lecture"
+        },
+        {
+          "id": "d",
+          "texte": "Non, il faut le droit x pour lire"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le fichier appartient au groupe www-data, qui a r-- : bob en fait partie.",
+      "explication_erreur": "Les autres (---) n'ont aucun droit, et x sert à exécuter un fichier, pas à le lire.",
+      "termes_lexique": [
+        "permissions-unix",
+        "utilisateur-groupe"
+      ]
+    },
+    {
+      "id": "q-linux-054",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-droits",
+      "difficulte": "avance",
+      "enonce": "nginx (utilisateur www-data) n'arrive pas à servir ce fichier. Que faut-il corriger ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "[error] open() \"/srv/site/index.html\" failed (13: Permission denied)\n$ namei -l /srv/site/index.html\nf: /srv/site/index.html\ndrwxr-xr-x root     root     /\ndrwxr-xr-x root     root     srv\ndrwx------ deploy   deploy   site\n-rw-r--r-- deploy   deploy   index.html"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le fichier index.html doit être en 777"
+        },
+        {
+          "id": "b",
+          "texte": "nginx doit tourner en root"
+        },
+        {
+          "id": "c",
+          "texte": "Le fichier doit appartenir à root"
+        },
+        {
+          "id": "d",
+          "texte": "Le dossier site (drwx------) empêche www-data d'y entrer : il lui faut le droit x, par exemple chmod 755 ou un groupe commun"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Pour atteindre un fichier, il faut le droit x sur chaque dossier du chemin. Ici, site bloque.",
+      "explication_erreur": "index.html est déjà lisible par tous ; 777 ou root ne règlent pas le dossier et affaiblissent la sécurité.",
+      "termes_lexique": [
+        "permissions-unix",
+        "chmod"
+      ]
+    },
+    {
+      "id": "q-linux-055",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-services",
+      "difficulte": "intermediaire",
+      "enonce": "Que se passera-t-il au prochain redémarrage du serveur ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ systemctl status nginx\n● nginx.service - A high performance web server\n     Loaded: loaded (/lib/systemd/system/nginx.service; disabled; preset: enabled)\n     Active: active (running) since Mon 2026-12-14 08:02:11 CET; 2h ago"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "nginx ne démarrera pas tout seul, car le service est disabled"
+        },
+        {
+          "id": "b",
+          "texte": "nginx redémarrera automatiquement"
+        },
+        {
+          "id": "c",
+          "texte": "nginx sera supprimé"
+        },
+        {
+          "id": "d",
+          "texte": "Le serveur refusera de redémarrer"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "active (running) décrit l'état actuel ; disabled dit qu'il ne démarre pas au boot. systemctl enable nginx corrige.",
+      "explication_erreur": "« preset: enabled » est seulement le choix par défaut de la distribution, pas l'état réel.",
+      "termes_lexique": [
+        "systemctl",
+        "unite-systemd"
+      ]
+    },
+    {
+      "id": "q-linux-056",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-services",
+      "difficulte": "intermediaire",
+      "enonce": "Le service api ne démarre pas. Que dit son journal ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ journalctl -u api -n 3\ndéc. 14 09:41:07 srv1 api[2214]: Error: listen EADDRINUSE: address already in use :::3000\ndéc. 14 09:41:07 srv1 systemd[1]: api.service: Main process exited, code=exited, status=1/FAILURE\ndéc. 14 09:41:07 srv1 systemd[1]: api.service: Failed with result 'exit-code'."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le service n'a pas les droits de lire son fichier de configuration"
+        },
+        {
+          "id": "b",
+          "texte": "Un autre processus occupe déjà le port 3000 ; ss -ltnp | grep 3000 le montre"
+        },
+        {
+          "id": "c",
+          "texte": "Le disque est plein"
+        },
+        {
+          "id": "d",
+          "texte": "systemd doit être réinstallé"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Souvent une ancienne instance lancée à la main, ou deux services configurés sur le même port.",
+      "explication_erreur": "Un problème de droits donnerait « permission denied », un disque plein « No space left on device ».",
+      "termes_lexique": [
+        "journalctl",
+        "port-reseau"
+      ]
+    },
+    {
+      "id": "q-linux-057",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-services",
+      "difficulte": "avance",
+      "enonce": "systemd refuse ce fichier d'unité. Pourquoi ?",
+      "extrait": {
+        "langage": "ini",
+        "code": "[Service]\nWorkingDirectory=/opt/app\nExecStart=npm start\n\n# journalctl :\n# api.service: Neither a valid executable name nor an absolute path: npm start"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "WorkingDirectory n'est pas autorisé"
+        },
+        {
+          "id": "b",
+          "texte": "npm ne peut pas être lancé par systemd"
+        },
+        {
+          "id": "c",
+          "texte": "ExecStart doit indiquer le chemin absolu du programme, par exemple /usr/bin/npm start"
+        },
+        {
+          "id": "d",
+          "texte": "Il manque la section [Install]"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "systemd ne lit pas ton PATH de session : donne le chemin complet (which npm te l'indique).",
+      "explication_erreur": "WorkingDirectory est valide, et [Install] sert seulement à enable, pas au démarrage.",
+      "termes_lexique": [
+        "unite-systemd"
+      ]
+    },
+    {
+      "id": "q-linuxp-049",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-texte",
+      "difficulte": "debutant",
+      "enonce": "Que signifie ce 42 ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ grep -c ERROR app.log\n42"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le fichier a 42 lignes"
+        },
+        {
+          "id": "b",
+          "texte": "42 erreurs différentes"
+        },
+        {
+          "id": "c",
+          "texte": "La commande a échoué avec le code 42"
+        },
+        {
+          "id": "d",
+          "texte": "42 lignes de app.log contiennent ERROR"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "-c compte les lignes qui correspondent, pas les occurrences : une ligne avec deux ERROR compte une fois.",
+      "explication_erreur": "Le nombre total de lignes, c'est wc -l, et un code d'erreur ne s'affiche pas comme résultat.",
+      "termes_lexique": [
+        "grep"
+      ]
+    },
+    {
+      "id": "q-linuxp-050",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-texte",
+      "difficulte": "intermediaire",
+      "enonce": "Que fait cette commande ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ cut -d: -f1 /etc/passwd | head -3\nroot\ndaemon\nbin"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Elle affiche le premier champ (le nom d'utilisateur) des trois premières lignes de /etc/passwd"
+        },
+        {
+          "id": "b",
+          "texte": "Elle supprime les trois premiers utilisateurs"
+        },
+        {
+          "id": "c",
+          "texte": "Elle affiche les trois premiers groupes"
+        },
+        {
+          "id": "d",
+          "texte": "Elle coupe le fichier en trois"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "-d: choisit le séparateur, -f1 le premier champ ; head garde les trois premières lignes.",
+      "explication_erreur": "cut ne modifie pas le fichier, et /etc/passwd liste des comptes, pas des groupes.",
+      "termes_lexique": [
+        "pipe"
+      ]
+    },
+    {
+      "id": "q-linuxp-051",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-texte",
+      "difficulte": "avance",
+      "enonce": "Les tests échouent mais le job CI passe au vert. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ./tests.sh | tee rapport.txt\n3 tests failed\n$ echo \"code : $?\"\ncode : 0"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "tests.sh ne renvoie jamais d'erreur"
+        },
+        {
+          "id": "b",
+          "texte": "$? contient le code de tee, la dernière commande du pipe : il faut set -o pipefail"
+        },
+        {
+          "id": "c",
+          "texte": "tee efface le code d'erreur du fichier"
+        },
+        {
+          "id": "d",
+          "texte": "Le job ne lit pas les codes de retour"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Avec set -o pipefail, un pipe échoue si l'une de ses commandes échoue.",
+      "explication_erreur": "tests.sh a bien échoué, mais seul le code de la dernière commande du pipe compte par défaut.",
+      "termes_lexique": [
+        "pipe",
+        "code-retour"
+      ]
+    },
+    {
+      "id": "q-linuxp-052",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-admin",
+      "difficulte": "debutant",
+      "enonce": "Quel est le dossier personnel de deploy ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "deploy:x:1001:1001:Compte de déploiement:/home/deploy:/bin/bash"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "/bin/bash"
+        },
+        {
+          "id": "b",
+          "texte": "1001"
+        },
+        {
+          "id": "c",
+          "texte": "/home/deploy"
+        },
+        {
+          "id": "d",
+          "texte": "/home"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Les champs de /etc/passwd : nom, x, UID, GID, description, dossier personnel, shell.",
+      "explication_erreur": "/bin/bash est le shell, 1001 l'UID et le GID.",
+      "termes_lexique": [
+        "utilisateur-groupe"
+      ]
+    },
+    {
+      "id": "q-linuxp-053",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-admin",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi l'installation échoue-t-elle ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ sudo apt install curl\nE: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2312 (unattended-upgr)\nE: Unable to acquire the dpkg frontend lock"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le paquet curl n'existe pas"
+        },
+        {
+          "id": "b",
+          "texte": "Il faut supprimer le fichier de verrou"
+        },
+        {
+          "id": "c",
+          "texte": "Le disque est plein"
+        },
+        {
+          "id": "d",
+          "texte": "Les mises à jour automatiques installent déjà des paquets : attendre qu'elles finissent"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Un seul gestionnaire de paquets travaille à la fois. Supprimer le verrou risque de corrompre la base dpkg.",
+      "explication_erreur": "Un paquet introuvable donnerait « Unable to locate package ».",
+      "termes_lexique": [
+        "apt"
+      ]
+    },
+    {
+      "id": "q-linuxp-054",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-admin",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle mise à jour appliquer en priorité ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ apt list --upgradable\nopenssl/jammy-security 3.0.2-0ubuntu1.18 amd64 [upgradable from: 3.0.2-0ubuntu1.15]\nvim/jammy-updates 2:8.2.3995-1ubuntu2.21 amd64 [upgradable from: 2:8.2.3995-1ubuntu2.19]\ntzdata/jammy-updates 2026a-0ubuntu0.22.04 all [upgradable from: 2025b-0ubuntu0.22.04]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "openssl, qui vient du dépôt security"
+        },
+        {
+          "id": "b",
+          "texte": "vim"
+        },
+        {
+          "id": "c",
+          "texte": "tzdata"
+        },
+        {
+          "id": "d",
+          "texte": "Aucune, elles se valent"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le dépôt -security contient les correctifs de failles ; openssl protège les connexions chiffrées.",
+      "explication_erreur": "vim et tzdata sont des mises à jour ordinaires (-updates), utiles mais moins urgentes.",
+      "termes_lexique": [
+        "apt"
+      ]
+    },
+    {
+      "id": "q-linuxp-055",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-admin",
+      "difficulte": "avance",
+      "enonce": "deploy tape sudo systemctl stop nginx. Que se passe-t-il ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ sudo -l -U deploy\nUser deploy may run the following commands on srv1:\n    (root) NOPASSWD: /usr/bin/systemctl restart nginx"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "nginx s'arrête sans mot de passe"
+        },
+        {
+          "id": "b",
+          "texte": "La commande est refusée : seul restart nginx est autorisé"
+        },
+        {
+          "id": "c",
+          "texte": "sudo demande le mot de passe de deploy puis accepte"
+        },
+        {
+          "id": "d",
+          "texte": "nginx redémarre à la place"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "La règle sudoers est limitée à une commande précise : c'est le moindre privilège.",
+      "explication_erreur": "NOPASSWD ne s'applique qu'à la commande listée. sudo ne remplace pas stop par restart.",
+      "termes_lexique": [
+        "sudo",
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-linuxp-056",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-ssh",
+      "difficulte": "debutant",
+      "enonce": "Quel fichier envoyer à l'administrateur pour qu'il t'ouvre l'accès au serveur ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ ls ~/.ssh\nconfig  id_ed25519  id_ed25519.pub  known_hosts"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "id_ed25519"
+        },
+        {
+          "id": "b",
+          "texte": "known_hosts"
+        },
+        {
+          "id": "c",
+          "texte": "id_ed25519.pub"
+        },
+        {
+          "id": "d",
+          "texte": "config"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "La clé publique (.pub) peut être partagée ; elle sera ajoutée à authorized_keys sur le serveur.",
+      "explication_erreur": "id_ed25519 est ta clé privée, à ne jamais partager. known_hosts et config sont des fichiers de ton poste.",
+      "termes_lexique": [
+        "cle-ssh"
+      ]
+    },
+    {
+      "id": "q-linuxp-057",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-ssh",
+      "difficulte": "intermediaire",
+      "enonce": "La connexion est refusée. Que vérifier en premier ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ssh -v deploy@10.0.3.7\n...\ndebug1: Offering public key: /home/alice/.ssh/id_ed25519 ED25519\ndebug1: Authentications that can continue: publickey\ndebug1: No more authentication methods to try.\ndeploy@10.0.3.7: Permission denied (publickey)."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Que le port 22 est ouvert"
+        },
+        {
+          "id": "b",
+          "texte": "Que le serveur est allumé"
+        },
+        {
+          "id": "c",
+          "texte": "Que ta clé privée a les droits 777"
+        },
+        {
+          "id": "d",
+          "texte": "Que ta clé publique est bien dans ~/.ssh/authorized_keys du compte deploy sur le serveur"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le serveur répond et propose publickey, mais refuse ta clé : elle n'est pas autorisée pour deploy (ou les droits de authorized_keys sont trop larges).",
+      "explication_erreur": "La connexion aboutit, donc le port et le serveur vont bien. 777 sur une clé privée serait refusé par SSH.",
+      "termes_lexique": [
+        "cle-ssh",
+        "ssh"
+      ]
+    },
+    {
+      "id": "q-linuxp-058",
+      "module_id": "linux-parcours",
+      "sous_module_id": "lp-ssh",
+      "difficulte": "avance",
+      "enonce": "Que t'apprend ce message ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ssh deploy@10.0.3.7\nssh: connect to host 10.0.3.7 port 22: Connection timed out"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Aucune réponse : un pare-feu filtre probablement le port 22, ou la machine est injoignable"
+        },
+        {
+          "id": "b",
+          "texte": "Le serveur SSH est arrêté mais la machine répond"
+        },
+        {
+          "id": "c",
+          "texte": "Ta clé est refusée"
+        },
+        {
+          "id": "d",
+          "texte": "Le mot de passe est faux"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Un refus immédiat (Connection refused) indique une machine joignable sans service sur ce port ; un délai dépassé indique un filtrage ou un problème de route.",
+      "explication_erreur": "Une clé ou un mot de passe refusés supposent que la connexion a abouti, ce qui n'est pas le cas.",
+      "termes_lexique": [
+        "ssh",
+        "pare-feu"
       ]
     }
   ],
