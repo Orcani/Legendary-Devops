@@ -17586,7 +17586,11 @@
       "module_id": "kubernetes",
       "sous_module_id": "k8s-gitops",
       "difficulte": "intermediaire",
-      "enonce": "Argo CD affiche une application OutOfSync. Que cela signifie-t-il ?",
+      "enonce": "Argo CD affiche ceci pour l'application api. Que cela signifie-t-il ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ argocd app get api\nName:          api\nSync Status:   OutOfSync from main (4f1c2ab)\nHealth Status: Healthy\n\nKIND        NAME  STATUS     HEALTH\nDeployment  api   OutOfSync  Healthy"
+      },
       "choix": [
         {
           "id": "a",
@@ -17681,7 +17685,11 @@
       "module_id": "kubernetes",
       "sous_module_id": "k8s-gitops",
       "difficulte": "avance",
-      "enonce": "Quel est l'effet de selfHeal: true dans la politique de synchronisation d'Argo CD ?",
+      "enonce": "Quel est l'effet de selfHeal: true dans cette politique de synchronisation ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "spec:\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true"
+      },
       "choix": [
         {
           "id": "a",
@@ -17744,7 +17752,11 @@
       "module_id": "kubernetes",
       "sous_module_id": "k8s-objets",
       "difficulte": "debutant",
-      "enonce": "Dans un Deployment, que fixe replicas: 3 ?",
+      "enonce": "Dans ce Deployment, que fixe replicas: 3 ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: api"
+      },
       "choix": [
         {
           "id": "a",
@@ -17807,7 +17819,11 @@
       "module_id": "kubernetes",
       "sous_module_id": "k8s-objets",
       "difficulte": "intermediaire",
-      "enonce": "Comment un Deployment sait-il quels pods lui appartiennent ?",
+      "enonce": "Dans ce manifeste, comment le Deployment sait-il quels pods lui appartiennent ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "spec:\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n    spec:\n      containers:\n        - name: api\n          image: registry.exemple.fr/api:1.4.2"
+      },
       "choix": [
         {
           "id": "a",
@@ -18057,7 +18073,11 @@
       "module_id": "kubernetes",
       "sous_module_id": "k8s-reseau",
       "difficulte": "intermediaire",
-      "enonce": "Dans un Service, à quoi servent port et targetPort ?",
+      "enonce": "Dans ce Service, à quoi servent port et targetPort ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: api\nspec:\n  selector:\n    app: api\n  ports:\n    - port: 80\n      targetPort: 8080"
+      },
       "choix": [
         {
           "id": "a",
@@ -18121,7 +18141,11 @@
       "module_id": "kubernetes",
       "sous_module_id": "k8s-reseau",
       "difficulte": "intermediaire",
-      "enonce": "Un Ingress doit servir app.exemple.fr en HTTPS. Que faut-il en plus des règles de routage ?",
+      "enonce": "Cet Ingress doit servir app.exemple.fr en HTTPS. Que lui manque-t-il ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: app\nspec:\n  rules:\n    - host: app.exemple.fr\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: front\n                port:\n                  number: 80"
+      },
       "choix": [
         {
           "id": "a",
@@ -27375,6 +27399,646 @@
       "termes_lexique": [
         "detection-secrets",
         "secret"
+      ]
+    },
+    {
+      "id": "q-k8s-071",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "debutant",
+      "enonce": "Combien de ces pods sont prêts à recevoir du trafic ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get pods\nNAME                   READY   STATUS    RESTARTS   AGE\napi-7d9f6c5b8-2xkqp    1/1     Running   0          2h\napi-7d9f6c5b8-9lmzt    0/1     Running   0          3m\napi-7d9f6c5b8-r4wvn    1/1     Running   0          2h"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "3"
+        },
+        {
+          "id": "b",
+          "texte": "1"
+        },
+        {
+          "id": "c",
+          "texte": "2"
+        },
+        {
+          "id": "d",
+          "texte": "0"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "READY 0/1 : le pod tourne mais sa readiness probe échoue encore, il ne reçoit pas de trafic. Seuls les deux pods en 1/1 sont prêts.",
+      "explication_erreur": "STATUS Running ne veut pas dire prêt : c'est la colonne READY qui compte pour le trafic.",
+      "termes_lexique": [
+        "pod",
+        "probe"
+      ]
+    },
+    {
+      "id": "q-k8s-072",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "intermediaire",
+      "enonce": "Que signifie READY 2/3 pour ce Deployment ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get deployment api\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE\napi    2/3     3            2           5d"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le Deployment est à la version 2 sur 3"
+        },
+        {
+          "id": "b",
+          "texte": "2 nœuds sur 3 sont disponibles"
+        },
+        {
+          "id": "c",
+          "texte": "Le Deployment a redémarré 2 fois sur 3 autorisées"
+        },
+        {
+          "id": "d",
+          "texte": "2 pods sur les 3 voulus sont prêts ; le troisième démarre ou échoue sa readiness probe"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Regarde ensuite kubectl get pods puis kubectl describe sur le pod qui n'est pas prêt.",
+      "explication_erreur": "READY compte des pods prêts, pas des versions, des nœuds ni des redémarrages.",
+      "termes_lexique": [
+        "deployment",
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-073",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "intermediaire",
+      "enonce": "kubectl apply refuse ce Deployment. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "spec:\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n        - name: api\n          image: registry.exemple.fr/api:1.4.2"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les labels du template (app: web) ne correspondent pas au selector (app: api)"
+        },
+        {
+          "id": "b",
+          "texte": "Le nom du conteneur doit être identique au label"
+        },
+        {
+          "id": "c",
+          "texte": "Il manque le champ replicas"
+        },
+        {
+          "id": "d",
+          "texte": "L'image doit venir de Docker Hub"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Kubernetes répond « selector does not match template labels » : le Deployment ne reconnaîtrait jamais ses propres pods.",
+      "explication_erreur": "replicas vaut 1 par défaut, le nom du conteneur est libre et n'importe quel registre convient.",
+      "termes_lexique": [
+        "deployment",
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-074",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "intermediaire",
+      "enonce": "Quand ce CronJob s'exécute-t-il ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: sauvegarde\nspec:\n  schedule: \"0 2 * * *\"\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: OnFailure\n          containers:\n            - name: backup\n              image: registry.exemple.fr/backup:1.0"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Toutes les 2 minutes"
+        },
+        {
+          "id": "b",
+          "texte": "Chaque jour à 2 h 00"
+        },
+        {
+          "id": "c",
+          "texte": "Le 2 de chaque mois à minuit"
+        },
+        {
+          "id": "d",
+          "texte": "Toutes les 2 heures"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Les cinq champs sont minute, heure, jour du mois, mois, jour de la semaine : minute 0, heure 2, tous les jours.",
+      "explication_erreur": "Toutes les 2 minutes s'écrirait */2 * * * *, toutes les 2 heures 0 */2 * * *, et le 2 du mois 0 0 2 * *.",
+      "termes_lexique": [
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-075",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "avance",
+      "enonce": "Tu as changé LOG_LEVEL à debug dans la ConfigMap, mais l'application affiche toujours info. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "containers:\n  - name: api\n    image: registry.exemple.fr/api:1.4.2\n    envFrom:\n      - configMapRef:\n          name: api-config"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Une ConfigMap ne peut pas contenir LOG_LEVEL"
+        },
+        {
+          "id": "b",
+          "texte": "envFrom ne fonctionne qu'avec des Secrets"
+        },
+        {
+          "id": "c",
+          "texte": "Les variables d'environnement sont lues au démarrage du conteneur : il faut redémarrer les pods (kubectl rollout restart)"
+        },
+        {
+          "id": "d",
+          "texte": "Il faut supprimer la ConfigMap et la recréer"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Une variable d'environnement est figée au lancement. Un fichier monté depuis une ConfigMap, lui, est mis à jour après un délai.",
+      "explication_erreur": "envFrom accepte les ConfigMaps comme les Secrets, et recréer la ConfigMap ne change rien aux pods déjà lancés.",
+      "termes_lexique": [
+        "configmap-secret",
+        "deployment"
+      ]
+    },
+    {
+      "id": "q-k8s-076",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "intermediaire",
+      "enonce": "Depuis un pod du namespace web, cette commande échoue. Le Service api existe dans le namespace demo. Que faut-il appeler ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl exec -n web front-5c8d -- curl -s http://api/health\ncurl: (6) Could not resolve host: api"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "http://localhost/health"
+        },
+        {
+          "id": "b",
+          "texte": "http://demo/api/health"
+        },
+        {
+          "id": "c",
+          "texte": "L'adresse IP d'un des pods api"
+        },
+        {
+          "id": "d",
+          "texte": "http://api.demo/health"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le nom court ne marche que dans le même namespace. Ajoute le namespace : api.demo, ou le nom complet api.demo.svc.cluster.local.",
+      "explication_erreur": "localhost désigne le pod lui-même, demo/api n'est pas un nom DNS, et l'IP d'un pod change à chaque recréation.",
+      "termes_lexique": [
+        "service-k8s",
+        "dns"
+      ]
+    },
+    {
+      "id": "q-k8s-077",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "intermediaire",
+      "enonce": "Une requête vers https://app.exemple.fr/api/users arrive à quel Service ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "rules:\n  - host: app.exemple.fr\n    http:\n      paths:\n        - path: /api\n          pathType: Prefix\n          backend:\n            service: { name: api, port: { number: 80 } }\n        - path: /\n          pathType: Prefix\n          backend:\n            service: { name: front, port: { number: 80 } }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "api"
+        },
+        {
+          "id": "b",
+          "texte": "front"
+        },
+        {
+          "id": "c",
+          "texte": "Aux deux, à tour de rôle"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun : il faudrait un chemin /api/users exact"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Avec pathType Prefix, le chemin le plus long qui correspond l'emporte : /api couvre /api/users.",
+      "explication_erreur": "Il n'y a pas de répartition entre les deux règles, et Prefix couvre tous les sous-chemins.",
+      "termes_lexique": [
+        "ingress",
+        "service-k8s"
+      ]
+    },
+    {
+      "id": "q-k8s-078",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "avance",
+      "enonce": "Sur ton cluster local (kind), EXTERNAL-IP reste à <pending> pour front. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get svc\nNAME    TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE\napi     ClusterIP      10.96.12.4     <none>        80/TCP         2d\nfront   LoadBalancer   10.96.40.17    <pending>     80:31544/TCP   20m"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le Service api bloque l'adresse externe"
+        },
+        {
+          "id": "b",
+          "texte": "Aucun fournisseur de LoadBalancer n'existe sur ce cluster (pas de cloud, pas de MetalLB)"
+        },
+        {
+          "id": "c",
+          "texte": "Le port 80 est déjà pris par api"
+        },
+        {
+          "id": "d",
+          "texte": "Le DNS du cluster est en panne"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le type LoadBalancer demande au cloud de créer un répartiteur. En local, utilise port-forward, un Ingress ou installe MetalLB.",
+      "explication_erreur": "Deux Services peuvent utiliser le port 80 (ils ont des IP différentes), et le DNS ne fournit pas d'adresse externe.",
+      "termes_lexique": [
+        "service-k8s"
+      ]
+    },
+    {
+      "id": "q-k8s-079",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "avance",
+      "enonce": "Le pod worker (label app=worker) n'arrive plus à joindre la base depuis l'ajout de cette NetworkPolicy. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-acces\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels:\n              app: api\n      ports:\n        - port: 5432"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La policy bloque tout le trafic sortant de worker"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 5432 n'est pas autorisé"
+        },
+        {
+          "id": "c",
+          "texte": "Seuls les pods app=api peuvent joindre la base, sur le port 5432"
+        },
+        {
+          "id": "d",
+          "texte": "La policy ne s'applique qu'au namespace kube-system"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Dès qu'une policy sélectionne les pods db, tout trafic entrant non listé est refusé. Ajoute app: worker dans from si worker en a besoin.",
+      "explication_erreur": "La policy filtre l'entrée vers db, pas la sortie de worker ; 5432 est bien autorisé, mais seulement pour api.",
+      "termes_lexique": [
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-080",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "avance",
+      "enonce": "Le Service répond « Connection refused ». Que faut-il corriger ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "# Service\nports:\n  - port: 80\n    targetPort: 80\n---\n# Journal du conteneur\n$ kubectl logs api-7d9f6c5b8-2xkqp\nServer listening on 0.0.0.0:8080"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Mettre port à 8080"
+        },
+        {
+          "id": "b",
+          "texte": "Passer le Service en NodePort"
+        },
+        {
+          "id": "c",
+          "texte": "Ajouter un Ingress devant le Service"
+        },
+        {
+          "id": "d",
+          "texte": "Mettre targetPort à 8080, le port où l'application écoute"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "targetPort doit être le port du conteneur. Le Service peut continuer d'écouter sur 80.",
+      "explication_erreur": "Changer port ne change que l'entrée du Service. NodePort et Ingress transmettraient toujours vers le mauvais port.",
+      "termes_lexique": [
+        "service-k8s",
+        "port-reseau"
+      ]
+    },
+    {
+      "id": "q-k8s-081",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "intermediaire",
+      "enonce": "Que t'apprend ce journal ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ kubectl logs api-7d9f6c5b8-2xkqp\n2026-12-14T10:02:11Z starting api v1.4.2\n2026-12-14T10:02:12Z Error: connect ECONNREFUSED 10.96.0.15:5432\n2026-12-14T10:02:12Z exiting with code 1"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'API démarre mais n'arrive pas à joindre la base sur le port 5432 : vérifier le Service et les pods de la base"
+        },
+        {
+          "id": "b",
+          "texte": "L'image de l'API est introuvable"
+        },
+        {
+          "id": "c",
+          "texte": "Le pod a dépassé sa limite mémoire"
+        },
+        {
+          "id": "d",
+          "texte": "L'API a un bug de syntaxe dans son code"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "ECONNREFUSED : rien n'accepte la connexion à cette adresse. kubectl get svc,endpoints et l'état des pods de la base te diront pourquoi.",
+      "explication_erreur": "L'image a bien démarré (la version s'affiche), et un OOMKilled n'écrirait pas ce message.",
+      "termes_lexique": [
+        "pod",
+        "service-k8s"
+      ]
+    },
+    {
+      "id": "q-k8s-082",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "avance",
+      "enonce": "L'application est lente aux heures de pointe. Que montre cette sortie ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl top pod api-7d9f6c5b8-2xkqp\nNAME                  CPU(cores)   MEMORY(bytes)\napi-7d9f6c5b8-2xkqp   998m         180Mi\n\n$ kubectl get pod api-7d9f6c5b8-2xkqp -o jsonpath='{.spec.containers[0].resources.limits}'\n{\"cpu\":\"1\",\"memory\":\"512Mi\"}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le conteneur manque de mémoire"
+        },
+        {
+          "id": "b",
+          "texte": "Le conteneur est bloqué à sa limite de 1 CPU et ralenti : augmenter la limite ou ajouter des réplicas (HPA)"
+        },
+        {
+          "id": "c",
+          "texte": "Le pod va être tué pour OOM"
+        },
+        {
+          "id": "d",
+          "texte": "Le nœud est en panne"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Au-delà de la limite CPU, le conteneur n'est pas tué mais freiné (throttling). Un HorizontalPodAutoscaler ajoute des pods quand le CPU monte.",
+      "explication_erreur": "180 Mi sur 512 Mi : la mémoire va bien, donc pas d'OOM. Le nœud répond puisque les métriques arrivent.",
+      "termes_lexique": [
+        "pod",
+        "metrique"
+      ]
+    },
+    {
+      "id": "q-k8s-083",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "avance",
+      "enonce": "Pourquoi ce pod a-t-il été arrêté ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get pod api-7d9f6c5b8-9lmzt\nNAME                  READY   STATUS    RESTARTS   AGE\napi-7d9f6c5b8-9lmzt   0/1     Evicted   0          3h\n\n$ kubectl describe pod api-7d9f6c5b8-9lmzt | grep -A1 Message\nMessage:  The node was low on resource: ephemeral-storage."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'application a planté au démarrage"
+        },
+        {
+          "id": "b",
+          "texte": "Une personne a supprimé le pod"
+        },
+        {
+          "id": "c",
+          "texte": "Le nœud manquait d'espace disque local : le kubelet a expulsé le pod"
+        },
+        {
+          "id": "d",
+          "texte": "La readiness probe a échoué"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Souvent des logs ou fichiers temporaires écrits dans le conteneur. Déclare une limite ephemeral-storage et écris les données dans un volume.",
+      "explication_erreur": "Un plantage donnerait CrashLoopBackOff et une readiness ratée laisse le pod Running en 0/1. Evicted vient du kubelet, pas d'une personne.",
+      "termes_lexique": [
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-084",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "debutant",
+      "enonce": "Dans ce chart Helm, quel fichier modifies-tu pour changer l'étiquette de l'image déployée ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ tree chart/\nchart/\n├── Chart.yaml\n├── values.yaml\n└── templates/\n    ├── deployment.yaml\n    └── service.yaml"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Chart.yaml"
+        },
+        {
+          "id": "b",
+          "texte": "templates/deployment.yaml"
+        },
+        {
+          "id": "c",
+          "texte": "templates/service.yaml"
+        },
+        {
+          "id": "d",
+          "texte": "values.yaml"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Les templates lisent leurs paramètres dans values.yaml ; on ne touche pas aux templates pour changer une valeur.",
+      "explication_erreur": "Chart.yaml décrit le chart lui-même (nom, version). Modifier le template marche, mais casse la réutilisation du chart.",
+      "termes_lexique": [
+        "helm"
+      ]
+    },
+    {
+      "id": "q-k8s-085",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle image sera déployée ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "# templates/deployment.yaml\nimage: \"{{ .Values.image.repository }}:{{ .Values.image.tag }}\"\n---\n# values.yaml\nimage:\n  repository: registry.exemple.fr/api\n  tag: \"1.4.2\""
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "registry.exemple.fr/api:1.4.2"
+        },
+        {
+          "id": "b",
+          "texte": "registry.exemple.fr/api:latest"
+        },
+        {
+          "id": "c",
+          "texte": "api:1.4.2"
+        },
+        {
+          "id": "d",
+          "texte": "{{ .Values.image.repository }}:1.4.2"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Helm remplace chaque {{ .Values... }} par la valeur correspondante. helm template ./chart permet de le vérifier.",
+      "explication_erreur": "Aucune valeur par défaut latest n'est utilisée ici, et le dépôt complet est repris tel quel.",
+      "termes_lexique": [
+        "helm"
+      ]
+    },
+    {
+      "id": "q-k8s-086",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "intermediaire",
+      "enonce": "values-prod.yaml contient replicaCount: 3. Combien de réplicas après cette commande ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "helm upgrade --install api ./chart -f values-prod.yaml --set replicaCount=5"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "3"
+        },
+        {
+          "id": "b",
+          "texte": "5"
+        },
+        {
+          "id": "c",
+          "texte": "8"
+        },
+        {
+          "id": "d",
+          "texte": "1"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "--set l'emporte sur les fichiers -f, qui l'emportent eux-mêmes sur le values.yaml du chart.",
+      "explication_erreur": "Les valeurs ne s'additionnent pas : la dernière source la plus prioritaire gagne.",
+      "termes_lexique": [
+        "helm"
+      ]
+    },
+    {
+      "id": "q-k8s-087",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "avance",
+      "enonce": "Tu modifies apps/api/staging/values.yaml sur la branche main. Que fait cette Application Argo CD ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: api-prod\nspec:\n  source:\n    repoURL: https://gitlab.exemple.fr/infra/deploiements.git\n    targetRevision: main\n    path: apps/api/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: prod"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Elle déploie le changement en production"
+        },
+        {
+          "id": "b",
+          "texte": "Elle passe OutOfSync jusqu'à la prochaine synchronisation"
+        },
+        {
+          "id": "c",
+          "texte": "Rien : elle ne suit que le dossier apps/api/prod"
+        },
+        {
+          "id": "d",
+          "texte": "Elle supprime l'application de staging"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Une Application suit un dépôt, une révision et un chemin. Le dossier staging est suivi par une autre Application.",
+      "explication_erreur": "Le changement est hors de path : la prod n'est pas concernée et rien ne devient OutOfSync.",
+      "termes_lexique": [
+        "argocd",
+        "gitops"
+      ]
+    },
+    {
+      "id": "q-k8s-088",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "avance",
+      "enonce": "Que faire face à cette erreur ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ helm upgrade api ./chart -f values-prod.yaml\nError: UPGRADE FAILED: another operation (install/upgrade/rollback) is in progress\n$ helm history api\nREVISION  STATUS           DESCRIPTION\n6         deployed         Upgrade complete\n7         pending-upgrade  Preparing upgrade"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer le namespace et tout réinstaller"
+        },
+        {
+          "id": "b",
+          "texte": "Attendre : Helm finira la révision 7 tout seul"
+        },
+        {
+          "id": "c",
+          "texte": "Ajouter --force à chaque commande à l'avenir"
+        },
+        {
+          "id": "d",
+          "texte": "La révision 7 est restée bloquée : revenir à la 6 avec helm rollback api 6, puis relancer"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Une mise à jour interrompue (pipeline coupé, timeout) laisse la release en pending. Le rollback la débloque sans toucher aux données.",
+      "explication_erreur": "Supprimer le namespace coupe le service. Rien ne fera avancer la révision 7, et --force masque le problème sans le corriger.",
+      "termes_lexique": [
+        "helm"
       ]
     }
   ],
