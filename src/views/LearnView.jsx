@@ -11,8 +11,10 @@ import {
   Flag,
   Lightbulb,
   ListChecks,
+  ShieldCheck,
   Sparkles,
   Target,
+  Wrench,
 } from 'lucide-react'
 import useStatsStore from '../store/statsStore'
 import { etapesOrdonnees, lienComprendre, lienEntrainement } from '../lib/parcours'
@@ -26,6 +28,17 @@ import { MAX_SESSION_ETAPE } from '../lib/selection'
 
 // « Lire un chemin » → « lire un chemin », pour enchaîner après « tu vas apprendre à ».
 const minusculeInitiale = t => (t ? t.charAt(0).toLocaleLowerCase('fr') + t.slice(1) : t)
+
+// La méthode en cinq temps (D-61) : chaque temps renvoie à sa section de la page.
+const METHODE = [
+  { cle: 'comprendre', libelle: 'Comprendre', cible: 'titre-notions' },
+  { cle: 'reproduire', libelle: 'Reproduire', cible: 'titre-reproduire' },
+  { cle: 'lab', libelle: 'Pratiquer en lab', cible: 'titre-ressources' },
+  { cle: 'quiz', libelle: 'Te tester', cible: 'learn-end' },
+  { cle: 'securite', libelle: 'Côté sécurité', cible: 'titre-securite' },
+]
+// HashRouter : pas d'ancre « #id » dans l'adresse, on fait défiler jusqu'à la section.
+const allerA = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 /**
  * Étape « Comprendre » d'un sous-module : objectifs, notions clés reliées au Codex,
@@ -112,7 +125,13 @@ export default function LearnView() {
   }
 
   const motsLecture = contenu
-    ? [contenu.objectifs?.join(' '), ...contenu.notions.map(n => n.titre + ' ' + n.texte), contenu.a_retenir]
+    ? [
+        contenu.objectifs?.join(' '),
+        ...contenu.notions.map(n => n.titre + ' ' + n.texte),
+        contenu.a_retenir,
+        contenu.a_reproduire?.join(' '),
+        contenu.securite?.texte,
+      ]
         .join(' ')
         .split(/\s+/).length
     : 0
@@ -168,6 +187,33 @@ export default function LearnView() {
             </ul>
           )}
         </header>
+
+        {contenu && (
+          <nav className="mt-4" aria-label="La méthode en cinq temps" data-testid="learn-method">
+            <ol className="flex flex-wrap gap-2">
+              {METHODE.filter(
+                t =>
+                  (t.cle !== 'reproduire' || contenu.a_reproduire?.length) &&
+                  (t.cle !== 'lab' || sm.ressources?.length) &&
+                  (t.cle !== 'quiz' || stats.nbQuestions) &&
+                  (t.cle !== 'securite' || contenu.securite),
+              ).map((t, i) => (
+                <li key={t.cle}>
+                  <button
+                    type="button"
+                    onClick={() => allerA(t.cible)}
+                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500"
+                  >
+                    <span className="w-5 h-5 rounded-full bg-soleil text-encre text-xs font-extrabold flex items-center justify-center">
+                      {i + 1}
+                    </span>
+                    {t.libelle}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
 
         {!contenu ? (
           <section className="panel mt-8">
@@ -299,6 +345,30 @@ export default function LearnView() {
               </section>
             )}
 
+            {/* À reproduire : les manipulations à refaire soi-même dans un lab */}
+            {!!contenu.a_reproduire?.length && (
+              <section className="mt-10" aria-labelledby="titre-reproduire" data-testid="learn-reproduce">
+                <h2 id="titre-reproduire" className="flex items-center gap-2 text-xl font-bold">
+                  <Wrench size={20} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />À toi de
+                  reproduire
+                </h2>
+                <p className="muted text-sm mt-1">
+                  Dans un terminal ou un des labs proposés plus bas. Tape les commandes toi-même, sans copier-coller.
+                </p>
+                <ol className="mt-3 space-y-2">
+                  {contenu.a_reproduire.map((tache, i) => (
+                    <li
+                      key={tache}
+                      className="flex gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      <span className="shrink-0 font-bold text-blue-600 dark:text-blue-300">{i + 1}.</span>
+                      <span className="text-sm leading-relaxed">{tache}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
             {/* À retenir */}
             {contenu.a_retenir && (
               <section
@@ -318,7 +388,7 @@ export default function LearnView() {
         <ResourceLinks resources={sm?.ressources} />
 
         {/* Fin de la leçon : un bravo, puis le QCM */}
-        <footer ref={finLecture} className="mt-10 panel text-center" data-testid="learn-end">
+        <footer ref={finLecture} id="learn-end" className="mt-10 panel text-center" data-testid="learn-end">
           {contenu && finAtteinte && <Celebration intensity={35} />}
           {contenu && (
             <>
@@ -342,6 +412,34 @@ export default function LearnView() {
             </Link>
           )}
         </footer>
+
+        {/* Cinquième temps : approfondir la sécurité du concept */}
+        {contenu?.securite && (
+          <section
+            className="mt-8 rounded-2xl border border-emerald-300 bg-emerald-50 px-6 py-5 dark:border-emerald-800 dark:bg-emerald-950/40"
+            aria-labelledby="titre-securite"
+            data-testid="learn-security"
+          >
+            <h2
+              id="titre-securite"
+              className="flex items-center gap-2 text-lg font-bold text-encre dark:text-slate-100"
+            >
+              <ShieldCheck size={20} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              Pour aller plus loin : côté sécurité
+            </h2>
+            <p className="mt-2 leading-relaxed text-slate-700 dark:text-slate-300">{contenu.securite.texte}</p>
+            {contenu.securite.codex && (
+              <button
+                type="button"
+                onClick={() => setCodexTerm(contenu.securite.codex)}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-300"
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                La fiche « {nomDuTerme(contenu.securite.codex)} »
+              </button>
+            )}
+          </section>
+        )}
         {(precedente || suivante) && (
           <nav className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3" aria-label="Étapes du module">
             {precedente ? (

@@ -14,9 +14,11 @@ export default function ResourceLinks({ resources = [] }) {
   return (
     <section className="mt-10" aria-labelledby="titre-ressources" data-testid="learn-resources">
       <h2 id="titre-ressources" className="text-xl font-bold">
-        Pour aller plus loin
+        Regarder, lire, pratiquer
       </h2>
-      <p className="muted text-sm mt-1">Regarder, reproduire dans un lab, puis revenir te tester ici.</p>
+      <p className="muted text-sm mt-1">
+        Une vidéo pour comprendre, un cours pour approfondir, un lab pour pratiquer sans rien casser.
+      </p>
       <ul className="mt-3 space-y-2">
         {triees.map(r => {
           const type = TYPES_RESSOURCE[r.type] || TYPES_RESSOURCE.doc

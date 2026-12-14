@@ -112,6 +112,17 @@ function verifierComprendre(ou, c) {
     erreur(ou, 'schema.etapes : au moins deux étapes attendues')
   if (c.exemple !== undefined && !texte(c.exemple.code)) erreur(ou, 'exemple.code manquant')
   if (c.a_retenir !== undefined && !texte(c.a_retenir)) erreur(ou, 'a_retenir vide')
+  // Méthode en cinq temps (D-61) : manipulations à refaire dans un lab, puis l'angle sécurité.
+  if (
+    c.a_reproduire !== undefined &&
+    (!Array.isArray(c.a_reproduire) || !c.a_reproduire.length || !c.a_reproduire.every(texte))
+  )
+    erreur(ou, 'a_reproduire : liste de manipulations non vide attendue')
+  if (c.securite !== undefined) {
+    if (!texte(c.securite?.texte)) erreur(ou, 'securite.texte manquant')
+    if (c.securite?.codex !== undefined && !termes.has(c.securite.codex))
+      erreur(ou, `securite : fiche Codex « ${c.securite.codex} » introuvable`)
+  }
 }
 
 // --- Questions ---
@@ -202,6 +213,17 @@ for (const m of modules.values())
   for (const sm of m.sous_modules || [])
     if (!sm.comprendre && data.questions.some(q => q.sous_module_id === sm.id))
       avert(`sous-module ${sm.id}`, "des questions mais pas encore d'étape « Comprendre »")
+// Méthode (D-61) : chaque étape écrite propose une vidéo ou un cours, puis un lab pour pratiquer.
+// Les étapes de culture ou d'organisation n'ont pas toujours de lab : simple information en fin de rapport.
+const sansLab = []
+for (const m of modules.values())
+  for (const sm of m.sous_modules || []) {
+    if (!sm.comprendre) continue
+    const types = new Set((sm.ressources || []).map(r => r.type))
+    if (!types.has('video') && !types.has('cours'))
+      avert(`sous-module ${sm.id}`, 'aucune vidéo ni aucun cours dans ressources')
+    if (!types.has('lab')) sansLab.push(sm.id)
+  }
 // Banque minimale par étape (D-51) : en dessous, une session de 10 à 15 questions repasse toujours les mêmes.
 const MIN_QUESTIONS_ETAPE = 10
 for (const m of modules.values())
@@ -241,3 +263,4 @@ if (p1)
     `ℹ Extraits : ${p1Extraits} questions P1 sur ${p1} (${Math.round((p1Extraits / p1) * 100)} %), ` +
       `${enRetard.length} étapes P1 sous l'objectif de ${OBJECTIF_EXTRAITS * 100} %`,
   )
+if (sansLab.length) console.log(`ℹ Ressources : ${sansLab.length} étapes sans lab (${sansLab.join(', ')})`)
