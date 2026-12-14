@@ -7481,6 +7481,10 @@
       "sous_module_id": "conteneurs-bases",
       "difficulte": "debutant",
       "enonce": "Dans docker run -p 8080:80 nginx, que signifie 8080:80 ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker run -d -p 8080:80 nginx\n$ docker ps\nIMAGE   STATUS         PORTS                  NAMES\nnginx   Up 3 seconds   0.0.0.0:8080->80/tcp   quirky_hopper"
+      },
       "choix": [
         {
           "id": "a",
@@ -7982,7 +7986,11 @@
       "module_id": "conteneurs-fondamentaux",
       "sous_module_id": "conteneurs-dockerfile",
       "difficulte": "avance",
-      "enonce": "Quelle est la différence entre ENTRYPOINT et CMD quand les deux sont présents ?",
+      "enonce": "Avec ces deux lignes, quelle est la différence entre ENTRYPOINT et CMD ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "ENTRYPOINT [\"python\", \"app.py\"]\nCMD [\"--port\", \"8000\"]"
+      },
       "choix": [
         {
           "id": "a",
@@ -8264,7 +8272,11 @@
       "module_id": "conteneurs-fondamentaux",
       "sous_module_id": "conteneurs-donnees",
       "difficulte": "intermediaire",
-      "enonce": "Où placer le mot de passe de la base dans un projet Compose versionné dans Git ?",
+      "enonce": "Ce compose.yaml est versionné dans Git. Où placer le mot de passe de la base ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: Sup3rS3cret!"
+      },
       "choix": [
         {
           "id": "a",
@@ -8296,7 +8308,11 @@
       "module_id": "conteneurs-fondamentaux",
       "sous_module_id": "conteneurs-donnees",
       "difficulte": "avance",
-      "enonce": "Une base PostgreSQL lancée avec Compose a perdu ses données après un redémarrage. Quelle est la cause la plus probable ?",
+      "enonce": "Cette base PostgreSQL a perdu ses données après un redémarrage. Quelle est la cause la plus probable ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: ${DB_PASSWORD}"
+      },
       "choix": [
         {
           "id": "a",
@@ -8327,8 +8343,12 @@
       "module_id": "conteneurs-fondamentaux",
       "sous_module_id": "conteneurs-donnees",
       "difficulte": "avance",
-      "enonce": "Comment faire attendre le service app jusqu'à ce que db accepte vraiment les connexions ?",
+      "enonce": "Avec ce compose.yaml, app plante car db n'accepte pas encore les connexions. Comment faire attendre app ?",
       "astuce": "depends_on seul ne suffit pas.",
+      "extrait": {
+        "langage": "yaml",
+        "code": "services:\n  app:\n    image: registry.exemple.fr/app:1.4.0\n    depends_on:\n      - db\n  db:\n    image: postgres:16"
+      },
       "choix": [
         {
           "id": "a",
@@ -8423,7 +8443,11 @@
       "module_id": "conteneurs-fondamentaux",
       "sous_module_id": "conteneurs-bases",
       "difficulte": "intermediaire",
-      "enonce": "docker ps ne montre pas ton conteneur, mais docker ps -a le montre avec le statut Exited (1). Que comprendre ?",
+      "enonce": "docker ps ne montre pas ton conteneur, mais docker ps -a donne ceci. Que comprendre ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker ps -a\nCONTAINER ID   IMAGE         COMMAND            STATUS                     NAMES\n4f2a91c0d3e7   mon-app:1.2   \"node server.js\"   Exited (1) 8 seconds ago   mon-app"
+      },
       "choix": [
         {
           "id": "a",
@@ -8643,7 +8667,11 @@
       "module_id": "conteneurs-fondamentaux",
       "sous_module_id": "conteneurs-dockerfile",
       "difficulte": "intermediaire",
-      "enonce": "Ton Dockerfile contient ARG VERSION puis RUN echo $VERSION. Comment passer la valeur ?",
+      "enonce": "Ton Dockerfile contient ces lignes. Comment passer la valeur de VERSION ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "FROM alpine:3.20\nARG VERSION\nRUN echo \"Construction de la version $VERSION\""
+      },
       "choix": [
         {
           "id": "a",
@@ -8987,7 +9015,11 @@
       "module_id": "conteneurs-complement",
       "sous_module_id": "cc-registre",
       "difficulte": "intermediaire",
-      "enonce": "Quelle est la différence entre l'étiquette app:1.4.0 et le digest app@sha256:3f2a… ?",
+      "enonce": "Quelle est la différence entre l'étiquette 1.4.0 et le digest affichés ici ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker images --digests registry.exemple.fr/app\nREPOSITORY               TAG     DIGEST                                                                    IMAGE ID\nregistry.exemple.fr/app  1.4.0   sha256:3f2a9c1e5b7d0a8f4c6e2b1d9a7f5c3e1b8d6a4f2c0e9b7d5a3f1c8e6b4d2a0f   9b1e3c7a2f40"
+      },
       "choix": [
         {
           "id": "a",
@@ -9018,7 +9050,11 @@
       "module_id": "conteneurs-complement",
       "sous_module_id": "cc-registre",
       "difficulte": "intermediaire",
-      "enonce": "Dans un build multi-stage, que fait COPY --from=build /app /app ?",
+      "enonce": "Dans ce build multi-stage, que fait COPY --from=build /app /app ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "FROM golang:1.23 AS build\nWORKDIR /src\nCOPY . .\nRUN go build -o /app ./cmd/api\n\nFROM gcr.io/distroless/static\nCOPY --from=build /app /app\nENTRYPOINT [\"/app\"]"
+      },
       "choix": [
         {
           "id": "a",
@@ -9238,7 +9274,11 @@
       "module_id": "conteneurs-complement",
       "sous_module_id": "cc-securite",
       "difficulte": "intermediaire",
-      "enonce": "Un scan trouve 200 CVE, presque toutes dans l'image de base. Quelle action est la plus efficace ?",
+      "enonce": "Ce scan trouve 200 CVE, presque toutes dans l'image de base. Quelle action est la plus efficace ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ trivy image registry.exemple.fr/app:1.4.0\nregistry.exemple.fr/app:1.4.0 (debian 11.6)\nTotal: 196 (UNKNOWN: 2, LOW: 98, MEDIUM: 61, HIGH: 29, CRITICAL: 6)\n\nNode.js (node-pkg)\nTotal: 4 (LOW: 1, MEDIUM: 2, HIGH: 1, CRITICAL: 0)"
+      },
       "choix": [
         {
           "id": "a",
@@ -9301,7 +9341,11 @@
       "module_id": "conteneurs-complement",
       "sous_module_id": "cc-securite",
       "difficulte": "intermediaire",
-      "enonce": "Que signifie l'option --exit-code 1 dans trivy image --severity CRITICAL --exit-code 1 app:1.4.0 ?",
+      "enonce": "Que signifie l'option --exit-code 1 dans cette commande de pipeline ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "trivy image --severity CRITICAL --exit-code 1 registry.exemple.fr/app:1.4.0"
+      },
       "choix": [
         {
           "id": "a",
@@ -9332,7 +9376,11 @@
       "module_id": "conteneurs-complement",
       "sous_module_id": "cc-securite",
       "difficulte": "avance",
-      "enonce": "Un mot de passe a été copié dans une image puis supprimé avec RUN rm secret.txt. L'image est-elle sûre ?",
+      "enonce": "Ce Dockerfile copie un mot de passe puis le supprime. L'image est-elle sûre ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "FROM debian:12-slim\nCOPY secret.txt /tmp/secret.txt\nRUN ./configure.sh --password-file /tmp/secret.txt\nRUN rm /tmp/secret.txt"
+      },
       "choix": [
         {
           "id": "a",
@@ -9396,7 +9444,11 @@
       "module_id": "conteneurs-complement",
       "sous_module_id": "cc-registre",
       "difficulte": "debutant",
-      "enonce": "Avant de pousser vers le registre GitLab, que faut-il faire ?",
+      "enonce": "Ce push vers le registre GitLab échoue. Que faut-il faire avant ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker push registry.gitlab.com/equipe/app:1.4.0\nThe push refers to repository [registry.gitlab.com/equipe/app]\nunauthorized: HTTP Basic: Access denied"
+      },
       "choix": [
         {
           "id": "a",
@@ -13495,7 +13547,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-principes",
       "difficulte": "debutant",
-      "enonce": "Que se passe-t-il quand une étape d'un pipeline échoue ?",
+      "enonce": "Que s'est-il passé dans ce pipeline ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Pipeline #4182 · main · échec\n  build        ✔ passed   1 min 12 s\n  test-unit    ✘ failed   2 min 40 s\n  deploy-prod  ⊘ skipped"
+      },
       "choix": [
         {
           "id": "a",
@@ -13590,6 +13646,10 @@
       "sous_module_id": "cicd-principes",
       "difficulte": "intermediaire",
       "enonce": "Un test échoue une fois sur cinq sans changement de code. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Historique du job test-api sur main, sans changement de code :\n  #4170 ✔  #4171 ✔  #4172 ✘  #4173 ✔  #4174 ✔\n  #4175 ✔  #4176 ✘  #4177 ✔  #4178 ✔  #4179 ✔"
+      },
       "choix": [
         {
           "id": "a",
@@ -13870,7 +13930,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-gitlab",
       "difficulte": "intermediaire",
-      "enonce": "Deux jobs sont dans le même stage test. Comment s'exécutent-ils ?",
+      "enonce": "Dans ce fichier, unit et lint sont tous deux dans le stage test. Comment s'exécutent-ils ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "stages: [build, test, deploy]\n\nunit:\n  stage: test\n  script: npm test\n\nlint:\n  stage: test\n  script: npm run lint"
+      },
       "choix": [
         {
           "id": "a",
@@ -13901,7 +13965,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-gitlab",
       "difficulte": "intermediaire",
-      "enonce": "Un job échoue avec « npm: command not found ». Quelle est la cause la plus probable ?",
+      "enonce": "Ce job échoue. Quelle est la cause la plus probable ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "test:\n  image: python:3.12\n  script:\n    - npm ci\n    - npm test\n# Journal du job :\n# $ npm ci\n# /bin/sh: npm: command not found"
+      },
       "choix": [
         {
           "id": "a",
@@ -13932,7 +14000,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-gitlab",
       "difficulte": "intermediaire",
-      "enonce": "Le job build produit dist/, mais le job deploy du stage suivant ne trouve pas le dossier. Pourquoi ?",
+      "enonce": "Le job deploy ne trouve pas le dossier dist/. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "build:\n  stage: build\n  script:\n    - npm ci\n    - npm run build   # produit dist/\n\ndeploy:\n  stage: deploy\n  script:\n    - ls dist/        # ls: cannot access 'dist/': No such file"
+      },
       "choix": [
         {
           "id": "a",
@@ -14151,7 +14223,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-gitlab-avance",
       "difficulte": "intermediaire",
-      "enonce": "Comment faire qu'un job de déploiement ne tourne que sur la branche main ?",
+      "enonce": "Comment faire que ce job de déploiement ne tourne que sur la branche main ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "deploy:\n  stage: deploy\n  script:\n    - ./deploy.sh production"
+      },
       "choix": [
         {
           "id": "a",
@@ -14309,7 +14385,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-gitlab-avance",
       "difficulte": "avance",
-      "enonce": "Pourquoi une variable protégée est-elle vide dans un pipeline lancé sur une branche feature ?",
+      "enonce": "Sur la branche feature/login, ce job montre que la variable protégée DEPLOY_TOKEN est vide. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ echo \"Branche : $CI_COMMIT_BRANCH\"\nBranche : feature/login\n$ echo \"Longueur du jeton : ${#DEPLOY_TOKEN}\"\nLongueur du jeton : 0"
+      },
       "choix": [
         {
           "id": "a",
@@ -14466,7 +14546,11 @@
       "module_id": "cicd",
       "sous_module_id": "cicd-principes",
       "difficulte": "intermediaire",
-      "enonce": "Dans quel ordre placer ces étapes : déploiement, tests unitaires, lint, build ?",
+      "enonce": "Ce pipeline déclare ses étapes dans cet ordre. Dans quel ordre faut-il les placer ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "stages:\n  - deploy\n  - test\n  - lint\n  - build"
+      },
       "choix": [
         {
           "id": "a",
@@ -14872,6 +14956,10 @@
       "sous_module_id": "cicd-gitlab-avance",
       "difficulte": "avance",
       "enonce": "Ton job deploy dépend de build et doit récupérer son dossier dist/, sans attendre les tests. Que mets-tu ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "stages: [build, test, deploy]\n\nbuild:\n  stage: build\n  script: npm run build\n\ntests-e2e:\n  stage: test\n  script: npm run e2e      # 25 minutes\n\ndeploy-review:\n  stage: deploy\n  script: ./deploy.sh review dist/"
+      },
       "choix": [
         {
           "id": "a",
@@ -28039,6 +28127,791 @@
       "explication_erreur": "Supprimer le namespace coupe le service. Rien ne fera avancer la révision 7, et --force masque le problème sans le corriger.",
       "termes_lexique": [
         "helm"
+      ]
+    },
+    {
+      "id": "q-docker-053",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-bases",
+      "difficulte": "intermediaire",
+      "enonce": "Le conteneur nginx s'arrête aussitôt lancé. Que dit son journal ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ docker logs proxy\n2026/12/14 09:12:03 [emerg] 1#1: host not found in upstream \"api:3000\" in /etc/nginx/conf.d/default.conf:4\nnginx: [emerg] host not found in upstream \"api:3000\""
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "nginx ne trouve pas le nom api : les deux conteneurs ne sont pas sur le même réseau Docker"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 3000 est déjà utilisé sur l'hôte"
+        },
+        {
+          "id": "c",
+          "texte": "L'image nginx est corrompue"
+        },
+        {
+          "id": "d",
+          "texte": "nginx manque de mémoire"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Sur un réseau dédié (docker network create, ou Compose), les conteneurs se joignent par leur nom. Le réseau bridge par défaut ne résout pas les noms.",
+      "explication_erreur": "« host not found » est une erreur de résolution de nom, pas de port, d'image ou de mémoire.",
+      "termes_lexique": [
+        "reseau-docker",
+        "conteneur"
+      ]
+    },
+    {
+      "id": "q-docker-054",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-bases",
+      "difficulte": "intermediaire",
+      "enonce": "Que sont les lignes <none> dans cette liste ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker images\nREPOSITORY   TAG       IMAGE ID       CREATED          SIZE\napp          1.4.0     9b1e3c7a2f40   2 minutes ago    182MB\n<none>       <none>    5d0c8e1f7a32   1 hour ago       181MB\n<none>       <none>    a73f2b9d6c11   3 hours ago      181MB"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Des images corrompues à reconstruire"
+        },
+        {
+          "id": "b",
+          "texte": "D'anciennes images dont l'étiquette est passée à une construction plus récente ; docker image prune les supprime"
+        },
+        {
+          "id": "c",
+          "texte": "Des images téléchargées sans autorisation"
+        },
+        {
+          "id": "d",
+          "texte": "Des conteneurs arrêtés"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Reconstruire app:1.4.0 déplace l'étiquette vers la nouvelle image ; l'ancienne reste, sans nom (dangling).",
+      "explication_erreur": "Elles ne sont ni corrompues ni étrangères, et ce sont des images, pas des conteneurs (docker ps -a).",
+      "termes_lexique": [
+        "image-docker"
+      ]
+    },
+    {
+      "id": "q-docker-055",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-dockerfile",
+      "difficulte": "avance",
+      "enonce": "Le build échoue alors que config/app.yaml existe bien dans le dossier. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ cat .dockerignore\n.git\nnode_modules\nconfig/\n\n$ docker build -t app:1.0 .\n => ERROR [4/5] COPY config/app.yaml /etc/app/app.yaml\nfailed to compute cache key: \"/config/app.yaml\": not found"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "COPY ne peut pas copier vers /etc"
+        },
+        {
+          "id": "b",
+          "texte": "Le fichier doit être copié avec ADD"
+        },
+        {
+          "id": "c",
+          "texte": "Le .dockerignore exclut le dossier config/ du contexte de construction"
+        },
+        {
+          "id": "d",
+          "texte": "Le build doit être lancé avec sudo"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Seul le contexte (moins ce qu'exclut .dockerignore) est envoyé au moteur de build. Retire config/ du .dockerignore, ou exclus seulement ce qui doit l'être.",
+      "explication_erreur": "COPY peut écrire n'importe où dans l'image, ADD aurait le même problème, et sudo ne change pas le contexte.",
+      "termes_lexique": [
+        "dockerfile"
+      ]
+    },
+    {
+      "id": "q-docker-056",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-dockerfile",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi l'image ne rétrécit-elle pas malgré la dernière ligne ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker history app:1.0\nCREATED BY                                       SIZE\nRUN /bin/sh -c rm -rf /var/lib/apt/lists/*       0B\nRUN /bin/sh -c apt-get update && apt-get ins…   312MB\nFROM debian:12-slim                              74.8MB"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "rm -rf ne fonctionne pas dans un Dockerfile"
+        },
+        {
+          "id": "b",
+          "texte": "La commande rm doit être placée avant apt-get"
+        },
+        {
+          "id": "c",
+          "texte": "debian:12-slim est trop grosse"
+        },
+        {
+          "id": "d",
+          "texte": "Supprimer des fichiers dans une couche suivante ne réduit pas la couche précédente : il faut nettoyer dans le même RUN"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Chaque instruction ajoute une couche. Écris RUN apt-get update && apt-get install -y … && rm -rf /var/lib/apt/lists/* en une seule ligne.",
+      "explication_erreur": "rm fonctionne, mais la couche de 312 Mo est déjà figée. Supprimer avant l'installation n'a pas de sens.",
+      "termes_lexique": [
+        "couche-image",
+        "dockerfile"
+      ]
+    },
+    {
+      "id": "q-docker-057",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-donnees",
+      "difficulte": "debutant",
+      "enonce": "Après docker compose up -d, quelle adresse ouvrir dans ton navigateur ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "services:\n  web:\n    image: nginx:1.27\n    ports:\n      - \"8080:80\""
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "http://localhost:8080"
+        },
+        {
+          "id": "b",
+          "texte": "http://localhost:80"
+        },
+        {
+          "id": "c",
+          "texte": "http://web:8080"
+        },
+        {
+          "id": "d",
+          "texte": "http://localhost:8080:80"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le premier nombre est le port de ta machine, le second celui du conteneur.",
+      "explication_erreur": "Le port 80 est celui du conteneur. Le nom web ne se résout qu'entre conteneurs du projet.",
+      "termes_lexique": [
+        "docker-compose",
+        "port-reseau"
+      ]
+    },
+    {
+      "id": "q-docker-058",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-donnees",
+      "difficulte": "intermediaire",
+      "enonce": "app redémarre en boucle. Que faut-il corriger ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ docker compose logs app\napp-1  | Error: getaddrinfo ENOTFOUND database\napp-1  |   at GetAddrInfoReqWrap.onlookup\n\n$ docker compose config --services\napp\ndb"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le port de la base doit être publié avec ports"
+        },
+        {
+          "id": "b",
+          "texte": "L'application cherche l'hôte database alors que le service s'appelle db"
+        },
+        {
+          "id": "c",
+          "texte": "Il faut ajouter un volume à app"
+        },
+        {
+          "id": "d",
+          "texte": "La base doit être lancée avant Docker"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Entre services d'un même projet Compose, on utilise le nom du service : db:5432.",
+      "explication_erreur": "Publier un port sert à l'accès depuis l'hôte, pas entre conteneurs. Un volume ne change pas la résolution de nom.",
+      "termes_lexique": [
+        "docker-compose",
+        "dns"
+      ]
+    },
+    {
+      "id": "q-docker-059",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-donnees",
+      "difficulte": "avance",
+      "enonce": "Quel est le risque de cette configuration sur un serveur ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "services:\n  db:\n    image: postgres:16\n    ports:\n      - \"5432:5432\"\n    volumes:\n      - pgdata:/var/lib/postgresql/data\nvolumes:\n  pgdata:"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le volume pgdata sera perdu au redémarrage"
+        },
+        {
+          "id": "b",
+          "texte": "PostgreSQL ne démarre pas sur le port 5432"
+        },
+        {
+          "id": "c",
+          "texte": "La base est publiée sur toutes les interfaces du serveur, donc potentiellement joignable depuis l'extérieur"
+        },
+        {
+          "id": "d",
+          "texte": "Les autres services ne pourront plus joindre db"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "L'API joint db par le réseau du projet sans publier de port. Si tu as besoin d'y accéder depuis l'hôte, publie sur 127.0.0.1:5432:5432.",
+      "explication_erreur": "Le volume nommé conserve les données, 5432 est le port standard, et les services continuent de joindre db par son nom.",
+      "termes_lexique": [
+        "docker-compose",
+        "pare-feu"
+      ]
+    },
+    {
+      "id": "q-cc-033",
+      "module_id": "conteneurs-complement",
+      "sous_module_id": "cc-registre",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi ce push est-il refusé ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker push app:1.4.0\nThe push refers to repository [docker.io/library/app]\ndenied: requested access to the resource is denied"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'image est trop grosse pour être poussée"
+        },
+        {
+          "id": "b",
+          "texte": "Le tag 1.4.0 est déjà pris sur la machine"
+        },
+        {
+          "id": "c",
+          "texte": "Docker Hub est en panne"
+        },
+        {
+          "id": "d",
+          "texte": "L'image n'a pas le nom du registre : il faut la renommer en registry.gitlab.com/equipe/app:1.4.0 avec docker tag"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Sans nom de registre, Docker vise docker.io/library, l'espace des images officielles, où tu ne peux pas écrire.",
+      "explication_erreur": "La taille n'est pas en cause, et un tag local n'empêche rien. Le message est un refus d'accès, pas une panne.",
+      "termes_lexique": [
+        "registre",
+        "image-docker"
+      ]
+    },
+    {
+      "id": "q-cc-034",
+      "module_id": "conteneurs-complement",
+      "sous_module_id": "cc-registre",
+      "difficulte": "intermediaire",
+      "enonce": "Quel problème pose ce job pour savoir quel code tourne en production ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "build:\n  stage: build\n  script:\n    - docker build -t $CI_REGISTRY_IMAGE:latest .\n    - docker push $CI_REGISTRY_IMAGE:latest"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Chaque build écrase latest : impossible de relier l'image déployée à un commit. Ajouter $CI_COMMIT_SHORT_SHA"
+        },
+        {
+          "id": "b",
+          "texte": "La variable $CI_REGISTRY_IMAGE n'existe pas"
+        },
+        {
+          "id": "c",
+          "texte": "Il manque docker login dans le script"
+        },
+        {
+          "id": "d",
+          "texte": "Le job doit être dans le stage deploy"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Une étiquette par commit (et une par version) rend chaque image traçable et permet de revenir en arrière.",
+      "explication_erreur": "$CI_REGISTRY_IMAGE est fournie par GitLab. docker login manque peut-être, mais ce n'est pas la question de traçabilité posée.",
+      "termes_lexique": [
+        "registre",
+        "gitlab-ci-yml"
+      ]
+    },
+    {
+      "id": "q-cc-035",
+      "module_id": "conteneurs-complement",
+      "sous_module_id": "cc-registre",
+      "difficulte": "avance",
+      "enonce": "Cette image tourne sur ton poste mais pas sur le nouveau serveur ARM. Pourquoi ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ docker logs api\nexec /app/server: exec format error"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le fichier /app/server n'est pas exécutable"
+        },
+        {
+          "id": "b",
+          "texte": "L'image a été construite pour amd64 seulement ; il faut une image multi-architecture (docker buildx --platform)"
+        },
+        {
+          "id": "c",
+          "texte": "Le serveur n'a pas assez de mémoire"
+        },
+        {
+          "id": "d",
+          "texte": "Le registre a corrompu l'image"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "« exec format error » : le binaire ne correspond pas au processeur. buildx peut construire linux/amd64 et linux/arm64 dans un même tag.",
+      "explication_erreur": "Un fichier non exécutable donnerait « permission denied ». La mémoire et le registre ne produisent pas ce message.",
+      "termes_lexique": [
+        "image-docker",
+        "multi-stage"
+      ]
+    },
+    {
+      "id": "q-cc-036",
+      "module_id": "conteneurs-complement",
+      "sous_module_id": "cc-securite",
+      "difficulte": "debutant",
+      "enonce": "Que signifie cette réponse vide ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ docker inspect --format '{{.Config.User}}' registry.exemple.fr/app:1.4.0\n\n$"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'image n'a pas de processus principal"
+        },
+        {
+          "id": "b",
+          "texte": "L'image est introuvable"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun utilisateur n'est défini : le conteneur tourne en root"
+        },
+        {
+          "id": "d",
+          "texte": "Le conteneur tourne avec un utilisateur aléatoire"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Sans instruction USER, le processus tourne en root. Ajoute un compte dédié dans le Dockerfile.",
+      "explication_erreur": "Une image introuvable donnerait une erreur, pas une ligne vide, et Docker n'attribue pas d'utilisateur aléatoire.",
+      "termes_lexique": [
+        "root",
+        "image-docker"
+      ]
+    },
+    {
+      "id": "q-cc-037",
+      "module_id": "conteneurs-complement",
+      "sous_module_id": "cc-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que faut-il faire de ce résultat de scan ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ trivy image registry.exemple.fr/app:1.4.0 --severity CRITICAL\n┌──────────┬───────────────┬──────────┬───────────────────┬───────────────┐\n│ Library  │ Vulnerability │ Severity │ Installed Version │ Fixed Version │\n├──────────┼───────────────┼──────────┼───────────────────┼───────────────┤\n│ libssl3  │ CVE-2026-0142 │ CRITICAL │ 3.0.11-1          │ 3.0.13-1      │\n└──────────┴───────────────┴──────────┴───────────────────┴───────────────┘"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Ignorer : la faille est dans le système, pas dans le code"
+        },
+        {
+          "id": "b",
+          "texte": "Désinstaller libssl3 de l'image"
+        },
+        {
+          "id": "c",
+          "texte": "Changer l'étiquette de l'image"
+        },
+        {
+          "id": "d",
+          "texte": "Reconstruire l'image sur une base à jour qui contient libssl3 3.0.13, puis rescanner"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Un correctif existe (Fixed Version). Mettre à jour la base (FROM) puis reconstruire est la réponse la plus rapide.",
+      "explication_erreur": "Une faille du système de l'image est exploitable comme une autre. Retirer libssl casserait HTTPS, et changer l'étiquette ne corrige rien.",
+      "termes_lexique": [
+        "cve",
+        "scan-vulnerabilites"
+      ]
+    },
+    {
+      "id": "q-cc-038",
+      "module_id": "conteneurs-complement",
+      "sous_module_id": "cc-securite",
+      "difficulte": "avance",
+      "enonce": "Ce conteneur durci plante au démarrage. Que faut-il ajouter ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ docker run --read-only --user 10001 --cap-drop ALL registry.exemple.fr/app:1.4.0\nError: EROFS: read-only file system, open '/tmp/cache/session.json'"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un tmpfs sur /tmp (--tmpfs /tmp) pour que seul ce dossier soit inscriptible"
+        },
+        {
+          "id": "b",
+          "texte": "Retirer --read-only"
+        },
+        {
+          "id": "c",
+          "texte": "Relancer avec --user root"
+        },
+        {
+          "id": "d",
+          "texte": "Ajouter --cap-add ALL"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "On garde le système de fichiers en lecture seule et on ouvre seulement le dossier nécessaire, en mémoire.",
+      "explication_erreur": "Retirer --read-only, passer en root ou ajouter toutes les capabilities annule le durcissement pour un simple dossier de cache.",
+      "termes_lexique": [
+        "conteneur",
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-cicd-049",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-principes",
+      "difficulte": "intermediaire",
+      "enonce": "Le pipeline prend 46 minutes. Que faire en premier ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Durée des jobs (pipeline #4190)\n  lint          1 min\n  build         3 min\n  test-unit     4 min\n  test-e2e     38 min"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer le lint pour gagner une minute"
+        },
+        {
+          "id": "b",
+          "texte": "Accélérer ou découper les tests e2e (parallélisme, sélection), puisqu'ils prennent l'essentiel du temps"
+        },
+        {
+          "id": "c",
+          "texte": "Lancer le pipeline une fois par jour"
+        },
+        {
+          "id": "d",
+          "texte": "Retirer les tests unitaires"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "On optimise le goulot d'étranglement. Les tests e2e peuvent être parallélisés, ou les plus longs déplacés dans un pipeline programmé.",
+      "explication_erreur": "Une minute de lint ne change rien, et espacer ou retirer des tests repousse la découverte des erreurs.",
+      "termes_lexique": [
+        "pipeline",
+        "job-ci"
+      ]
+    },
+    {
+      "id": "q-cicd-050",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-principes",
+      "difficulte": "intermediaire",
+      "enonce": "Quel indicateur DORA est le plus préoccupant ici ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Novembre 2026 · application api\n  Déploiements en production : 10\n  Déploiements suivis d'un incident ou d'un retour arrière : 4\n  Délai moyen commit → production : 2 jours\n  Temps moyen de rétablissement : 45 min"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La fréquence de déploiement"
+        },
+        {
+          "id": "b",
+          "texte": "Le délai commit → production"
+        },
+        {
+          "id": "c",
+          "texte": "Le taux d'échec des changements : 40 % des déploiements causent un problème"
+        },
+        {
+          "id": "d",
+          "texte": "Le temps de rétablissement"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "4 sur 10, c'est beaucoup : il faut renforcer les tests et les contrôles avant la production.",
+      "explication_erreur": "10 déploiements par mois, 2 jours de délai et 45 minutes de rétablissement sont des valeurs correctes pour une équipe junior.",
+      "termes_lexique": [
+        "dora-metriques"
+      ]
+    },
+    {
+      "id": "q-cicd-051",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-principes",
+      "difficulte": "avance",
+      "enonce": "La version 1.5 reçoit 10 % du trafic en canary. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Taux d'erreurs HTTP 5xx (15 dernières minutes)\n  api v1.4 (90 % du trafic)   0,2 %\n  api v1.5 (10 % du trafic)   4,8 %"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Passer la 1.5 à 100 % du trafic"
+        },
+        {
+          "id": "b",
+          "texte": "Attendre une journée de plus"
+        },
+        {
+          "id": "c",
+          "texte": "Redémarrer les pods de la 1.4"
+        },
+        {
+          "id": "d",
+          "texte": "Arrêter le canary et renvoyer tout le trafic vers la 1.4, puis analyser"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est le rôle du canary : détecter le problème sur une petite part du trafic et revenir en arrière sans toucher les autres.",
+      "explication_erreur": "Passer à 100 % étendrait la panne à tous. La 1.4 va bien, inutile de la redémarrer.",
+      "termes_lexique": [
+        "livraison-continue"
+      ]
+    },
+    {
+      "id": "q-cicd-052",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-gitlab",
+      "difficulte": "debutant",
+      "enonce": "Que fait ce job ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "test:\n  image: node:22\n  script:\n    - npm ci\n    - npm test"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il lance npm ci puis npm test dans un conteneur basé sur l'image node:22"
+        },
+        {
+          "id": "b",
+          "texte": "Il installe Node.js 22 sur le serveur GitLab"
+        },
+        {
+          "id": "c",
+          "texte": "Il construit une image Docker node:22"
+        },
+        {
+          "id": "d",
+          "texte": "Il déploie l'application"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "image choisit l'environnement du job, script liste les commandes, dans l'ordre.",
+      "explication_erreur": "Le job ne modifie pas le serveur, ne construit pas d'image et ne déploie rien.",
+      "termes_lexique": [
+        "job-ci",
+        "runner"
+      ]
+    },
+    {
+      "id": "q-cicd-053",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-gitlab",
+      "difficulte": "intermediaire",
+      "enonce": "GitLab refuse ce fichier. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "deploy:\n  stage: deploy\n  scripts:\n    - ./deploy.sh\n# Erreur : jobs:deploy config contains unknown keys: scripts"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le stage deploy n'existe pas par défaut"
+        },
+        {
+          "id": "b",
+          "texte": "La clé s'écrit script, au singulier"
+        },
+        {
+          "id": "c",
+          "texte": "Un script doit se terminer par .yml"
+        },
+        {
+          "id": "d",
+          "texte": "Il manque image dans le job"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le CI Lint de GitLab (Build > Pipeline editor) repère ce genre de faute avant le commit.",
+      "explication_erreur": "deploy fait partie des stages par défaut, et image est facultative quand le runner a une image par défaut.",
+      "termes_lexique": [
+        "gitlab-ci-yml"
+      ]
+    },
+    {
+      "id": "q-cicd-054",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-gitlab",
+      "difficulte": "intermediaire",
+      "enonce": "Le job reste en attente avec ce message. Que se passe-t-il ?",
+      "extrait": {
+        "langage": "log",
+        "code": "This job is stuck because you don't have any active runners online or available\nwith any of these tags assigned to them: docker-prod"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le script du job contient une erreur"
+        },
+        {
+          "id": "b",
+          "texte": "Le pipeline attend une validation manuelle"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun runner actif ne porte le tag docker-prod demandé par le job"
+        },
+        {
+          "id": "d",
+          "texte": "Le dépôt est trop gros"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Vérifie dans Settings > CI/CD > Runners qu'un runner avec ce tag existe et est en ligne, ou corrige le tag du job.",
+      "explication_erreur": "Le script n'a pas encore été exécuté, et un job manuel afficherait un bouton de lancement.",
+      "termes_lexique": [
+        "runner",
+        "job-ci"
+      ]
+    },
+    {
+      "id": "q-cicd-055",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-gitlab-avance",
+      "difficulte": "intermediaire",
+      "enonce": "Que se passe-t-il quand un commit arrive sur main ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "deploy-prod:\n  stage: deploy\n  script: ./deploy.sh production\n  rules:\n    - if: $CI_COMMIT_BRANCH == \"main\"\n      when: manual\n  environment:\n    name: production"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le job se lance automatiquement"
+        },
+        {
+          "id": "b",
+          "texte": "Le job ne s'affiche pas"
+        },
+        {
+          "id": "c",
+          "texte": "Le pipeline échoue faute de validation"
+        },
+        {
+          "id": "d",
+          "texte": "Le job apparaît dans le pipeline et attend qu'une personne clique pour le lancer"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est de la livraison continue : tout est prêt, une personne décide du moment de la mise en production.",
+      "explication_erreur": "when: manual empêche le lancement automatique ; sur une autre branche, le job n'apparaîtrait pas.",
+      "termes_lexique": [
+        "livraison-continue",
+        "job-ci"
+      ]
+    },
+    {
+      "id": "q-cicd-056",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-gitlab-avance",
+      "difficulte": "intermediaire",
+      "enonce": "Le lendemain, le déploiement manuel échoue avec « dist/: No such file ». Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "build:\n  stage: build\n  script: npm run build\n  artifacts:\n    paths: [dist/]\n    expire_in: 1 hour\n\ndeploy:\n  stage: deploy\n  when: manual\n  script: ./deploy.sh dist/"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'artefact dist/ a expiré au bout d'une heure"
+        },
+        {
+          "id": "b",
+          "texte": "Les jobs manuels n'ont jamais accès aux artefacts"
+        },
+        {
+          "id": "c",
+          "texte": "Il faudrait un cache au lieu d'un artefact"
+        },
+        {
+          "id": "d",
+          "texte": "Le stage deploy s'exécute avant build"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Allonge expire_in (par exemple 1 week) pour les artefacts dont un job manuel aura besoin plus tard.",
+      "explication_erreur": "Un job manuel récupère les artefacts comme les autres. Un cache n'est pas garanti, et l'ordre des stages est correct.",
+      "termes_lexique": [
+        "artefact"
+      ]
+    },
+    {
+      "id": "q-cicd-057",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-gitlab-avance",
+      "difficulte": "avance",
+      "enonce": "Après une mise à jour des dépendances, des jobs utilisent encore d'anciennes versions. Quelle correction ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "default:\n  cache:\n    key: npm\n    paths:\n      - node_modules/"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer le cache de tous les projets chaque semaine"
+        },
+        {
+          "id": "b",
+          "texte": "Lier la clé au fichier de verrouillage (key: files: [package-lock.json]) et mettre en cache .npm/ avec npm ci"
+        },
+        {
+          "id": "c",
+          "texte": "Passer node_modules/ en artefact"
+        },
+        {
+          "id": "d",
+          "texte": "Ajouter retry: 2 aux jobs"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "La clé change quand package-lock.json change, et npm ci réinstalle proprement à partir du cache de téléchargements.",
+      "explication_erreur": "Un nettoyage manuel ne règle pas la cause, un artefact n'est pas fait pour ça, et relancer donnera le même résultat.",
+      "termes_lexique": [
+        "cache-ci"
       ]
     }
   ],
