@@ -15248,6 +15248,10 @@
       "sous_module_id": "iac-principes",
       "difficulte": "intermediaire",
       "enonce": "Un collègue a ouvert un port dans la console cloud sans passer par le code. Quel est le risque ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform plan\nNote: Objects have changed outside of Terraform\n  # azurerm_network_security_rule.rdp has been created\n...\n  # azurerm_network_security_rule.rdp will be destroyed\n  # (because azurerm_network_security_rule.rdp is not in configuration)"
+      },
       "choix": [
         {
           "id": "a",
@@ -15311,6 +15315,10 @@
       "sous_module_id": "iac-principes",
       "difficulte": "avance",
       "enonce": "Comment détecter automatiquement une dérive sur une infrastructure gérée par Terraform ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ terraform plan -detailed-exitcode -out=tfplan > /dev/null\n$ echo $?\n2"
+      },
       "choix": [
         {
           "id": "a",
@@ -15468,6 +15476,10 @@
       "sous_module_id": "tf-bases",
       "difficulte": "intermediaire",
       "enonce": "Le plan affiche -/+ devant une base de données. Que faut-il comprendre ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "  # azurerm_postgresql_flexible_server.db must be replaced\n-/+ resource \"azurerm_postgresql_flexible_server\" \"db\" {\n      ~ location = \"westeurope\" -> \"francecentral\" # forces replacement\n        name     = \"shop-prod-db\"\n    }\n\nPlan: 1 to add, 0 to change, 1 to destroy."
+      },
       "choix": [
         {
           "id": "a",
@@ -15685,6 +15697,10 @@
       "sous_module_id": "tf-hcl",
       "difficulte": "intermediaire",
       "enonce": "Comment Terraform sait-il qu'il doit créer le groupe de ressources avant le réseau qui l'utilise ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "resource \"azurerm_resource_group\" \"main\" {\n  name     = \"shop-prod-rg\"\n  location = \"francecentral\"\n}\n\nresource \"azurerm_virtual_network\" \"main\" {\n  name                = \"shop-prod-vnet\"\n  resource_group_name = azurerm_resource_group.main.name\n  location            = azurerm_resource_group.main.location\n  address_space       = [\"10.0.0.0/16\"]\n}"
+      },
       "choix": [
         {
           "id": "a",
@@ -15778,6 +15794,10 @@
       "sous_module_id": "tf-hcl",
       "difficulte": "intermediaire",
       "enonce": "Comment marquer une variable qui contient un mot de passe pour qu'elle n'apparaisse pas dans le plan ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "variable \"db_password\" {\n  type        = string\n  description = \"Mot de passe administrateur de la base\"\n}"
+      },
       "choix": [
         {
           "id": "a",
@@ -15810,6 +15830,10 @@
       "sous_module_id": "tf-hcl",
       "difficulte": "avance",
       "enonce": "Comment créer trois sous-réseaux à partir d'une map sans dupliquer le bloc resource ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "variable \"subnets\" {\n  default = {\n    web  = \"10.0.1.0/24\"\n    api  = \"10.0.2.0/24\"\n    data = \"10.0.3.0/24\"\n  }\n}"
+      },
       "choix": [
         {
           "id": "a",
@@ -15872,6 +15896,10 @@
       "sous_module_id": "tf-state",
       "difficulte": "debutant",
       "enonce": "Pourquoi ne pas commiter terraform.tfstate dans Git ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ grep -A1 administrator_password terraform.tfstate\n            \"administrator_password\": \"Sup3rS3cret!\",\n            \"administrator_login\": \"shopadmin\","
+      },
       "choix": [
         {
           "id": "a",
@@ -15997,6 +16025,10 @@
       "sous_module_id": "tf-state",
       "difficulte": "avance",
       "enonce": "Une ressource a été renommée dans le code. Comment éviter que Terraform la détruise et la recrée ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "# Le code passe de azurerm_storage_account.logs à azurerm_storage_account.journaux\n$ terraform plan\n  # azurerm_storage_account.journaux will be created\n  # azurerm_storage_account.logs will be destroyed\nPlan: 1 to add, 0 to change, 1 to destroy."
+      },
       "choix": [
         {
           "id": "a",
@@ -16028,6 +16060,10 @@
       "sous_module_id": "tf-state",
       "difficulte": "avance",
       "enonce": "Une ressource existe déjà dans le cloud et doit être gérée par Terraform. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform apply\nazurerm_resource_group.legacy: Creating...\nError: A resource with the ID \"/subscriptions/…/resourceGroups/legacy-rg\" already exists\n- to be managed via Terraform this resource needs to be imported into the State."
+      },
       "choix": [
         {
           "id": "a",
@@ -16246,6 +16282,10 @@
       "sous_module_id": "iac-principes",
       "difficulte": "intermediaire",
       "enonce": "Un collègue propose de stocker un mot de passe de base de données en clair dans un fichier .tf. Que réponds-tu ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "resource \"azurerm_postgresql_flexible_server\" \"db\" {\n  name                   = \"shop-prod-db\"\n  administrator_login    = \"shopadmin\"\n  administrator_password = \"Sup3rS3cret!\"\n}"
+      },
       "choix": [
         {
           "id": "a",
@@ -16498,6 +16538,10 @@
       "sous_module_id": "tf-bases",
       "difficulte": "intermediaire",
       "enonce": "Le plan affiche « ~ update in-place » sur une VM. Que va-t-il se passer ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "  # azurerm_linux_virtual_machine.web will be updated in-place\n  ~ resource \"azurerm_linux_virtual_machine\" \"web\" {\n      ~ tags = {\n          + \"owner\" = \"equipe-api\"\n        }\n    }"
+      },
       "choix": [
         {
           "id": "a",
@@ -16591,6 +16635,10 @@
       "sous_module_id": "tf-bases",
       "difficulte": "avance",
       "enonce": "terraform plan échoue avec « Error acquiring the state lock ». Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform plan\nError: Error acquiring the state lock\nLock Info:\n  ID:        6c1f0b2e-4a7d-9e3c-1b8f-2d5a7c9e0f41\n  Path:      tfstate/prod.tfstate\n  Operation: OperationTypeApply\n  Who:       gitlab-runner@runner-02\n  Created:   2026-12-14 08:12:44 UTC"
+      },
       "choix": [
         {
           "id": "a",
@@ -30429,6 +30477,429 @@
       "termes_lexique": [
         "pare-feu",
         "adresse-ip"
+      ]
+    },
+    {
+      "id": "q-tf-065",
+      "module_id": "iac-terraform",
+      "sous_module_id": "iac-principes",
+      "difficulte": "debutant",
+      "enonce": "Lequel de ces deux extraits est déclaratif ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "# Extrait 1\naz group create --name shop-rg --location francecentral\naz network vnet create --resource-group shop-rg --name shop-vnet\n\n# Extrait 2\nresource \"azurerm_resource_group\" \"shop\" {\n  name     = \"shop-rg\"\n  location = \"francecentral\"\n}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'extrait 1, qui liste les commandes"
+        },
+        {
+          "id": "b",
+          "texte": "L'extrait 2, qui décrit le résultat voulu"
+        },
+        {
+          "id": "c",
+          "texte": "Les deux"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le code Terraform décrit l'état final ; Terraform calcule lui-même quoi créer, modifier ou supprimer.",
+      "explication_erreur": "Les commandes az disent quoi faire, dans l'ordre : c'est impératif. Relancées, elles peuvent échouer car le groupe existe déjà.",
+      "termes_lexique": [
+        "iac",
+        "terraform"
+      ]
+    },
+    {
+      "id": "q-tf-066",
+      "module_id": "iac-terraform",
+      "sous_module_id": "iac-principes",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle propriété ce second apply illustre-t-il ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform apply -auto-approve\nApply complete! Resources: 3 added, 0 changed, 0 destroyed.\n$ terraform apply -auto-approve\nNo changes. Your infrastructure matches the configuration."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La dérive"
+        },
+        {
+          "id": "b",
+          "texte": "L'immutabilité"
+        },
+        {
+          "id": "c",
+          "texte": "L'idempotence : rejouer le même code ne change rien"
+        },
+        {
+          "id": "d",
+          "texte": "Le verrouillage du state"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le premier apply crée, le second constate que tout est déjà conforme.",
+      "explication_erreur": "Une dérive apparaîtrait comme des changements inattendus, et rien ne parle ici de remplacement ni de verrou.",
+      "termes_lexique": [
+        "idempotence"
+      ]
+    },
+    {
+      "id": "q-tf-067",
+      "module_id": "iac-terraform",
+      "sous_module_id": "iac-principes",
+      "difficulte": "avance",
+      "enonce": "Le pipeline échoue sur ce contrôle. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ checkov -d .\nCheck: CKV_AZURE_190: \"Ensure that Storage blobs restrict public access\"\n\tFAILED for resource: azurerm_storage_account.logs\n\tFile: /stockage.tf:1-12"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Ajouter la règle à la liste d'exclusions"
+        },
+        {
+          "id": "b",
+          "texte": "Retirer checkov du pipeline"
+        },
+        {
+          "id": "c",
+          "texte": "Appliquer quand même et corriger plus tard"
+        },
+        {
+          "id": "d",
+          "texte": "Corriger la ressource pour interdire l'accès public, puis relancer"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est de la policy as code : la règle bloque la fuite avant qu'elle n'existe. Une exception n'est justifiée que si le bucket doit vraiment être public.",
+      "explication_erreur": "Exclure, retirer l'outil ou appliquer quand même revient à publier les journaux.",
+      "termes_lexique": [
+        "iac",
+        "sast"
+      ]
+    },
+    {
+      "id": "q-tf-068",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-bases",
+      "difficulte": "debutant",
+      "enonce": "Que va faire terraform apply avec ce plan ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Plan: 2 to add, 1 to change, 0 to destroy."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Créer 2 ressources et en modifier 1, sans rien supprimer"
+        },
+        {
+          "id": "b",
+          "texte": "Créer 3 ressources"
+        },
+        {
+          "id": "c",
+          "texte": "Supprimer 1 ressource"
+        },
+        {
+          "id": "d",
+          "texte": "Rien, c'est un simple aperçu"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Toujours lire cette ligne de résumé avant d'approuver un apply.",
+      "explication_erreur": "Le plan lui-même ne change rien, mais apply exécutera exactement ce résumé.",
+      "termes_lexique": [
+        "plan-terraform"
+      ]
+    },
+    {
+      "id": "q-tf-069",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-bases",
+      "difficulte": "intermediaire",
+      "enonce": "Que faut-il corriger ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform validate\nError: Reference to undeclared input variable\n  on main.tf line 4, in resource \"azurerm_resource_group\" \"main\":\n   4:   location = var.region\nAn input variable with the name \"region\" has not been declared."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Lancer terraform init"
+        },
+        {
+          "id": "b",
+          "texte": "Déclarer un bloc variable \"region\" (dans variables.tf par exemple)"
+        },
+        {
+          "id": "c",
+          "texte": "Ajouter region dans le provider"
+        },
+        {
+          "id": "d",
+          "texte": "Remplacer var.region par region"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Chaque var.x doit avoir son bloc variable \"x\" ; sa valeur peut venir d'un .tfvars ou d'une valeur par défaut.",
+      "explication_erreur": "init ne crée pas de variables, et region seul n'est pas une référence valide en HCL.",
+      "termes_lexique": [
+        "variable-terraform"
+      ]
+    },
+    {
+      "id": "q-tf-070",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-bases",
+      "difficulte": "avance",
+      "enonce": "Après une modification de la configuration du backend, le pipeline affiche ce plan. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform plan\n...\nPlan: 0 to add, 0 to change, 14 to destroy."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Appliquer : Terraform sait ce qu'il fait"
+        },
+        {
+          "id": "b",
+          "texte": "Appliquer puis relancer pour recréer"
+        },
+        {
+          "id": "c",
+          "texte": "Ne pas appliquer : vérifier quel state est chargé (clé du backend) et ce qui a changé dans le code"
+        },
+        {
+          "id": "d",
+          "texte": "Supprimer le fichier .terraform.lock.hcl"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Une destruction massive inattendue signale presque toujours un mauvais state, un mauvais workspace ou des fichiers absents. Un plan relu évite la catastrophe.",
+      "explication_erreur": "Appliquer détruirait 14 ressources, données comprises. Le fichier de verrouillage des providers n'a rien à voir.",
+      "termes_lexique": [
+        "plan-terraform",
+        "state-terraform"
+      ]
+    },
+    {
+      "id": "q-tf-071",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-hcl",
+      "difficulte": "debutant",
+      "enonce": "Après apply, comment afficher cette valeur ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "output \"ip_publique\" {\n  value = azurerm_public_ip.web.ip_address\n}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "terraform show ip_publique"
+        },
+        {
+          "id": "b",
+          "texte": "cat ip_publique"
+        },
+        {
+          "id": "c",
+          "texte": "terraform plan -out=ip_publique"
+        },
+        {
+          "id": "d",
+          "texte": "terraform output ip_publique"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Les outputs s'affichent à la fin de apply et se relisent avec terraform output (ajoute -raw pour un script).",
+      "explication_erreur": "show affiche tout le state, et plan -out écrit un plan, pas une valeur.",
+      "termes_lexique": [
+        "terraform"
+      ]
+    },
+    {
+      "id": "q-tf-072",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-hcl",
+      "difficulte": "intermediaire",
+      "enonce": "Avec projet = \"shop\" et env = \"prod\", quel nom aura le groupe de ressources ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "locals {\n  prefix = \"${var.projet}-${var.env}\"\n}\n\nresource \"azurerm_resource_group\" \"main\" {\n  name     = \"${local.prefix}-rg\"\n  location = \"francecentral\"\n}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "shop-prod-rg"
+        },
+        {
+          "id": "b",
+          "texte": "prefix-rg"
+        },
+        {
+          "id": "c",
+          "texte": "${local.prefix}-rg"
+        },
+        {
+          "id": "d",
+          "texte": "shop-rg"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "local.prefix vaut shop-prod, puis on ajoute -rg.",
+      "explication_erreur": "Terraform remplace les ${...} par leur valeur : le nom final ne contient ni le mot prefix ni les accolades.",
+      "termes_lexique": [
+        "variable-terraform"
+      ]
+    },
+    {
+      "id": "q-tf-073",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-hcl",
+      "difficulte": "avance",
+      "enonce": "Tu as retiré \"api\" de la liste. Pourquoi le plan touche-t-il aussi au sous-réseau data ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "# Avant : names = [\"web\", \"api\", \"data\"]   Après : names = [\"web\", \"data\"]\n# resource \"azurerm_subnet\" \"s\" { count = length(var.names) ... }\n  # azurerm_subnet.s[1] must be replaced\n      ~ name = \"api\" -> \"data\"\n  # azurerm_subnet.s[2] will be destroyed\nPlan: 1 to add, 0 to change, 2 to destroy."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Terraform a un bug avec les listes"
+        },
+        {
+          "id": "b",
+          "texte": "Avec count, les ressources sont repérées par leur position : data glisse de l'index 2 à 1. for_each sur les noms évite ce décalage"
+        },
+        {
+          "id": "c",
+          "texte": "Il faut toujours recréer tous les sous-réseaux"
+        },
+        {
+          "id": "d",
+          "texte": "Le sous-réseau data dépend de api"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Avec for_each = toset(var.names), chaque sous-réseau est repéré par son nom : retirer api ne touche que api.",
+      "explication_erreur": "Ce n'est pas un bug ni une dépendance : c'est le décalage des index de count.",
+      "termes_lexique": [
+        "terraform"
+      ]
+    },
+    {
+      "id": "q-tf-074",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-state",
+      "difficulte": "debutant",
+      "enonce": "Combien de ressources ce state gère-t-il ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ terraform state list\nazurerm_resource_group.main\nazurerm_virtual_network.main\nazurerm_subnet.s[\"web\"]\nazurerm_subnet.s[\"data\"]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "3"
+        },
+        {
+          "id": "b",
+          "texte": "2"
+        },
+        {
+          "id": "c",
+          "texte": "4"
+        },
+        {
+          "id": "d",
+          "texte": "1"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Une ligne par ressource ; les deux sous-réseaux comptent chacun.",
+      "explication_erreur": "s[\"web\"] et s[\"data\"] sont deux ressources distinctes créées par le même bloc.",
+      "termes_lexique": [
+        "state-terraform"
+      ]
+    },
+    {
+      "id": "q-tf-075",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-state",
+      "difficulte": "intermediaire",
+      "enonce": "Où est stocké le state de cette configuration ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "terraform {\n  backend \"azurerm\" {\n    resource_group_name  = \"tfstate-rg\"\n    storage_account_name = \"shoptfstate\"\n    container_name       = \"tfstate\"\n    key                  = \"prod.tfstate\"\n  }\n}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Dans un fichier terraform.tfstate du dossier local"
+        },
+        {
+          "id": "b",
+          "texte": "Dans le dépôt Git"
+        },
+        {
+          "id": "c",
+          "texte": "Dans le groupe de ressources de l'application"
+        },
+        {
+          "id": "d",
+          "texte": "Dans le fichier prod.tfstate du conteneur tfstate, sur le compte de stockage Azure shoptfstate"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Un backend distant partage le state entre l'équipe et la CI, avec verrouillage.",
+      "explication_erreur": "Avec ce bloc, plus de fichier local ni de Git ; le compte de stockage est dans tfstate-rg, pas dans le groupe de l'application.",
+      "termes_lexique": [
+        "state-terraform"
+      ]
+    },
+    {
+      "id": "q-tf-076",
+      "module_id": "iac-terraform",
+      "sous_module_id": "tf-state",
+      "difficulte": "avance",
+      "enonce": "Sans que tu touches au code, le plan de ce matin change le réseau. Quelle est la cause la plus probable ?",
+      "extrait": {
+        "langage": "hcl",
+        "code": "module \"reseau\" {\n  source = \"git::https://gitlab.exemple.fr/infra/modules/reseau.git\"\n  env    = \"prod\"\n}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le module n'est pas figé sur une version : un commit sur sa branche par défaut a changé son code. Ajouter ?ref=v1.2.0"
+        },
+        {
+          "id": "b",
+          "texte": "Le state a été corrompu cette nuit"
+        },
+        {
+          "id": "c",
+          "texte": "Le provider azurerm a changé tout seul"
+        },
+        {
+          "id": "d",
+          "texte": "Le module ne peut pas venir de Git"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Fige la source (?ref=v1.2.0) et monte la version volontairement, avec un plan relu.",
+      "explication_erreur": "Le lock file fige les providers, pas les modules Git. Rien n'indique une corruption, et Git est une source valide.",
+      "termes_lexique": [
+        "module-terraform"
       ]
     }
   ],
