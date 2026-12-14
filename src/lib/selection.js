@@ -12,6 +12,20 @@ export function questionsDisponibles({ questions, modules, resultats, moduleId, 
       (scope !== 'seen' || sousModuleVu(q.sous_module_id, questions, resultats)),
   )
 }
+/**
+ * Révision mélangée (D-55) : les questions des modules P1 dont tu as déjà travaillé l'étape.
+ * Mélanger les sujets oblige à reconnaître de quoi parle la question, comme en entretien.
+ */
+export function questionsRevisionMelangee({ questions, modules, resultats }) {
+  const p1 = new Set(modules.filter(m => m.priorite === 'P1').map(m => m.id))
+  return questions.filter(q => p1.has(q.module_id) && sousModuleVu(q.sous_module_id, questions, resultats))
+}
+
+/** La révision mélangée est proposée dès que deux modules P1 ont été travaillés et qu'il y a de quoi remplir une session. */
+export function revisionMelangeeDisponible(pool) {
+  return new Set(pool.map(q => q.module_id)).size >= 2 && pool.length >= TAILLE_RAPIDE
+}
+
 export function tirerQuestions(pool, limit, random = Math.random) {
   const copy = [...pool]
   for (let i = copy.length - 1; i > 0; i--) {

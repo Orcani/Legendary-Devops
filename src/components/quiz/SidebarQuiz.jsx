@@ -38,7 +38,7 @@ export default function SidebarQuiz({
         className="text-blue-600 dark:text-blue-400 text-sm font-medium"
         to={moduleId ? '/module/' + moduleId : '/'}
       >
-        ← Revenir au module
+        {moduleId ? '← Revenir au module' : '← Revenir à mon parcours'}
       </Link>
       <h1 className="text-xl font-bold mt-6 mb-6">{moduleLabel}</h1>
 

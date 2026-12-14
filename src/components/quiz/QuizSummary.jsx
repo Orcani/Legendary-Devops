@@ -6,6 +6,7 @@ import { formaterDuree } from '../../lib/format'
 import ThemeToggle from '../shared/ThemeToggle'
 import Celebration from '../shared/Celebration'
 import { titreBilan } from '../../lib/encouragements'
+import QuestionSnippet from './QuestionSnippet'
 
 export default function QuizSummary({ summary, moduleLabel, moduleId, mistakes = [], onRestart, onReplayMistakes }) {
   if (!summary) return null
@@ -22,7 +23,7 @@ export default function QuizSummary({ summary, moduleLabel, moduleId, mistakes =
           className="text-blue-600 dark:text-blue-400 text-sm font-medium"
           to={moduleId ? '/module/' + moduleId : '/'}
         >
-          ← Revenir au module
+          {moduleId ? '← Revenir au module' : '← Revenir à mon parcours'}
         </Link>
         <ThemeToggle subtle />
       </div>
@@ -114,6 +115,11 @@ export default function QuizSummary({ summary, moduleLabel, moduleId, mistakes =
               return (
                 <li key={q.id} className="panel">
                   <h3 className="font-bold leading-snug">{q.enonce}</h3>
+                  {q.extrait && (
+                    <div className="mt-3">
+                      <QuestionSnippet snippet={q.extrait} />
+                    </div>
+                  )}
                   <p className="mt-3 flex gap-2 text-rose-800 dark:text-rose-300">
                     <XCircle size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>

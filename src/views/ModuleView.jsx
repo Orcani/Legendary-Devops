@@ -261,13 +261,13 @@ export default function ModuleView() {
                           </span>
                           <span className="muted">
                             {s.nbQuestions ? pluriel(s.nbQuestions, 'question') : 'Aucune question'}
-                            {s.tentatives ? ', ' + Math.round(s.taux * 100) + ' % de réussite' : ''}
+                            {s.tentatives ? ', ' + s.acquises + ' acquise' + (s.acquises > 1 ? 's' : '') : ''}
                           </span>
                         </div>
                         <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                           <div
                             className={'h-full rounded-full ' + STYLES_BARRE[s.statut]}
-                            style={{ width: (s.tentatives ? Math.max(4, Math.round(s.taux * 100)) : 0) + '%' }}
+                            style={{ width: (s.tentatives ? Math.max(4, Math.round(s.couverture * 100)) : 0) + '%' }}
                           />
                         </div>
                       </div>

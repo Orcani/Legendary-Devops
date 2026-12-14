@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LANGAGES_EXTRAIT, TYPES_RESSOURCE } from '../shared/contenu.js'
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const fichier = process.argv[2] || path.join(racine, 'public/data/dataApp.json')
@@ -72,6 +73,20 @@ for (const [i, m] of data.modules.entries()) {
     if (!texte(sm.resume)) erreur(ouSm, 'champ « resume » manquant (2-3 phrases)')
     if (sm.priorite !== undefined && !PRIORITES.includes(sm.priorite)) erreur(ouSm, 'priorite doit valoir P1, P2 ou P3')
     if (sm.comprendre !== undefined) verifierComprendre(ouSm + ' > comprendre', sm.comprendre)
+    if (sm.ressources !== undefined) verifierRessources(ouSm + ' > ressources', sm.ressources)
+  }
+}
+
+// Ressources externes d'une étape (facultatives, D-57).
+function verifierRessources(ou, liste) {
+  if (!Array.isArray(liste)) {
+    erreur(ou, 'doit être une liste')
+    return
+  }
+  for (const [k, r] of liste.entries()) {
+    if (!TYPES_RESSOURCE[r?.type]) erreur(`${ou}[${k}]`, `type doit valoir ${Object.keys(TYPES_RESSOURCE).join(', ')}`)
+    if (!texte(r?.titre)) erreur(`${ou}[${k}]`, 'titre manquant')
+    if (!/^https:\/\//.test(r?.url || '')) erreur(`${ou}[${k}]`, 'url doit commencer par https://')
   }
 }
 
@@ -122,6 +137,19 @@ for (const [i, q] of data.questions.entries()) {
       erreur(ou, `reponse_correcte « ${q.reponse_correcte} » ne correspond à aucun choix`)
   }
   if (q.astuce !== undefined && !texte(q.astuce)) avert(ou, 'astuce vide : supprimez le champ ou complétez-le')
+  // Une astuce oriente sans donner la réponse (guide de rédaction, D-56).
+  const bonne = q.choix
+    ?.find?.(c => c.id === q.reponse_correcte)
+    ?.texte?.trim()
+    .toLowerCase()
+  if (texte(q.astuce) && bonne && bonne.length >= 4 && q.astuce.toLowerCase().includes(bonne))
+    avert(ou, 'l’astuce contient le texte de la bonne réponse')
+  if (q.extrait !== undefined) {
+    if (typeof q.extrait !== 'object' || q.extrait === null || !texte(q.extrait.code))
+      erreur(ou, 'extrait : objet avec un champ « code » non vide attendu')
+    else if (!LANGAGES_EXTRAIT[q.extrait.langage])
+      erreur(ou, `extrait.langage doit valoir ${Object.keys(LANGAGES_EXTRAIT).join(', ')}`)
+  }
   for (const t of q.termes_lexique || [])
     if (!termes.has(t)) erreur(ou, `terme Codex « ${t} » introuvable dans « lexique »`)
 }

@@ -1,5 +1,6 @@
 // Page « Mon objectif » (D-52) : où tu en es par rapport à ce que demandent les offres de stage.
 // Tout est calculé à partir de tes réponses ; aucune comparaison avec d'autres personnes (pas de données).
+import { questionAcquise } from '../../shared/progression.js'
 
 /** Une étape compte comme acquise à partir de 70 % de ses questions réussies. */
 export const SEUIL_ETAPE = 0.7
@@ -12,15 +13,8 @@ export const REPERES = [
 /** Sous ce niveau, une étape indispensable bloque le repère « Tu peux postuler », même si la moyenne l'atteint. */
 export const PLANCHER_INDISPENSABLE = 0.4
 
-/**
- * Une question est acquise si ta dernière réponse était juste.
- * Pour l'ancien historique (sans « derniere »), on se fie au taux : au moins une réussite sur deux.
- */
-export function questionAcquise(r) {
-  if (!r || !r.tentatives) return false
-  if (r.derniere !== undefined) return r.derniere === true
-  return r.reussites / r.tentatives >= 0.5
-}
+/** Une question est acquise si ta dernière réponse était juste (règle commune, voir shared/progression.js). */
+export { questionAcquise }
 
 /** Part des questions acquises dans une étape (0 à 1). */
 export function maitriseEtape(sousModuleId, questions, resultats) {

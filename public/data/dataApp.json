@@ -1673,7 +1673,33 @@
               "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: api, namespace: demo }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: api } }\n  template:\n    metadata: { labels: { app: api } }\n    spec:\n      containers:\n        - name: api\n          image: registry.gitlab.com/equipe/api:3f2a9c1\n          envFrom: [{ configMapRef: { name: api-config } }]"
             },
             "a_retenir": "On ne gère pas des pods, on gère des Deployments qui gèrent des pods. Un Secret Kubernetes est seulement encodé en base64, pas chiffré par défaut."
-          }
+          },
+          "ressources": [
+            {
+              "type": "video",
+              "titre": "Kubernetes Tutorial for Beginners",
+              "source": "TechWorld with Nana",
+              "url": "https://www.youtube.com/watch?v=X48VuDVv0do"
+            },
+            {
+              "type": "doc",
+              "titre": "Pods",
+              "source": "kubernetes.io",
+              "url": "https://kubernetes.io/docs/concepts/workloads/pods/"
+            },
+            {
+              "type": "doc",
+              "titre": "Deployments",
+              "source": "kubernetes.io",
+              "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+            },
+            {
+              "type": "lab",
+              "titre": "Bac à sable Kubernetes",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
+            }
+          ]
         },
         {
           "id": "k8s-reseau",
@@ -1721,7 +1747,27 @@
               "code": "apiVersion: v1\nkind: Service\nmetadata: { name: api }\nspec:\n  selector: { app: api }\n  ports: [{ port: 80, targetPort: 8080 }]\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata: { name: api }\nspec:\n  rules:\n    - host: api.exemple.fr\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend: { service: { name: api, port: { number: 80 } } }"
             },
             "a_retenir": "Le selector du Service doit correspondre aux labels des pods. Si un Service n'a aucun endpoint, c'est presque toujours un selector qui ne correspond pas."
-          }
+          },
+          "ressources": [
+            {
+              "type": "doc",
+              "titre": "Service",
+              "source": "kubernetes.io",
+              "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+            },
+            {
+              "type": "doc",
+              "titre": "Ingress",
+              "source": "kubernetes.io",
+              "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+            },
+            {
+              "type": "lab",
+              "titre": "Bac à sable Kubernetes",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
+            }
+          ]
         },
         {
           "id": "k8s-exploitation",
@@ -1769,7 +1815,27 @@
               "code": "kubectl get pods -n demo\nkubectl describe pod api-7d9f-xk2 -n demo     # événements en bas\nkubectl logs api-7d9f-xk2 -n demo --previous  # logs du démarrage précédent\nkubectl rollout status deploy/api -n demo\nkubectl rollout undo deploy/api -n demo       # revenir à la version précédente"
             },
             "a_retenir": "describe pour les événements, logs pour l'application. CrashLoopBackOff = l'application plante ; ImagePullBackOff = l'image ne se télécharge pas."
-          }
+          },
+          "ressources": [
+            {
+              "type": "doc",
+              "titre": "Déboguer des pods",
+              "source": "kubernetes.io",
+              "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+            },
+            {
+              "type": "doc",
+              "titre": "Sondes liveness, readiness et startup",
+              "source": "kubernetes.io",
+              "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+            },
+            {
+              "type": "lab",
+              "titre": "Bac à sable Kubernetes",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
+            }
+          ]
         },
         {
           "id": "k8s-gitops",
@@ -1817,7 +1883,21 @@
               "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata: { name: api, namespace: argocd }\nspec:\n  project: default\n  source:\n    repoURL: https://gitlab.com/equipe/deploiements.git\n    path: api/overlays/prod\n    targetRevision: main\n  destination: { server: https://kubernetes.default.svc, namespace: api }\n  syncPolicy: { automated: { prune: true, selfHeal: true } }"
             },
             "a_retenir": "En GitOps, on ne fait plus kubectl apply à la main : on modifie Git, et le cluster suit. Revenir en arrière, c'est revenir à un commit."
-          }
+          },
+          "ressources": [
+            {
+              "type": "doc",
+              "titre": "Démarrer avec Helm",
+              "source": "helm.sh",
+              "url": "https://helm.sh/docs/intro/quickstart/"
+            },
+            {
+              "type": "doc",
+              "titre": "Démarrer avec Argo CD",
+              "source": "argo-cd.readthedocs.io",
+              "url": "https://argo-cd.readthedocs.io/en/stable/getting_started/"
+            }
+          ]
         }
       ]
     },
@@ -25110,6 +25190,366 @@
       "explication_erreur": "Le matériel ne suit pas le calendrier, et un pic d'utilisateurs à 3 h est peu probable.",
       "termes_lexique": [
         "incident"
+      ]
+    },
+    {
+      "id": "q-docker-049",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-dockerfile",
+      "difficulte": "intermediaire",
+      "enonce": "Avec ce Dockerfile, chaque modification d'un fichier .js relance npm ci, qui prend plusieurs minutes. Quelle ligne est en cause ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "FROM node:22-slim\nWORKDIR /app\nCOPY . .\nRUN npm ci\nCMD [\"node\", \"server.js\"]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "WORKDIR /app, qui recrée le dossier à chaque build"
+        },
+        {
+          "id": "b",
+          "texte": "COPY . . placé avant RUN npm ci : tout changement du code invalide le cache des couches suivantes"
+        },
+        {
+          "id": "c",
+          "texte": "RUN npm ci, car npm ignore toujours le cache de Docker"
+        },
+        {
+          "id": "d",
+          "texte": "CMD au format JSON, qui oblige à reconstruire l'image entière"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Docker réutilise une couche tant que rien n'a changé avant elle. Copie d'abord package.json et package-lock.json, lance npm ci, puis copie le reste : les dépendances restent en cache.",
+      "explication_erreur": "Le cache casse à la première instruction dont l'entrée change. Ici, COPY . . change à chaque modification du code, donc RUN npm ci, qui vient après, est rejoué.",
+      "termes_lexique": [
+        "dockerfile",
+        "couche-image"
+      ]
+    },
+    {
+      "id": "q-docker-050",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-dockerfile",
+      "difficulte": "avance",
+      "enonce": "Quelle ligne de ce Dockerfile pose un problème de sécurité ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "FROM python:3.12-slim\nENV API_TOKEN=sk-live-4f9a2c\nCOPY . /app\nRUN pip install -r /app/requirements.txt\nCMD [\"python\", \"/app/main.py\"]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "FROM python:3.12-slim : une image slim ne reçoit pas les correctifs de sécurité"
+        },
+        {
+          "id": "b",
+          "texte": "ENV API_TOKEN=… : le jeton est inscrit dans l'image et lisible avec docker inspect ou docker history"
+        },
+        {
+          "id": "c",
+          "texte": "COPY . /app : COPY rend les fichiers exécutables par tout le monde"
+        },
+        {
+          "id": "d",
+          "texte": "CMD au format JSON : il affiche les variables d'environnement au démarrage"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Tout ce qui est écrit dans un Dockerfile finit dans l'image. Un secret se passe au lancement (variable d'environnement, Secret Kubernetes) ou pendant le build avec un secret BuildKit, jamais avec ENV.",
+      "explication_erreur": "Les images slim sont maintenues comme les autres, COPY garde les droits des fichiers et CMD n'affiche rien. Le vrai problème est le jeton en clair dans ENV.",
+      "termes_lexique": [
+        "dockerfile",
+        "image-docker"
+      ]
+    },
+    {
+      "id": "q-docker-051",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-bases",
+      "difficulte": "avance",
+      "enonce": "Ton conteneur api s'est arrêté tout seul. Que suggère cette sortie ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker ps -a\nCONTAINER ID   IMAGE         COMMAND            STATUS                       NAMES\n3f2c1a9b7d10   mon-api:1.4   \"node server.js\"   Exited (137) 2 minutes ago   api"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'application s'est terminée normalement, sans erreur"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 137 était déjà utilisé sur la machine"
+        },
+        {
+          "id": "c",
+          "texte": "Le processus a été tué par un SIGKILL, souvent parce qu'il dépassait sa limite de mémoire"
+        },
+        {
+          "id": "d",
+          "texte": "L'image mon-api:1.4 est introuvable dans le registre"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "137 = 128 + 9 : le processus a reçu le signal 9 (SIGKILL). C'est la signature classique d'un manque de mémoire (OOM). docker inspect api indique alors OOMKilled: true.",
+      "explication_erreur": "Une fin normale donne Exited (0). Une image introuvable empêche le conteneur d'exister, et 137 n'est pas un port mais un code de sortie.",
+      "termes_lexique": [
+        "conteneur",
+        "docker-ps"
+      ]
+    },
+    {
+      "id": "q-docker-052",
+      "module_id": "conteneurs-fondamentaux",
+      "sous_module_id": "conteneurs-bases",
+      "difficulte": "intermediaire",
+      "enonce": "Que signifie cette erreur au lancement du conteneur ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker run -d -p 8080:80 nginx\ndocker: Error response from daemon: driver failed programming external\nconnectivity on endpoint: Bind for 0.0.0.0:8080 failed: port is already allocated."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le port 80 du conteneur est déjà pris : il faut changer le port d'écoute de nginx"
+        },
+        {
+          "id": "b",
+          "texte": "L'image nginx est corrompue : il faut la supprimer et la télécharger à nouveau"
+        },
+        {
+          "id": "c",
+          "texte": "Le démon Docker est arrêté : il faut le redémarrer"
+        },
+        {
+          "id": "d",
+          "texte": "Le port 8080 de la machine est déjà pris : libère-le ou publie sur un autre, par exemple -p 8081:80"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Dans -p 8080:80, le premier nombre est le port de la machine hôte. Un autre conteneur ou programme l'occupe déjà. docker ps ou ss -ltnp montre lequel.",
+      "explication_erreur": "Chaque conteneur a ses propres ports : le 80 de nginx n'entre en conflit avec rien. Le message parle du port 8080 de l'hôte, sur 0.0.0.0.",
+      "termes_lexique": [
+        "conteneur",
+        "reseau-docker"
+      ]
+    },
+    {
+      "id": "q-k8s-065",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle est la cause la plus probable de cet état ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get pods\nNAME                  READY   STATUS             RESTARTS   AGE\napi-7d9f8b6c4-x2k8p   0/1     ImagePullBackOff   0          3m"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'application plante au démarrage et Kubernetes la relance en boucle"
+        },
+        {
+          "id": "b",
+          "texte": "Le nœud n'arrive pas à télécharger l'image : nom ou tag erroné, ou registre privé sans identifiants"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun nœud n'a assez de CPU pour accueillir le pod"
+        },
+        {
+          "id": "d",
+          "texte": "La sonde de readiness échoue"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "ImagePullBackOff : le téléchargement de l'image échoue et Kubernetes réessaie avec un délai croissant. kubectl describe pod affiche le message exact (not found, unauthorized…).",
+      "explication_erreur": "Un plantage au démarrage donne CrashLoopBackOff avec des redémarrages, un manque de CPU laisse le pod en Pending, et une readiness en échec donne Running 0/1.",
+      "termes_lexique": [
+        "pod",
+        "kubectl"
+      ]
+    },
+    {
+      "id": "q-k8s-066",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "avance",
+      "enonce": "Voici un extrait de kubectl describe pod. Que faut-il faire en priorité ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "State:          Waiting\n  Reason:       CrashLoopBackOff\nLast State:     Terminated\n  Reason:       OOMKilled\n  Exit Code:    137\nLimits:\n  memory:  128Mi"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Corriger le nom de l'image dans le Deployment"
+        },
+        {
+          "id": "b",
+          "texte": "Ajouter une sonde de liveness pour éviter les redémarrages"
+        },
+        {
+          "id": "c",
+          "texte": "Supprimer le pod : le prochain démarrera sans erreur"
+        },
+        {
+          "id": "d",
+          "texte": "Augmenter la limite mémoire ou réduire la consommation de l'application"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "OOMKilled : le conteneur a dépassé ses 128 Mi et le noyau l'a tué. Il redémarre, dépasse de nouveau, d'où la boucle. Mesure la consommation réelle (kubectl top pod) et ajuste la limite.",
+      "explication_erreur": "L'image a bien démarré, donc son nom est bon. Une sonde de liveness provoquerait encore plus de redémarrages, et un nouveau pod aura la même limite.",
+      "termes_lexique": [
+        "pod",
+        "deployment"
+      ]
+    },
+    {
+      "id": "q-k8s-067",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "avance",
+      "enonce": "Ton pod reste en Pending. Que dit cet événement ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl describe pod worker-6b7c9d-p8m2r\n...\nEvents:\n  Type     Reason            Message\n  Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient cpu."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Aucun nœud n'a assez de CPU libre pour les requests du pod : baisse les requests ou ajoute de la capacité"
+        },
+        {
+          "id": "b",
+          "texte": "Le conteneur consomme trop de CPU et il est ralenti"
+        },
+        {
+          "id": "c",
+          "texte": "L'image est trop lourde pour être téléchargée sur les nœuds"
+        },
+        {
+          "id": "d",
+          "texte": "Le Service ne trouve aucun pod qui correspond à son selector"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le scheduler place un pod selon ses requests, pas selon la consommation réelle. Aucun des 3 nœuds n'a assez de CPU réservable : le pod attend.",
+      "explication_erreur": "Le pod n'a pas encore démarré, il ne peut donc ni consommer de CPU ni télécharger son image. Le Service n'intervient pas dans le placement.",
+      "termes_lexique": [
+        "pod",
+        "kubectl"
+      ]
+    },
+    {
+      "id": "q-k8s-068",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "intermediaire",
+      "enonce": "Les requêtes vers ce Service n'aboutissent jamais. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "# Service\nspec:\n  selector:\n    app: api\n  ports:\n    - port: 80\n      targetPort: 8080\n---\n# Pods du Deployment\nmetadata:\n  labels:\n    app: api-server"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "port et targetPort doivent avoir la même valeur"
+        },
+        {
+          "id": "b",
+          "texte": "Un Service ne peut pas viser des pods créés par un Deployment"
+        },
+        {
+          "id": "c",
+          "texte": "Le selector app: api ne correspond à aucun pod (étiquette app: api-server) : le Service n'a aucun endpoint"
+        },
+        {
+          "id": "d",
+          "texte": "Il manque un Ingress, sans lequel un Service ne reçoit aucun trafic"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Un Service envoie le trafic aux pods dont les étiquettes correspondent à son selector. Ici aucune ne correspond : kubectl get endpoints montre une liste vide.",
+      "explication_erreur": "port (celui du Service) et targetPort (celui du conteneur) peuvent différer, un Service vise très bien les pods d'un Deployment, et un Ingress n'est utile que pour l'accès depuis l'extérieur.",
+      "termes_lexique": [
+        "service-k8s",
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-069",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "intermediaire",
+      "enonce": "Le pod reste en CreateContainerConfigError. Que vérifier d'abord ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "containers:\n  - name: api\n    image: mon-api:2.0\n    env:\n      - name: DB_PASSWORD\n        valueFrom:\n          secretKeyRef:\n            name: db-secret\n            key: password"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Que l'image mon-api:2.0 définit déjà une variable DB_PASSWORD"
+        },
+        {
+          "id": "b",
+          "texte": "Que le Secret db-secret existe dans le même namespace et contient bien la clé password"
+        },
+        {
+          "id": "c",
+          "texte": "Que le nœud a assez de mémoire pour démarrer le conteneur"
+        },
+        {
+          "id": "d",
+          "texte": "Que le Service de la base de données expose le bon port"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Kubernetes ne peut pas préparer le conteneur si le Secret ou la clé référencés manquent. kubectl get secret db-secret -o yaml montre les clés disponibles dans le namespace courant.",
+      "explication_erreur": "L'image et la mémoire interviennent après la préparation de la configuration, et un Service n'a rien à voir avec les variables d'environnement.",
+      "termes_lexique": [
+        "configmap-secret",
+        "pod"
+      ]
+    },
+    {
+      "id": "q-k8s-070",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "intermediaire",
+      "enonce": "Le pod est Running mais affiche 0/1 dans READY depuis 6 minutes, sans redémarrage. L'application écoute sur le port 3000. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "readinessProbe:\n  httpGet:\n    path: /health\n    port: 8000\n  periodSeconds: 10"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La sonde de readiness interroge le port 8000 : le pod n'est jamais déclaré prêt et ne reçoit pas de trafic"
+        },
+        {
+          "id": "b",
+          "texte": "La sonde fait redémarrer le pod en boucle"
+        },
+        {
+          "id": "c",
+          "texte": "Le chemin /health doit aussi être déclaré dans le Service"
+        },
+        {
+          "id": "d",
+          "texte": "Une sonde de readiness ne fonctionne qu'avec un Ingress"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Une readiness en échec retire le pod des endpoints du Service, sans le redémarrer. Corrige le port de la sonde (3000) pour qu'il passe à 1/1.",
+      "explication_erreur": "Seule une sonde de liveness redémarre un conteneur, et ici RESTARTS reste à 0. Le Service ne connaît pas le chemin de la sonde, et l'Ingress n'a rien à voir.",
+      "termes_lexique": [
+        "probe",
+        "pod"
       ]
     }
   ],

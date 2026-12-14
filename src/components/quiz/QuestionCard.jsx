@@ -1,11 +1,12 @@
 import AnswerChoice from './AnswerChoice'
 import FeedbackPanel from './FeedbackPanel'
+import QuestionSnippet from './QuestionSnippet'
 
 const LETTRES = ['A', 'B', 'C', 'D']
 
 /**
  * Carte centrale d'une question de QCM :
- * - Énoncé (le thème est géré par les variantes `dark:`)
+ * - Énoncé (le thème est géré par les variantes `dark:`), puis l'extrait à lire s'il y en a un
  * - Les 4 choix, dans l'ordre mélangé de la session, repérés par A–D
  * - Encart de feedback ouvrant la modale Codex in-situ
  */
@@ -28,6 +29,7 @@ export default function QuestionCard({
       <h2 className="text-2xl md:text-3xl font-extrabold leading-snug tracking-tight mb-8 text-slate-900 dark:text-white">
         {question.enonce}
       </h2>
+      <QuestionSnippet snippet={question.extrait} />
 
       {/* Les 4 cadres de choix */}
       <div className="space-y-3.5">

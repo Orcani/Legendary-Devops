@@ -1,5 +1,5 @@
 // Parcours conseillé : dans quel ordre travailler les étapes, et quelle est la prochaine.
-import { statsSousModule, SEUIL_MAITRISE, pointsFaibles } from './stats.js'
+import { statsSousModule, pointsFaibles } from './stats.js'
 import { lienBrouillon } from './brouillons.js'
 
 const RANG_PRIORITE = { P1: 1, P2: 2, P3: 3 }
@@ -37,7 +37,7 @@ export function etapesOrdonnees(modules, questions, resultats) {
  * 1. une session commencée → la reprendre ;
  * 2. un sous-module sous 70 % → s'y entraîner à nouveau ;
  * 3. la première étape pas encore travaillée → la comprendre (si pas encore lue), sinon s'entraîner ;
- * 4. la première étape travaillée mais pas maîtrisée (< 80 %) → la consolider ;
+ * 4. la première étape travaillée mais pas maîtrisée (moins de 80 % de sa banque acquise) → la consolider ;
  * 5. sinon, tout ce qui est disponible est maîtrisé.
  */
 export function prochaineEtape({ modules, questions, resultats, comprendreVus = [], brouillons = [] }) {
@@ -100,7 +100,7 @@ export function prochaineEtape({ modules, questions, resultats, comprendreVus = 
       }
   }
 
-  const aConsolider = etapes.find(e => e.stats.tentatives && e.stats.taux < SEUIL_MAITRISE)
+  const aConsolider = etapes.find(e => e.stats.tentatives && e.stats.statut !== 'maitrise')
   if (aConsolider)
     return {
       type: 'consolider',
@@ -108,8 +108,10 @@ export function prochaineEtape({ modules, questions, resultats, comprendreVus = 
       detail:
         aConsolider.module.label +
         ' : ' +
-        Math.round(aConsolider.stats.taux * 100) +
-        ' % de réussite, encore un petit effort',
+        aConsolider.stats.acquises +
+        ' questions sur ' +
+        aConsolider.stats.nbQuestions +
+        ' acquises, encore un petit effort',
       libelle: 'Me tester encore',
       lien: lienEntrainement(aConsolider.module.id, aConsolider.sousModule.id),
     }

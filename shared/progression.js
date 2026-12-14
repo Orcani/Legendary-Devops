@@ -29,6 +29,19 @@ export function normaliserProgression(prog = {}) {
     xp_pour_niveau_suivant: n.xpSuivant,
   }
 }
+/** Identifiant de module des sessions de révision mélangée : questions de plusieurs modules P1. */
+export const REVISION_MELANGEE = 'revision-melangee'
+
+/**
+ * Une question est acquise si ta dernière réponse était juste.
+ * Ancien historique (sans « derniere ») : on se fie au taux, au moins une réussite sur deux.
+ */
+export function questionAcquise(r) {
+  if (!r || !r.tentatives) return false
+  if (r.derniere !== undefined) return r.derniere === true
+  return r.reussites / r.tentatives >= 0.5
+}
+
 // Une session est identifiée avant son premier envoi : un nouvel envoi ne double jamais les gains.
 export function enregistrerSession(previous, session, questions, date = new Date().toISOString()) {
   const prog = normaliserProgression(previous)
@@ -42,8 +55,9 @@ export function enregistrerSession(previous, session, questions, date = new Date
   const resultats = structuredClone(prog.resultats_par_question)
   let score = 0,
     xpReponses = 0
+  const melangee = session.module_id === REVISION_MELANGEE
   for (const answer of answers) {
-    const q = questions.find(q => q.id === answer.questionId && q.module_id === session.module_id)
+    const q = questions.find(q => q.id === answer.questionId && (melangee || q.module_id === session.module_id))
     if (!q || !q.choix.some(c => c.id === answer.selectedChoice)) throw new Error('Question ou réponse inconnue.')
     const old = resultats[q.id] || { tentatives: 0, reussites: 0 }
     const correct = answer.selectedChoice === q.reponse_correcte
@@ -56,7 +70,7 @@ export function enregistrerSession(previous, session, questions, date = new Date
   }
   const successRate = Math.round((score / answers.length) * 100)
   const bonusReussite = score === answers.length ? 50 : score / answers.length >= 0.8 ? 20 : 0
-  const bonusDecouverte = prog.sessions.some(s => s.module_id === session.module_id) ? 0 : 30
+  const bonusDecouverte = melangee || prog.sessions.some(s => s.module_id === session.module_id) ? 0 : 30
   const saved = {
     id: session.id,
     date,

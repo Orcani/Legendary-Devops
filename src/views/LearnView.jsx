@@ -21,6 +21,7 @@ import ModuleIcon from '../components/shared/ModuleIcon'
 import ThemeToggle from '../components/shared/ThemeToggle'
 import CodexModal from '../components/codex/CodexModal'
 import Celebration from '../components/shared/Celebration'
+import ResourceLinks from '../components/shared/ResourceLinks'
 import { MAX_SESSION_ETAPE } from '../lib/selection'
 
 // « Lire un chemin » → « lire un chemin », pour enchaîner après « tu vas apprendre à ».
@@ -313,6 +314,8 @@ export default function LearnView() {
             )}
           </>
         )}
+
+        <ResourceLinks resources={sm?.ressources} />
 
         {/* Fin de la leçon : un bravo, puis le QCM */}
         <footer ref={finLecture} className="mt-10 panel text-center" data-testid="learn-end">

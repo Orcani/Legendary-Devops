@@ -8,6 +8,8 @@ import { prochaineEtape } from '../lib/parcours'
 import { brouillonsEnCours } from '../lib/brouillons'
 import AppHeader from '../components/shared/AppHeader'
 import NextStepCard from '../components/journey/NextStepCard'
+import MixedReviewCard from '../components/journey/MixedReviewCard'
+import { questionsRevisionMelangee, revisionMelangeeDisponible } from '../lib/selection'
 import LevelCard from '../components/stats/LevelCard'
 import OverviewCard from '../components/stats/OverviewCard'
 import WeakPointsPanel from '../components/stats/WeakPointsPanel'
@@ -50,6 +52,7 @@ export default function JourneyView() {
     comprendreVus: s.comprendreVus,
     brouillons: brouillonsEnCours(),
   })
+  const melange = questionsRevisionMelangee({ questions: s.questions, modules: s.modules, resultats: s.resultats })
   const suggestion = s.modules.find(m => m.priorite === 'P1' && s.questions.some(q => q.module_id === m.id))
   const rows = [...s.modules]
     .sort((a, b) => RANG[a.priorite] - RANG[b.priorite])
@@ -64,6 +67,9 @@ export default function JourneyView() {
         />
         <div className="space-y-5">
           <NextStepCard step={etape} />
+          {revisionMelangeeDisponible(melange) && (
+            <MixedReviewCard nbModules={new Set(melange.map(q => q.module_id)).size} nbQuestions={melange.length} />
+          )}
           <div className="grid lg:grid-cols-3 gap-5">
             <div className="lg:col-span-2 grid">
               <LevelCard level={s.niveau} totalXp={s.xpTotal} levelXp={s.xpNiveau} nextLevelXp={s.xpSuivant} />

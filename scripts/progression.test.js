@@ -89,12 +89,51 @@ test('tirage court limité à 10, long exhaustif, sans doublons ni mutation', ()
 })
 
 // --- Statistiques du tableau de bord (src/lib/stats.js) ---
-test('statuts des sous-modules : seuils 70 % et 80 %', async () => {
-  const { statutDepuisTaux } = await import('../src/lib/stats.js')
-  assert.equal(statutDepuisTaux(0, 0), 'non-commence')
-  assert.equal(statutDepuisTaux(4, 0.5), 'en-acquisition')
-  assert.equal(statutDepuisTaux(4, 0.75), 'en-progres')
-  assert.equal(statutDepuisTaux(4, 0.8), 'maitrise')
+test('statuts des étapes : dernière réponse, seuil 70 % et 80 % de la banque pour « Maîtrisé »', async () => {
+  const { statutEtape } = await import('../src/lib/stats.js')
+  assert.equal(statutEtape({ vues: 0, acquises: 0, nbQuestions: 16 }), 'non-commence')
+  assert.equal(statutEtape({ vues: 4, acquises: 2, nbQuestions: 16 }), 'en-acquisition')
+  assert.equal(statutEtape({ vues: 4, acquises: 3, nbQuestions: 16 }), 'en-progres')
+  // Tout juste sur les questions vues, mais trop peu de la banque : pas encore maîtrisé.
+  assert.equal(statutEtape({ vues: 4, acquises: 4, nbQuestions: 16 }), 'en-progres')
+  assert.equal(statutEtape({ vues: 13, acquises: 13, nbQuestions: 16 }), 'maitrise')
+})
+
+test('maîtrise : un mauvais départ ne bloque plus, une réponse chanceuse ne suffit pas', async () => {
+  const { statsSousModule } = await import('../src/lib/stats.js')
+  const qs = Array.from({ length: 10 }, (_, i) => ({
+    id: 'q' + i,
+    choix: questions[0].choix,
+    reponse_correcte: 'a',
+    module_id: 'm',
+    sous_module_id: 's',
+  }))
+  // Session 1 : 2 justes sur 10. Session 2 : 10 sur 10.
+  let prog = {}
+  const passer = (id, justes) => {
+    const answers = qs.map((q, i) => ({ questionId: q.id, selectedChoice: i < justes ? 'a' : 'b' }))
+    prog = enregistrerSession(prog, { id, module_id: 'm', answers }, qs).progression
+  }
+  passer('s1', 2)
+  assert.equal(statsSousModule('s', qs, prog.resultats_par_question).statut, 'en-acquisition')
+  passer('s2', 10)
+  const s = statsSousModule('s', qs, prog.resultats_par_question)
+  assert.equal(s.statut, 'maitrise')
+  assert.equal(s.taux, 1)
+  // Une seule bonne réponse sur une banque de 16 : en bonne voie, pas maîtrisé.
+  const banque = Array.from({ length: 16 }, (_, i) => ({ id: 'b' + i, sous_module_id: 't' }))
+  assert.equal(
+    statsSousModule('t', banque, { b0: { tentatives: 1, reussites: 1, derniere: true } }).statut,
+    'en-progres',
+  )
+})
+
+test('ancien historique sans « derniere » : au moins une réussite sur deux', async () => {
+  const { questionAcquise } = await import('../src/lib/stats.js')
+  assert.equal(questionAcquise({ tentatives: 4, reussites: 1 }), false)
+  assert.equal(questionAcquise({ tentatives: 2, reussites: 1 }), true)
+  assert.equal(questionAcquise({ tentatives: 5, reussites: 5, derniere: false }), false)
+  assert.equal(questionAcquise(undefined), false)
 })
 
 test('points faibles : sous 70 %, triés du plus bas au plus haut, non travaillés exclus', async () => {
@@ -102,9 +141,9 @@ test('points faibles : sous 70 %, triés du plus bas au plus haut, non travaill�
   const mods = [{ id: 'm', priorite: 'P1', sous_modules: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] }]
   const qs = ['a', 'b', 'c', 'd'].map(s => ({ id: 'q-' + s, module_id: 'm', sous_module_id: s }))
   const r = {
-    'q-a': { tentatives: 4, reussites: 1 },
-    'q-b': { tentatives: 2, reussites: 1 },
-    'q-c': { tentatives: 2, reussites: 2 },
+    'q-a': { tentatives: 4, reussites: 1, derniere: false },
+    'q-b': { tentatives: 2, reussites: 1, derniere: false },
+    'q-c': { tentatives: 2, reussites: 2, derniere: true },
   }
   assert.deepEqual(
     pointsFaibles(mods, qs, r).map(p => p.sousModule.id),
@@ -202,13 +241,19 @@ test('prochaine étape : première étape P1, « Comprendre » d’abord si pas 
 
 test('prochaine étape : consolider puis terminé', async () => {
   const { prochaineEtape } = await import('../src/lib/parcours.js')
-  const tout = ok => Object.fromEntries(QUESTIONS_PARCOURS.map(q => [q.id, { tentatives: 4, reussites: ok }]))
+  // l2 a 4 questions : 3 acquises sur 3 vues = en bonne voie, pas encore maîtrisé (75 % de la banque).
+  const questions = [
+    ...QUESTIONS_PARCOURS,
+    ...['b', 'c', 'd'].map(x => ({ id: 'q-l2' + x, module_id: 'linux', sous_module_id: 'l2' })),
+  ]
+  const juste = { tentatives: 1, reussites: 1, derniere: true }
+  const r = Object.fromEntries(questions.map(q => [q.id, juste]))
+  delete r['q-l2d']
+  const e = prochaineEtape({ modules: MODULES_PARCOURS, questions, resultats: r })
+  assert.equal(e.type, 'consolider')
+  assert.match(e.detail, /3 questions sur 4 acquises/)
   assert.equal(
-    prochaineEtape({ modules: MODULES_PARCOURS, questions: QUESTIONS_PARCOURS, resultats: tout(3) }).type,
-    'consolider',
-  )
-  assert.equal(
-    prochaineEtape({ modules: MODULES_PARCOURS, questions: QUESTIONS_PARCOURS, resultats: tout(4) }).type,
+    prochaineEtape({ modules: MODULES_PARCOURS, questions, resultats: { ...r, 'q-l2d': juste } }).type,
     'termine',
   )
 })
@@ -326,4 +371,40 @@ test('objectif : étapes acquises, repères et étapes bloquantes', () => {
   assert.equal(socle.etapes.length, 2)
   assert.equal(socle.solide, false)
   assert.equal(socle.aConsolider[0].sousModule.id, 's2')
+})
+
+// --- Révision mélangée (D-55) ---
+test('révision mélangée : questions des modules P1 déjà travaillés, session multi-modules sans bonus de découverte', async () => {
+  const { REVISION_MELANGEE } = await import('../shared/progression.js')
+  const { questionsRevisionMelangee, revisionMelangeeDisponible } = await import('../src/lib/selection.js')
+  const mods = [
+    { id: 'a', priorite: 'P1', sous_modules: [{ id: 'a1' }, { id: 'a2' }] },
+    { id: 'b', priorite: 'P1', sous_modules: [{ id: 'b1' }] },
+    { id: 'c', priorite: 'P2', sous_modules: [{ id: 'c1' }] },
+  ]
+  const qs = ['a1', 'a1', 'a2', 'b1', 'b1', 'c1'].map((sm, i) => ({
+    id: 'm' + i,
+    module_id: sm[0],
+    sous_module_id: sm,
+    choix: questions[0].choix,
+    reponse_correcte: 'a',
+  }))
+  const resultats = {
+    m0: { tentatives: 1, reussites: 1 },
+    m3: { tentatives: 1, reussites: 0 },
+    m5: { tentatives: 1, reussites: 1 },
+  }
+  const pool = questionsRevisionMelangee({ questions: qs, modules: mods, resultats })
+  // a2 jamais vue et c1 en P2 : exclues.
+  assert.deepEqual(
+    pool.map(q => q.id),
+    ['m0', 'm1', 'm3', 'm4'],
+  )
+  assert.equal(revisionMelangeeDisponible(pool), false) // moins de 10 questions
+  const answers = pool.map(q => ({ questionId: q.id, selectedChoice: 'a' }))
+  const { session } = enregistrerSession({}, { id: 'mix', module_id: REVISION_MELANGEE, answers }, qs)
+  assert.equal(session.score, 4)
+  assert.equal(session.bonus_decouverte, 0)
+  // Hors révision mélangée, une question d'un autre module reste refusée.
+  assert.throws(() => enregistrerSession({}, { id: 'x', module_id: 'a', answers }, qs), /inconnue/)
 })

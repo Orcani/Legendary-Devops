@@ -4,7 +4,8 @@ import { useShallow } from 'zustand/react/shallow'
 import { History } from 'lucide-react'
 import useStatsStore from '../store/statsStore'
 import useQuiz from '../hooks/useQuiz'
-import { questionsDisponibles, tailleSession } from '../lib/selection'
+import { questionsDisponibles, questionsRevisionMelangee, tailleSession, MAX_SESSION_ETAPE } from '../lib/selection'
+import { REVISION_MELANGEE } from '../../shared/progression'
 import { palierModule } from '../lib/difficulte'
 import SidebarQuiz from '../components/quiz/SidebarQuiz'
 import QuestionCard from '../components/quiz/QuestionCard'
@@ -24,13 +25,14 @@ export default function QuizView() {
       sessions: s.sessions,
     })),
   )
+  const melangee = moduleId === REVISION_MELANGEE
   const module = modules.find(m => m.id === moduleId)
   const submoduleId = params.get('submodule')
   const scope = params.get('scope') === 'seen' ? 'seen' : 'all'
   const mode = params.get('mode') === 'short' ? 'short' : 'long'
   // La sélection reste figée pendant la session, même lorsque la sauvegarde actualise les stats.
   const [pool] = useState(() =>
-    questionsDisponibles({
+    (melangee ? questionsRevisionMelangee : questionsDisponibles)({
       questions,
       modules,
       resultats: resultats_par_question,
@@ -45,12 +47,18 @@ export default function QuizView() {
   )
   const [codexTerm, setCodexTerm] = useState(null)
   const closeCodex = useCallback(() => setCodexTerm(null), [])
-  const label = submoduleId ? module?.sous_modules.find(sm => sm.id === submoduleId)?.label : module?.label
+  const label = melangee
+    ? 'Révision mélangée'
+    : submoduleId
+      ? module?.sous_modules.find(sm => sm.id === submoduleId)?.label
+      : module?.label
   // `reprendre=1` (bouton « Reprendre » de Mon parcours) : reprise directe, sans redemander.
   const quiz = useQuiz({
     moduleId,
     questions: pool,
-    limit: tailleSession({ mode, sousModuleId: submoduleId, disponibles: pool.length }),
+    limit: melangee
+      ? Math.min(MAX_SESSION_ETAPE, pool.length)
+      : tailleSession({ mode, sousModuleId: submoduleId, disponibles: pool.length }),
     level,
     history,
     autoResume: params.get('reprendre') === '1',
@@ -75,7 +83,7 @@ export default function QuizView() {
         <QuizSummary
           summary={quiz.sessionSummary}
           moduleLabel={label}
-          moduleId={moduleId}
+          moduleId={melangee ? null : moduleId}
           mistakes={quiz.mistakes}
           onRestart={quiz.restartQuiz}
           onReplayMistakes={quiz.replayMistakes}
@@ -111,7 +119,7 @@ export default function QuizView() {
     <div className="flex-1 flex min-h-0 overflow-hidden">
       <SidebarQuiz
         moduleLabel={label}
-        moduleId={moduleId}
+        moduleId={melangee ? null : moduleId}
         currentIndex={quiz.currentIndex}
         totalQuestions={quiz.totalQuestions}
         answeredCount={quiz.answeredCount}

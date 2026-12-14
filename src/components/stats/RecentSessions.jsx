@@ -1,3 +1,4 @@
+import { REVISION_MELANGEE } from '../../../shared/progression'
 const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
   month: 'short',
@@ -33,7 +34,11 @@ export default function RecentSessions({ sessions, modules }) {
             {recentes.map(s => (
               <tr key={s.id}>
                 <td className="py-2.5 whitespace-nowrap">{FORMAT_DATE.format(new Date(s.date))}</td>
-                <td className="py-2.5">{modules.find(m => m.id === s.module_id)?.label || s.module_id}</td>
+                <td className="py-2.5">
+                  {s.module_id === REVISION_MELANGEE
+                    ? 'Révision mélangée'
+                    : modules.find(m => m.id === s.module_id)?.label || s.module_id}
+                </td>
                 <td className="py-2.5 text-right whitespace-nowrap">
                   {s.score} / {s.total}
                 </td>

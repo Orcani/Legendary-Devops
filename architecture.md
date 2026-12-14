@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-11-05 |
-| **État** | Phases 0 à 5 terminées · 16 modules, 720 questions (16 par étape), 123 fiches Codex, page « Mon objectif » · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
+| **Dernière mise à jour** | 2026-12-14 |
+| **État** | Phases 0 à 5 terminées · 16 modules, 730 questions (dont 10 avec extrait), 123 fiches Codex, page « Mon objectif », révision mélangée · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
 | **Version précédente** | `architecture.v1.md` (archive, ne plus utiliser) |
 
 ---
@@ -270,6 +270,7 @@ devops-quiz/
 | `sous_modules[].resume` | string (2-3 phrases) | ✅ | Carte de l'étape dans le parcours |
 | `sous_modules[].priorite` | P1/P2/P3 | ⬜ | Hérite du module si absent ; badge affiché seulement si les priorités sont mélangées |
 | `sous_modules[].comprendre` | objet | ⬜ (conseillé) | Étape « Comprendre » (`LearnView`), voir ci-dessous. `validate-data` signale un sous-module qui a des questions sans `comprendre` |
+| `sous_modules[].ressources` | array | ⬜ | Liens externes de l'étape, affichés en fin de « Comprendre » sous « Pour aller plus loin » (D-57). Chaque élément : `type` (`video`, `cours`, `doc`, `lab`), `titre`, `url` en https, `source` facultative (« Killercoda »). Triés vidéo → cours → documentation → lab |
 
 **Étape « Comprendre » (`sous_modules[].comprendre`)** — une page courte à lire avant le QCM (D-34) :
 
@@ -331,6 +332,22 @@ Icônes disponibles dans `ModuleIcon.jsx` : `activity`, `book-open`, `boxes`, `c
 | `reponse_correcte` | `a`–`d` | ✅ | |
 | `explication_correcte` / `explication_erreur` | string | ✅ | Encart vert / rouge |
 | `termes_lexique` | string[] | ⬜ | Ids de fiches Codex |
+| `extrait` | objet | ⬜ | Code, manifeste, log ou sortie de commande à lire avant de répondre (D-56) : `{ "langage": "yaml", "code": "…" }`, `titre` facultatif. Langages : `bash`, `sortie`, `log`, `yaml`, `dockerfile`, `hcl`, `json`, `python`, `ini`, `texte` (liste dans `shared/contenu.js`). Affiché sous l'énoncé et dans « Revoir mes erreurs » |
+
+**Niveaux de difficulté** (à respecter pour tout nouveau contenu, D-56) :
+
+| `difficulte` | Ce que la question demande | Exemple |
+|---|---|---|
+| `debutant` | Reconnaître une notion ou une commande | « Quelle instruction choisit l'image de départ ? » |
+| `intermediaire` | Lire et appliquer : choisir la bonne commande ou la bonne config dans une situation donnée | « Que signifie cette erreur au lancement du conteneur ? » + sortie |
+| `avance` | Diagnostiquer : trouver la cause dans un extrait et choisir le correctif | « Ton pod reste en Pending. Que dit cet événement ? » + `kubectl describe` |
+
+**Guide de rédaction d'une question** (D-56) :
+- Tutoiement (D-44), une seule bonne réponse sans ambiguïté, affirmations techniques vérifiées.
+- Distracteurs : de vraies erreurs de débutant (une commande qui existe mais fait autre chose, un état voisin comme `CrashLoopBackOff` au lieu de `ImagePullBackOff`), jamais une commande inventée ou une réponse absurde ; longueur comparable à la bonne réponse (D-43).
+- Astuce : elle oriente (« demande-toi depuis quel dossier le script démarre ») sans reprendre la réponse. `validate-data` avertit si elle contient le texte de la bonne réponse.
+- `explication_erreur` dit pourquoi chaque distracteur est faux ; `explication_correcte` ajoute la commande ou le réflexe à retenir.
+- Un `extrait` court (15 lignes au plus) dès qu'on peut faire lire quelque chose plutôt que réciter. Objectif : au moins 30 % de questions avec extrait par étape, la moitié en Kubernetes.
 
 ### 6.4 Objet `EntreeCodex` (clé JSON : `lexique`)
 
@@ -520,7 +537,7 @@ Parcours du module (3/5 de largeur)       │ Réviser tout le module (2/5, coll
                                           │ └──────────────────────────────┘
 ```
 
-- **Parcours** : étapes numérotées, triées par priorité puis dans l'ordre du cours. La pastille prend la couleur du statut : gris (pas encore travaillé), ambre (à retravailler, < 70 %), bleu (en bonne voie, 70–79 %), vert avec coche (maîtrisé, ≥ 80 %). Taux calculés depuis `resultats_par_question` (`lib/stats.js`).
+- **Parcours** : étapes numérotées, triées par priorité puis dans l'ordre du cours. La pastille prend la couleur du statut : gris (pas encore travaillé), ambre (en cours d'acquisition : moins de 70 % des questions vues réussies à la dernière tentative), bleu (en bonne voie), vert avec coche (maîtrisé : 80 % de **toute** la banque de l'étape acquise). La barre montre la part de la banque acquise et le texte « N acquises ». Calculs dans `lib/stats.js` (D-54).
 - Chaque étape : titre, résumé, barre de réussite, nombre de questions, bouton secondaire « Comprendre » (« Relire » une fois lu, s'il existe un contenu `comprendre`) et bouton « S'entraîner » (ou « Questions à venir »). Sous-titre : « Pour chaque étape : comprendre les notions, puis s'entraîner avec un QCM. »
 - Badge de priorité avec sa signification écrite à côté (`PriorityBadge withLabel`) ; ailleurs, info-bulle au survol et texte lu par les lecteurs d'écran.
 - Les tuiles s'appellent « Révision rapide » et « Toutes les questions » (anciennement « Examen complet », qui évoquait une épreuve).
@@ -548,6 +565,7 @@ Classés par priorité de candidature. Choisissez un module pour voir son parcou
 
 - **Prochaine étape conseillée** (`NextStepCard`, barre jaune à gauche) : **un seul bouton principal** sur l'écran (D-36). Calculée par `prochaineEtape` (`lib/parcours.js`), dans cet ordre : reprendre une session en cours (brouillon) → retravailler le point le plus faible (< 70 %) → lire « Comprendre » de la première étape non commencée, ou s'entraîner dessus si elle est déjà lue → consolider une étape sous 80 % → tout est maîtrisé (lien vers Modules). Étapes parcourues par priorité, puis dans l'ordre du fichier.
 - Les autres actions de l'écran (« S'entraîner » des points à revoir…) sont des boutons secondaires.
+- **Révision mélangée** (`MixedReviewCard`, D-55) : sous la prochaine étape, dès que deux modules P1 ont été travaillés et qu'au moins 10 questions sont disponibles. Bouton secondaire « Lancer une révision mélangée » : 15 questions tirées des étapes P1 déjà travaillées, tous modules confondus (`/quiz/revision-melangee`), avec la même priorité au non-acquis que les autres sessions. La session est enregistrée sous le module `revision-melangee` (pas de bonus de découverte) ; le bilan et le lien retour mènent à Mon parcours.
 - En bas : lien « Relire « Par où commencer ? » » et bouton discret « Repartir de zéro » (fenêtre de confirmation, bouton « Non, je garde tout » sélectionné par défaut). Il efface progression, leçons lues, introduction et sessions en cours ; le thème est gardé (D-47).
 
 - **Carte niveau** : titre + emoji, niveau, XP total, prochain titre à débloquer, barre vers le niveau suivant.
@@ -751,6 +769,15 @@ Règles pour tout nouveau contenu : un `resume` de 2-3 phrases par module et sou
 
 Pistes ensuite : viser une vingtaine de questions par étape pour plus de variété d'une session à l'autre.
 
+### ✅ Phases A et B de l'audit du 14 décembre 2026
+
+- [x] A : champ `extrait` (affichage, bilan, validation), difficultés définies, guide de rédaction, contrôle des astuces (D-56)
+- [x] A : ressources externes par étape, premières ressources sur les 4 étapes Kubernetes (D-57)
+- [x] A : 10 questions pilotes avec extrait (4 Docker, 6 Kubernetes)
+- [x] B : maîtrise mesurée sur la dernière réponse, « Maîtrisé » = 80 % de la banque acquise (D-54)
+- [x] B : révision mélangée des modules P1 (D-55)
+- [ ] Suite : titres liés à la maîtrise (phase C), branche Kubernetes intermédiaire (environ 160 questions dont un domaine sécurité), extraits dans les autres modules
+
 ---
 
 ## 12. Conventions de code
@@ -844,5 +871,9 @@ Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) 
 | D-51 | 2026-11-06 | **Banque élargie à 16 questions par étape** (720 au lieu de 348), surtout des mises en situation ; les nouveaux lots (`bq_*.py`) sont assemblés **après** les lots d'origine pour garder les identifiants des 348 questions existantes (et l'historique) ; `validate-data` refuse une étape de moins de 10 questions | Les sessions repassaient les mêmes questions, sans réflexion. Avec au moins 16 questions par étape, une session de 15 varie et peut privilégier le non-acquis |
 | D-52 | 2026-11-06 | Page **« Mon objectif »** (`/objectif`) : choix du poste visé (stage DevOps, CI/CD, cloud/plateforme, SRE), jauge « Tes bases » sur le socle commun, barre « Quand postuler ? » (moyenne des étapes indispensables, repères 40 / 70 / 90 %, une étape indispensable sous 40 % bloque le repère « Tu peux postuler ») et liste des étapes à travailler. Une étape est acquise à 70 % de questions réussies (dernière réponse) | Demande de la propriétaire : savoir si elle doit encore travailler les bases, lesquelles, et quand commencer à postuler. Référentiel construit à partir d'offres de stage et d'alternance relevées en novembre 2026 |
 | D-53 | 2026-11-06 | **Pas de percentile** (« top 40 % des candidat·es », « top 20 % des pairs ») | L'application est hors ligne et ne connaît aucune autre personne : un tel chiffre serait inventé. La barre se compare aux offres, ce qui est vérifiable ; l'explication est écrite sur la page |
+| D-54 | 2026-12-14 | **Maîtrise sur la dernière réponse** : une question est acquise si la dernière réponse était juste (`questionAcquise`, partagée avec « Mon objectif ») ; le taux d'une étape porte sur ses questions vues ; « Maîtrisé » exige 80 % de toute la banque de l'étape acquise | Avec le taux cumulé, 2/10 puis 10/10 restait à 60 % (il fallait 30 bonnes réponses d'affilée) ; à l'inverse, une seule bonne réponse sur une étape peu vue pouvait afficher « Maîtrisé ». L'ancien historique sans `derniere` reste lu (au moins une réussite sur deux) |
+| D-55 | 2026-12-14 | **Révision mélangée** des modules P1 déjà travaillés, proposée en action secondaire sur Mon parcours | En entretien, les questions arrivent sans dire de quel module elles viennent ; mélanger oblige à reconnaître le sujet. Seules les étapes déjà vues sont tirées, pour ne pas mettre en échec |
+| D-56 | 2026-12-14 | Champ **`extrait`** sur les questions, niveaux de difficulté définis (reconnaître, appliquer, diagnostiquer) et guide de rédaction | Les questions de rappel ne mènent pas au niveau junior : il faut lire un Dockerfile, un manifeste ou une sortie `kubectl` et dire ce qui cloche |
+| D-57 | 2026-12-14 | Champ **`ressources`** par étape (vidéo, cours, documentation, lab), affiché en fin de « Comprendre » | Méthode conseillée : comprendre avec une vidéo, reproduire dans un lab, puis se tester. L'application ne remplace pas la pratique, elle y renvoie |
 | D-29 | 2026-11-05 | Seul `electron-store` en `dependencies` | Le reste est intégré par Vite ; l'application packagée reste légère |
 | D-30 | 2026-11-05 | Node.js ≥ 22.12 exigé, vérifié avant `npm install` | Electron 44 ne s'installe pas avec Node 18 (fin de support en avril 2025) ; l'erreur d'origine (`ERR_REQUIRE_ESM`) était incompréhensible |
