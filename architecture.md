@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 2026-12-14 |
-| **État** | Phases 0 à 5 terminées · 16 modules, 890 questions (dont 233 avec extrait, au moins 30 % par étape P1), 131 fiches Codex, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
+| **État** | Phases 0 à 5 terminées · 16 modules, 972 questions (dont 292 avec extrait, au moins 30 % par étape P1), 141 fiches Codex, branche Kubernetes de 150 questions sur 6 étapes, leçons en cinq temps avec ressources, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
 | **Version précédente** | `architecture.v1.md` (archive, ne plus utiliser) |
 
 ---
@@ -793,7 +793,14 @@ Pistes ensuite : viser une vingtaine de questions par étape pour plus de varié
 - [x] D : priorités revues (Les principes DevOps en P1, Grafana et alertes en P2) et 3 nouvelles étapes P1 de 16 questions : « Isolation et durcissement » (Linux), « TLS, certificats et reverse proxy » (Réseau), « Secrets dans la CI/CD » (D-60)
 - [x] D : leçons, ressources et 8 fiches Codex pour ces étapes ; 17 questions avec extrait ; `validate-data` affiche la part d'extraits P1
 - [x] D : extraits dans toutes les étapes P1 (30 à 36 % par étape) : 112 nouvelles questions de lecture et de diagnostic, 94 questions existantes complétées d'un extrait
-- [ ] Phase E : branche Kubernetes intermédiaire (environ 160 questions dont un domaine sécurité)
+- [x] Leçons : méthode en cinq temps (comprendre, reproduire, lab, quiz, sécurité), champs `a_reproduire` et `securite`, ressources vérifiées sur toutes les étapes (D-61)
+
+### ✅ Phases E et F de l'audit du 14 décembre 2026
+
+- [x] E : 6 étapes Kubernetes de 25 questions (150 au total, 69 avec extrait), dont « Jobs, volumes et pods multi-conteneurs » et « Sécuriser un cluster » (RBAC, NetworkPolicy, Pod Security, Trivy, Kyverno, Falco, kube-bench, Kubescape) ; 10 fiches Codex (D-62)
+- [x] E : badge « Kubernetes · intermédiaire » atteignable, vérifié par un test sur les vraies données
+- [x] F : chaque étape P2 a au moins 18 questions dont 2 avec extrait ; les leçons « Comprendre » tiennent lieu de « L'essentiel » (D-62)
+- [ ] Relecture du contenu par la propriétaire du projet
 
 ---
 
@@ -895,3 +902,5 @@ Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) 
 | D-58 | 2026-12-14 | **XP recalibré** : gain selon la difficulté (10, 15, 20, moitié en révision), bonus proportionnel à la taille de la session (5 questions minimum), courbe `80 + 0,9 × N²` | L'ancienne courbe menait au niveau 7 à 9 pour tout le programme et le bonus fixe de 50 XP récompensait surtout les petites sessions. Les seuils de la difficulté adaptative suivent la courbe (20 et 35). Aucun niveau déjà atteint n'est perdu |
 | D-59 | 2026-12-14 | **Titres liés à la maîtrise** (`lib/rangs.js`) : Stagiaire → Stagiaire confirmé·e → Junior → Junior confirmé·e → Légende ; badges de branche « bases » et « intermédiaire » | Un titre « Staff Engineer » au bout d'un QCM junior serait faux. Le niveau reste un compteur d'effort, le titre dit ce qui est acquis |
 | D-60 | 2026-12-14 | **Phase D** : « Les principes DevOps » en P1, « Tableaux de bord et alertes » en P2 ; nouvelles étapes P1 sécurité Linux, TLS et reverse proxy, secrets en CI/CD | Culture DevOps, secrets et TLS reviennent dès le premier entretien junior ; Grafana s'apprend sur le poste. Conseils DevSecOps reçus : capabilities, namespaces, cgroups |
+| D-61 | 2026-12-14 | **Leçons en cinq temps** : boutons de méthode, « À toi de reproduire », « Côté sécurité » après le quiz ; ressources vidéo (Xavki, Nana), cours (Stéphane Robert), lab (Killercoda, KodeKloud, Isovalent) | Méthode d'apprentissage recommandée par les conseils DevSecOps reçus ; liens vérifiés un par un |
+| D-62 | 2026-12-14 | **Phases E et F** : 6 étapes Kubernetes de 25 questions alignées sur les domaines CKAD plus la sécurité ; 2 questions avec extrait par étape P2 | Rendre « Kubernetes intermédiaire » crédible ; les étapes P2 n'avaient aucun extrait |

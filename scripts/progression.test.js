@@ -467,3 +467,22 @@ test('titres : stagiaire, confirmé·e à 50 % des P1, junior avec P1 + moitié 
     ['Kubernetes · intermédiaire'],
   )
 })
+
+// --- Phase E : la branche Kubernetes réelle permet d'atteindre « intermédiaire » ---
+test('Kubernetes : 6 étapes d’au moins 25 questions, badge intermédiaire atteignable, pas avant', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { badgesBranches } = await import('../src/lib/rangs.js')
+  const data = JSON.parse(readFileSync(new URL('../public/data/dataApp.json', import.meta.url), 'utf8'))
+  const k8s = data.modules.find(m => m.id === 'kubernetes')
+  const qs = data.questions.filter(q => q.module_id === 'kubernetes')
+  assert.ok(k8s.sous_modules.length >= 6)
+  for (const sm of k8s.sous_modules)
+    assert.ok(qs.filter(q => q.sous_module_id === sm.id).length >= 25, sm.id + ' a moins de 25 questions')
+  const juste = { tentatives: 1, reussites: 1, derniere: true }
+  const badge = filtre => {
+    const r = Object.fromEntries(qs.filter(filtre).map(q => [q.id, juste]))
+    return badgesBranches({ modules: [k8s], questions: qs, resultats: r }).map(b => b.niveau)
+  }
+  assert.deepEqual(badge(() => true), ['intermediaire'])
+  assert.ok(!badge(q => q.difficulte !== 'avance').includes('intermediaire'))
+})

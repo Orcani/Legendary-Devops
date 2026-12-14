@@ -3040,7 +3040,7 @@
     {
       "id": "kubernetes",
       "label": "Kubernetes — Orchestration et GitOps",
-      "description": "Cluster, pod, deployment, ReplicaSet, namespace, ConfigMap, Secret, Service, Ingress, probes, kubectl, Helm, GitOps, Argo CD, RBAC, NetworkPolicy, Pod Security, Kyverno, Falco",
+      "description": "Cluster, pod, deployment, ReplicaSet, namespace, ConfigMap, Secret, Service, Ingress, probes, kubectl, Helm, GitOps, Argo CD, RBAC, NetworkPolicy, Pod Security, Kyverno, Falco, Job, CronJob, PVC, StatefulSet",
       "resume": "Kubernetes fait tourner des conteneurs sur un ensemble de machines : il les place, les redémarre, les met à l'échelle et les expose. Tu vas apprendre les objets de base, le réseau, le diagnostic avec kubectl, le déploiement en GitOps avec Argo CD, puis la sécurité du cluster.",
       "icon": "boxes",
       "couleur": "#326CE5",
@@ -3059,7 +3059,10 @@
         "GitOps",
         "RBAC",
         "NetworkPolicy",
-        "Pod Security"
+        "Pod Security",
+        "Job",
+        "PVC",
+        "StatefulSet"
       ],
       "sous_modules": [
         {
@@ -3166,6 +3169,121 @@
               "titre": "Deployments",
               "source": "kubernetes.io",
               "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+            }
+          ]
+        },
+        {
+          "id": "k8s-charges",
+          "label": "Jobs, volumes et pods multi-conteneurs",
+          "resume": "Tout ne tourne pas en Deployment : un Job s'exécute une fois, un CronJob à heure fixe, une base a besoin d'un volume persistant et d'une identité stable. Tu sauras choisir le bon objet et lire ses manifestes.",
+          "comprendre": {
+            "objectifs": [
+              "Choisir entre Deployment, Job, CronJob et StatefulSet",
+              "Garder des données avec un PersistentVolumeClaim",
+              "Composer un pod avec un init container ou un sidecar",
+              "Lire et corriger ces manifestes"
+            ],
+            "notions": [
+              {
+                "titre": "Job et CronJob : des tâches qui se terminent",
+                "texte": "Un Job lance un ou plusieurs pods jusqu'à ce qu'ils réussissent : une migration de base, un import. backoffLimit fixe le nombre de nouvelles tentatives. Un CronJob crée un Job selon un horaire au format cron, par exemple une sauvegarde chaque nuit.",
+                "codex": "job-cronjob"
+              },
+              {
+                "titre": "Volumes : survivre au pod",
+                "texte": "Le système de fichiers d'un conteneur disparaît avec lui. emptyDir partage un dossier entre les conteneurs d'un pod tant qu'il vit. Pour garder des données, le pod réclame un PersistentVolumeClaim (taille, mode d'accès) que la StorageClass satisfait en créant un disque.",
+                "codex": "pvc"
+              },
+              {
+                "titre": "StatefulSet : une identité stable",
+                "texte": "Pour une base de données répliquée, chaque pod garde son nom (db-0, db-1), son adresse DNS et son propre volume, même après un redémarrage. Les pods démarrent dans l'ordre. Un Deployment, lui, traite ses pods comme interchangeables.",
+                "codex": "statefulset"
+              },
+              {
+                "titre": "Plusieurs conteneurs dans un pod",
+                "texte": "Un init container s'exécute avant les autres et doit réussir : attendre la base, préparer un fichier. Un sidecar tourne à côté du conteneur principal (envoi des logs, proxy). Ils partagent le réseau (localhost) et les volumes du pod.",
+                "codex": "init-container"
+              }
+            ],
+            "schema": {
+              "titre": "Quel objet choisir ?",
+              "etapes": [
+                "Service sans état : Deployment",
+                "Tâche ponctuelle : Job",
+                "Tâche planifiée : CronJob",
+                "Données et identité : StatefulSet"
+              ]
+            },
+            "exemple": {
+              "legende": "Une sauvegarde chaque nuit à 2 h, sur un volume persistant",
+              "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata: { name: sauvegarde, namespace: shop }\nspec:\n  schedule: \"0 2 * * *\"\n  concurrencyPolicy: Forbid\n  jobTemplate:\n    spec:\n      backoffLimit: 2\n      template:\n        spec:\n          restartPolicy: OnFailure\n          containers:\n            - name: dump\n              image: postgres:16\n              command: [\"sh\", \"-c\", \"pg_dump -h db shop > /backup/shop-$(date +%F).sql\"]\n              volumeMounts: [{ name: backup, mountPath: /backup }]\n          volumes:\n            - name: backup\n              persistentVolumeClaim: { claimName: backup-pvc }"
+            },
+            "a_retenir": "Deployment pour ce qui tourne sans fin et sans état, Job pour ce qui doit se terminer, StatefulSet pour ce qui garde des données. Sans PersistentVolumeClaim, les données d'un pod meurent avec lui.",
+            "a_reproduire": [
+              "Crée un Job qui affiche la date et regarde-le passer en Completed avec kubectl get jobs,pods.",
+              "Crée un CronJob toutes les minutes, attends deux exécutions puis lis leurs journaux.",
+              "Crée un PVC, monte-le dans un pod, écris un fichier, supprime le pod et vérifie que le fichier est toujours là dans le nouveau.",
+              "Ajoute un init container qui attend un Service avec until nslookup … ; observe l'état Init:0/1."
+            ],
+            "securite": {
+              "texte": "Un Job de migration ou de sauvegarde a souvent besoin d'un secret de base de données : donne-lui son propre ServiceAccount et le seul Secret nécessaire. Les sauvegardes sont des données sensibles : chiffre-les et teste leur restauration.",
+              "codex": "pvc"
+            }
+          },
+          "ressources": [
+            {
+              "type": "video",
+              "titre": "Formation Kubernetes",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqfzaosSgX2XEKpse5VY2v5"
+            },
+            {
+              "type": "video",
+              "titre": "Kubernetes Volumes explained (en anglais)",
+              "source": "TechWorld with Nana",
+              "url": "https://www.youtube.com/watch?v=0swOh5C3OVM"
+            },
+            {
+              "type": "cours",
+              "titre": "Jobs et CronJobs",
+              "source": "Stéphane Robert",
+              "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/jobs-cronjobs/"
+            },
+            {
+              "type": "cours",
+              "titre": "Le stockage",
+              "source": "Stéphane Robert",
+              "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/storage/"
+            },
+            {
+              "type": "cours",
+              "titre": "StatefulSets",
+              "source": "Stéphane Robert",
+              "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/statefulsets/"
+            },
+            {
+              "type": "cours",
+              "titre": "Init containers et sidecars",
+              "source": "Stéphane Robert",
+              "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/init-containers-sidecars/"
+            },
+            {
+              "type": "lab",
+              "titre": "Bac à sable Kubernetes",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
+            },
+            {
+              "type": "lab",
+              "titre": "Killer Shell CKAD : exercices guidés",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-ckad"
+            },
+            {
+              "type": "lab",
+              "titre": "Labs Kubernetes gratuits",
+              "source": "KodeKloud",
+              "url": "https://kodekloud.com/free-labs/kubernetes"
             }
           ]
         },
@@ -34249,6 +34367,2276 @@
         "kyverno",
         "registre"
       ]
+    },
+    {
+      "id": "q-k8s-089",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "debutant",
+      "enonce": "Quel objet choisir pour une migration de base de données qui doit s'exécuter une fois puis s'arrêter ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un Deployment"
+        },
+        {
+          "id": "b",
+          "texte": "Un Service"
+        },
+        {
+          "id": "c",
+          "texte": "Un Job"
+        },
+        {
+          "id": "d",
+          "texte": "Un DaemonSet"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Un Job relance le pod jusqu'à ce qu'il réussisse, puis s'arrête.",
+      "explication_erreur": "Un Deployment relancerait la migration sans fin dès qu'elle se termine.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-090",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "debutant",
+      "enonce": "Quel objet lance une sauvegarde chaque nuit à 2 h ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un Job avec replicas: 2"
+        },
+        {
+          "id": "b",
+          "texte": "Un Deployment avec une probe"
+        },
+        {
+          "id": "c",
+          "texte": "Une ConfigMap avec l'heure"
+        },
+        {
+          "id": "d",
+          "texte": "Un CronJob avec schedule: \"0 2 * * *\""
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le CronJob crée un Job selon l'horaire cron.",
+      "explication_erreur": "Un Job ne se planifie pas seul, et une probe vérifie la santé, pas l'heure.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-091",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "debutant",
+      "enonce": "Que deviennent les fichiers écrits dans le système de fichiers d'un conteneur quand le pod est supprimé ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Ils sont perdus"
+        },
+        {
+          "id": "b",
+          "texte": "Ils sont copiés sur le nœud"
+        },
+        {
+          "id": "c",
+          "texte": "Ils passent dans le pod suivant"
+        },
+        {
+          "id": "d",
+          "texte": "Ils sont envoyés dans etcd"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le système de fichiers du conteneur est jetable. Pour garder des données, il faut un volume persistant.",
+      "explication_erreur": "Kubernetes ne copie rien automatiquement, et etcd ne stocke pas les fichiers des pods.",
+      "termes_lexique": [
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-092",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "debutant",
+      "enonce": "À quoi sert un PersistentVolumeClaim ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Limiter la mémoire d'un pod"
+        },
+        {
+          "id": "b",
+          "texte": "Demander un espace de stockage qui survit aux pods"
+        },
+        {
+          "id": "c",
+          "texte": "Exposer un pod sur le réseau"
+        },
+        {
+          "id": "d",
+          "texte": "Stocker un mot de passe"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le PVC réclame une taille et un mode d'accès ; la StorageClass fournit le disque.",
+      "explication_erreur": "La mémoire, c'est limits ; l'exposition, un Service ; un mot de passe, un Secret.",
+      "termes_lexique": [
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-093",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "debutant",
+      "enonce": "Pourquoi utiliser un StatefulSet plutôt qu'un Deployment pour une base PostgreSQL répliquée ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il démarre plus vite"
+        },
+        {
+          "id": "b",
+          "texte": "Il n'a pas besoin d'image"
+        },
+        {
+          "id": "c",
+          "texte": "Chaque pod garde un nom, une adresse et un volume stables"
+        },
+        {
+          "id": "d",
+          "texte": "Il est le seul à accepter des réplicas"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "db-0 reste db-0 avec son propre volume, même après un redémarrage.",
+      "explication_erreur": "Un Deployment accepte aussi des réplicas, mais ses pods sont interchangeables.",
+      "termes_lexique": [
+        "statefulset"
+      ]
+    },
+    {
+      "id": "q-k8s-094",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "debutant",
+      "enonce": "Qu'est-ce qu'un init container ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le premier pod d'un Deployment"
+        },
+        {
+          "id": "b",
+          "texte": "Un conteneur qui redémarre le pod"
+        },
+        {
+          "id": "c",
+          "texte": "L'image de base d'un Dockerfile"
+        },
+        {
+          "id": "d",
+          "texte": "Un conteneur qui s'exécute et doit réussir avant le démarrage des conteneurs principaux"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Il sert à préparer : attendre une dépendance, générer un fichier.",
+      "explication_erreur": "C'est un conteneur du même pod, pas un pod ni une image.",
+      "termes_lexique": [
+        "init-container"
+      ]
+    },
+    {
+      "id": "q-k8s-095",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Ce Job a échoué. Que s'est-il passé ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get job migration -n shop\nNAME        STATUS   COMPLETIONS   DURATION   AGE\nmigration   Failed   0/1           3m         3m\n$ kubectl get pods -n shop -l job-name=migration\nNAME              READY   STATUS   RESTARTS   AGE\nmigration-4k2x9   0/1     Error    0          3m\nmigration-8hq2m   0/1     Error    0          2m\nmigration-p9z7c   0/1     Error    0          1m"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le script a échoué à chaque essai et le Job a atteint sa limite de tentatives (backoffLimit)"
+        },
+        {
+          "id": "b",
+          "texte": "Le Job a réussi trois fois"
+        },
+        {
+          "id": "c",
+          "texte": "Le nœud n'a plus de place"
+        },
+        {
+          "id": "d",
+          "texte": "L'image n'existe pas"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Trois pods en Error puis Failed : lis les logs d'un des pods pour trouver l'erreur du script.",
+      "explication_erreur": "Une image absente donnerait ImagePullBackOff, un nœud plein laisserait les pods en Pending.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-096",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Toutes les nuits, deux sauvegardes se chevauchent quand la précédente dure plus longtemps que prévu. Quel champ ajouter ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: CronJob\nspec:\n  schedule: \"0 * * * *\"\n  jobTemplate: { … }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "backoffLimit: 0"
+        },
+        {
+          "id": "b",
+          "texte": "concurrencyPolicy: Forbid"
+        },
+        {
+          "id": "c",
+          "texte": "restartPolicy: Always"
+        },
+        {
+          "id": "d",
+          "texte": "replicas: 1"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Forbid saute une exécution si la précédente tourne encore.",
+      "explication_erreur": "backoffLimit compte les essais d'un Job, restartPolicy Always est interdit dans un Job, replicas n'existe pas ici.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-097",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi ce pod reste-t-il en Pending ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get pvc -n shop\nNAME       STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE\ndata-pvc   Pending                                      rapide         5m\n$ kubectl describe pvc data-pvc -n shop | tail -2\n  Warning  ProvisioningFailed  storageclass.storage.k8s.io \"rapide\" not found"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le pod n'a pas assez de mémoire"
+        },
+        {
+          "id": "b",
+          "texte": "L'image est trop grosse"
+        },
+        {
+          "id": "c",
+          "texte": "Le PVC demande une StorageClass « rapide » qui n'existe pas"
+        },
+        {
+          "id": "d",
+          "texte": "Le namespace est plein"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Corrige storageClassName (kubectl get storageclass liste les classes disponibles).",
+      "explication_erreur": "Le message cite la StorageClass, pas la mémoire ni l'image.",
+      "termes_lexique": [
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-098",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Que fait cet init container ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "initContainers:\n  - name: attendre-db\n    image: busybox:1.36\n    command: ['sh', '-c', 'until nc -z db 5432; do echo attente; sleep 2; done']\ncontainers:\n  - name: api\n    image: registry.gitlab.com/equipe/api:3f2a9c1"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il démarre la base de données"
+        },
+        {
+          "id": "b",
+          "texte": "Il teste l'API toutes les 2 secondes"
+        },
+        {
+          "id": "c",
+          "texte": "Il redémarre l'API si la base tombe"
+        },
+        {
+          "id": "d",
+          "texte": "Il bloque le démarrage de l'API tant que la base ne répond pas sur le port 5432"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "L'API ne démarre qu'une fois la boucle terminée. Tant qu'elle tourne, le pod affiche Init:0/1.",
+      "explication_erreur": "Il ne lance ni ne surveille rien après le démarrage : c'est le rôle d'autres objets ou des probes.",
+      "termes_lexique": [
+        "init-container"
+      ]
+    },
+    {
+      "id": "q-k8s-099",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Le pod est bloqué. Que vérifier ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get pod api-7d9f -n shop\nNAME       READY   STATUS     RESTARTS   AGE\napi-7d9f   0/1     Init:0/1   0          6m"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les logs de l'init container (kubectl logs api-7d9f -c <nom>) : il n'a pas encore terminé"
+        },
+        {
+          "id": "b",
+          "texte": "Les logs du conteneur api"
+        },
+        {
+          "id": "c",
+          "texte": "La taille de l'image"
+        },
+        {
+          "id": "d",
+          "texte": "Le Service de l'API"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Init:0/1 signifie qu'aucun des init containers n'a fini. L'API n'a pas encore démarré, ses logs sont vides.",
+      "explication_erreur": "Le conteneur api ne tourne pas encore : il n'y a rien à lire de son côté.",
+      "termes_lexique": [
+        "init-container",
+        "kubectl"
+      ]
+    },
+    {
+      "id": "q-k8s-100",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Deux conteneurs d'un même pod doivent partager des fichiers temporaires. Quel volume utiliser ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "volumes:\n  - name: partage\n    ???: {}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "persistentVolumeClaim"
+        },
+        {
+          "id": "b",
+          "texte": "emptyDir"
+        },
+        {
+          "id": "c",
+          "texte": "hostPath"
+        },
+        {
+          "id": "d",
+          "texte": "configMap"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "emptyDir vit aussi longtemps que le pod et se monte dans chaque conteneur.",
+      "explication_erreur": "Un PVC est fait pour durer, hostPath expose le nœud, une ConfigMap est en lecture seule.",
+      "termes_lexique": [
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-101",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Que donne ce manifeste au deuxième réplica ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: StatefulSet\nmetadata: { name: db }\nspec:\n  serviceName: db\n  replicas: 2\n  volumeClaimTemplates:\n    - metadata: { name: data }\n      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 10Gi } } }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un pod au nom aléatoire qui partage le volume du premier"
+        },
+        {
+          "id": "b",
+          "texte": "Aucun volume"
+        },
+        {
+          "id": "c",
+          "texte": "Le pod db-1 avec son propre PVC data-db-1 de 10 Gio"
+        },
+        {
+          "id": "d",
+          "texte": "Le même PVC que db-0"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Chaque pod du StatefulSet reçoit son PVC, nommé d'après le modèle et le pod.",
+      "explication_erreur": "C'est justement la différence avec un Deployment : pas de partage, pas de nom aléatoire.",
+      "termes_lexique": [
+        "statefulset",
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-102",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle commande crée rapidement un Job de test à partir d'un CronJob existant ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "kubectl run cronjob sauvegarde"
+        },
+        {
+          "id": "b",
+          "texte": "kubectl apply cronjob --now"
+        },
+        {
+          "id": "c",
+          "texte": "kubectl rollout restart cronjob/sauvegarde"
+        },
+        {
+          "id": "d",
+          "texte": "kubectl create job test-sauvegarde --from=cronjob/sauvegarde"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "--from=cronjob/… lance le Job tout de suite, sans attendre l'horaire.",
+      "explication_erreur": "Les autres commandes n'existent pas sous cette forme ou ne s'appliquent pas à un CronJob.",
+      "termes_lexique": [
+        "job-cronjob",
+        "kubectl"
+      ]
+    },
+    {
+      "id": "q-k8s-103",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi ce Job est-il refusé ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: Job\nspec:\n  template:\n    spec:\n      restartPolicy: Always\n      containers: [{ name: import, image: import:1.2 }]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un Job doit utiliser restartPolicy Never ou OnFailure"
+        },
+        {
+          "id": "b",
+          "texte": "Il manque replicas"
+        },
+        {
+          "id": "c",
+          "texte": "Le nom du conteneur est trop court"
+        },
+        {
+          "id": "d",
+          "texte": "Il faut un Service"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Always relancerait le pod même après succès, ce qui contredit l'idée d'une tâche qui se termine.",
+      "explication_erreur": "Un Job n'a pas de replicas, et n'a pas besoin de Service.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-104",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Le pod passe en Running, mais l'application ne trouve pas ses fichiers dans /data. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "containers:\n  - name: app\n    image: app:2.0\n    volumeMounts: [{ name: donnees, mountPath: /donnees }]\nvolumes:\n  - name: donnees\n    persistentVolumeClaim: { claimName: app-pvc }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le PVC n'existe pas"
+        },
+        {
+          "id": "b",
+          "texte": "Le volume est monté sur /donnees et non sur /data"
+        },
+        {
+          "id": "c",
+          "texte": "Le volume est en lecture seule"
+        },
+        {
+          "id": "d",
+          "texte": "L'image est mauvaise"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le mountPath doit correspondre au chemin attendu par l'application.",
+      "explication_erreur": "Si le PVC n'existait pas, le pod resterait en Pending.",
+      "termes_lexique": [
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-105",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "intermediaire",
+      "enonce": "Un sidecar doit lire les logs écrits par l'application dans /var/log/app. Comment les partager ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les mettre dans une ConfigMap"
+        },
+        {
+          "id": "b",
+          "texte": "Utiliser kubectl cp toutes les minutes"
+        },
+        {
+          "id": "c",
+          "texte": "Monter le même volume emptyDir dans les deux conteneurs"
+        },
+        {
+          "id": "d",
+          "texte": "Lancer le sidecar dans un autre pod"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Les conteneurs d'un pod partagent les volumes qu'ils montent.",
+      "explication_erreur": "Une ConfigMap n'est pas faite pour des données qui changent, et un autre pod ne voit pas ce dossier.",
+      "termes_lexique": [
+        "init-container"
+      ]
+    },
+    {
+      "id": "q-k8s-106",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Le CronJob ne s'est pas exécuté cette nuit. Que montre cette sortie ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get cronjob sauvegarde -n shop\nNAME         SCHEDULE    SUSPEND   ACTIVE   LAST SCHEDULE   AGE\nsauvegarde   0 2 * * *   True      0        3d              40d"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'horaire est invalide"
+        },
+        {
+          "id": "b",
+          "texte": "Le Job tourne encore"
+        },
+        {
+          "id": "c",
+          "texte": "Le CronJob a été supprimé"
+        },
+        {
+          "id": "d",
+          "texte": "Le CronJob est suspendu (SUSPEND True) depuis 3 jours"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Quelqu'un a mis suspend: true, sans doute pendant une maintenance. kubectl patch … -p '{\"spec\":{\"suspend\":false}}' le réactive.",
+      "explication_erreur": "ACTIVE 0 montre qu'aucun Job ne tourne, et l'objet existe toujours.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-107",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Après une mise à jour, le pod du StatefulSet reste en Pending sur un nouveau nœud d'une autre zone. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl describe pod db-0 -n shop | tail -3\nEvents:\n  Warning  FailedScheduling  0/3 nodes are available: 1 node(s) had volume node affinity conflict,\n           2 node(s) didn't match Pod's node affinity/selector."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Son disque est attaché à une zone : le pod ne peut tourner que sur un nœud de cette zone"
+        },
+        {
+          "id": "b",
+          "texte": "Le pod a besoin de plus de CPU"
+        },
+        {
+          "id": "c",
+          "texte": "L'image n'est pas disponible"
+        },
+        {
+          "id": "d",
+          "texte": "Le Service headless manque"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Un disque cloud ReadWriteOnce appartient à une zone. Il faut un nœud disponible dans cette zone.",
+      "explication_erreur": "Le message parle d'affinité de volume, pas de ressources ni d'image.",
+      "termes_lexique": [
+        "statefulset",
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-108",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Le Job de migration a réussi mais l'application démarre parfois avant la fin de la migration. Quelle solution est la plus simple ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Ajouter des réplicas"
+        },
+        {
+          "id": "b",
+          "texte": "Lancer la migration comme hook PreSync (Argo CD) ou pre-upgrade (Helm), ou dans un init container"
+        },
+        {
+          "id": "c",
+          "texte": "Mettre une readiness probe sur la base"
+        },
+        {
+          "id": "d",
+          "texte": "Redémarrer l'application à la main après chaque déploiement"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Un hook ou un init container impose l'ordre : la migration d'abord, l'application ensuite.",
+      "explication_erreur": "Les réplicas et les redémarrages manuels ne règlent pas l'ordre des opérations.",
+      "termes_lexique": [
+        "job-cronjob",
+        "argocd"
+      ]
+    },
+    {
+      "id": "q-k8s-109",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Pourquoi ce pod ne voit-il pas le fichier écrit par l'init container ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "initContainers:\n  - name: prepare\n    image: busybox:1.36\n    command: ['sh', '-c', 'echo pret > /tmp/etat']\ncontainers:\n  - name: app\n    image: app:2.0\n    command: ['cat', '/tmp/etat']"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'init container s'exécute après l'application"
+        },
+        {
+          "id": "b",
+          "texte": "busybox ne sait pas écrire de fichier"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun volume partagé : chaque conteneur a son propre /tmp"
+        },
+        {
+          "id": "d",
+          "texte": "Il faut un PVC pour tout fichier"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Monte un emptyDir sur /tmp dans les deux conteneurs pour partager le fichier.",
+      "explication_erreur": "L'init container passe bien avant ; il manque juste un volume commun, un emptyDir suffit.",
+      "termes_lexique": [
+        "init-container"
+      ]
+    },
+    {
+      "id": "q-k8s-110",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Quel risque présente ce volume ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "volumes:\n  - name: hote\n    hostPath: { path: / }\ncontainers:\n  - name: outil\n    volumeMounts: [{ name: hote, mountPath: /host }]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Aucun, c'est un volume en lecture"
+        },
+        {
+          "id": "b",
+          "texte": "Il ralentit le pod"
+        },
+        {
+          "id": "c",
+          "texte": "Il efface le nœud au démarrage"
+        },
+        {
+          "id": "d",
+          "texte": "Le conteneur accède à tout le disque du nœud : un attaquant peut prendre la main sur la machine"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Monter / de l'hôte casse l'isolation. Pod Security « baseline » refuse déjà hostPath.",
+      "explication_erreur": "Ce volume est en lecture et écriture par défaut, et c'est un risque de sécurité, pas de performance.",
+      "termes_lexique": [
+        "pvc",
+        "pod-security"
+      ]
+    },
+    {
+      "id": "q-k8s-111",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Faut-il un Deployment ou un StatefulSet pour une API sans état dont les données sont dans une base gérée ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un Deployment : les pods sont interchangeables et l'état est ailleurs"
+        },
+        {
+          "id": "b",
+          "texte": "Un StatefulSet, toujours plus sûr"
+        },
+        {
+          "id": "c",
+          "texte": "Un Job, pour l'arrêter après chaque requête"
+        },
+        {
+          "id": "d",
+          "texte": "Un CronJob toutes les minutes"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le StatefulSet ajoute des contraintes (ordre, volumes) inutiles quand l'application ne garde rien.",
+      "explication_erreur": "Un Job ou un CronJob ne servent pas des requêtes en continu.",
+      "termes_lexique": [
+        "deployment",
+        "statefulset"
+      ]
+    },
+    {
+      "id": "q-k8s-112",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Que se passe-t-il pour les données si tu supprimes ce StatefulSet ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl delete statefulset db -n shop\nstatefulset.apps \"db\" deleted\n$ kubectl get pvc -n shop\nNAME        STATUS   VOLUME     CAPACITY\ndata-db-0   Bound    pvc-91c…   10Gi\ndata-db-1   Bound    pvc-2ad…   10Gi"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les données sont supprimées avec le StatefulSet"
+        },
+        {
+          "id": "b",
+          "texte": "Les PVC restent : les données sont conservées tant qu'on ne les supprime pas"
+        },
+        {
+          "id": "c",
+          "texte": "Les PVC passent dans un autre namespace"
+        },
+        {
+          "id": "d",
+          "texte": "Les volumes sont vidés mais gardés"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Par défaut, Kubernetes garde les PVC d'un StatefulSet pour éviter les pertes. Recréer le StatefulSet les réutilise.",
+      "explication_erreur": "La sortie montre les PVC toujours Bound : rien n'a été supprimé ni vidé.",
+      "termes_lexique": [
+        "statefulset",
+        "pvc"
+      ]
+    },
+    {
+      "id": "q-k8s-113",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-charges",
+      "difficulte": "avance",
+      "enonce": "Un Job lancé par le pipeline ne se termine jamais et bloque le déploiement suivant. Quel champ ajouter ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: Job\nspec:\n  backoffLimit: 3\n  template: { … }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "replicas: 0"
+        },
+        {
+          "id": "b",
+          "texte": "suspend: false"
+        },
+        {
+          "id": "c",
+          "texte": "activeDeadlineSeconds, pour arrêter le Job au bout d'une durée maximale"
+        },
+        {
+          "id": "d",
+          "texte": "schedule"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "activeDeadlineSeconds fait échouer le Job s'il dépasse la durée fixée, et le pipeline peut réagir.",
+      "explication_erreur": "schedule est propre au CronJob et suspend: false est déjà la valeur par défaut.",
+      "termes_lexique": [
+        "job-cronjob"
+      ]
+    },
+    {
+      "id": "q-k8s-114",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi l'application ne voit-elle pas la nouvelle valeur de LOG_LEVEL après kubectl apply sur la ConfigMap ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "env:\n  - name: LOG_LEVEL\n    valueFrom: { configMapKeyRef: { name: api-config, key: log_level } }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La ConfigMap est en lecture seule"
+        },
+        {
+          "id": "b",
+          "texte": "Il faut supprimer le namespace"
+        },
+        {
+          "id": "c",
+          "texte": "Les ConfigMap ne marchent qu'en fichier"
+        },
+        {
+          "id": "d",
+          "texte": "Les variables d'environnement sont lues au démarrage : il faut redémarrer les pods (kubectl rollout restart)"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Une variable d'environnement ne change pas dans un processus qui tourne. Montée en fichier, la ConfigMap se met à jour, avec un délai.",
+      "explication_erreur": "Rien n'est en lecture seule ici, et l'injection en variable est valide.",
+      "termes_lexique": [
+        "configmap-secret"
+      ]
+    },
+    {
+      "id": "q-k8s-115",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "avance",
+      "enonce": "Ce Deployment ne crée aucun pod. Pourquoi ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: Deployment\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: api } }\n  template:\n    metadata: { labels: { app: web } }\n    spec: { containers: [{ name: api, image: api:1.4 }] }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le selector (app: api) ne correspond pas aux labels du modèle (app: web) : l'API refuse le manifeste"
+        },
+        {
+          "id": "b",
+          "texte": "replicas doit valoir 1"
+        },
+        {
+          "id": "c",
+          "texte": "Il manque un Service"
+        },
+        {
+          "id": "d",
+          "texte": "L'image n'a pas de registre"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le selector doit correspondre aux labels du template, sinon kubectl apply renvoie une erreur de validation.",
+      "explication_erreur": "Un Service n'est pas nécessaire pour créer des pods, et le nom d'image court est valide.",
+      "termes_lexique": [
+        "deployment"
+      ]
+    },
+    {
+      "id": "q-k8s-116",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-objets",
+      "difficulte": "intermediaire",
+      "enonce": "Dans quel namespace cette commande crée-t-elle le pod ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl config get-contexts\nCURRENT   NAME   CLUSTER   NAMESPACE\n*         dev    k3d-dev   shop\n$ kubectl run test --image=nginx"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "default, toujours"
+        },
+        {
+          "id": "b",
+          "texte": "shop, le namespace du contexte courant"
+        },
+        {
+          "id": "c",
+          "texte": "kube-system"
+        },
+        {
+          "id": "d",
+          "texte": "Dans tous les namespaces"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Sans -n, kubectl utilise le namespace du contexte. Vérifie-le avant toute commande qui modifie le cluster.",
+      "explication_erreur": "default n'est utilisé que si le contexte n'en précise pas.",
+      "termes_lexique": [
+        "kubectl"
+      ]
+    },
+    {
+      "id": "q-k8s-117",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi ce Service ne répond-il pas ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get svc api -n shop -o wide\nNAME   TYPE        CLUSTER-IP     PORT(S)   SELECTOR\napi    ClusterIP   10.43.12.80    80/TCP    app=api\n$ kubectl get endpoints api -n shop\nNAME   ENDPOINTS   AGE\napi    <none>      12m"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le ClusterIP est mal choisi"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 80 est interdit"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun pod prêt ne porte le label app=api : vérifier les labels des pods et leur readiness"
+        },
+        {
+          "id": "d",
+          "texte": "Il faut un Ingress"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Sans endpoints, le Service n'a personne à qui envoyer le trafic. kubectl get pods --show-labels aide.",
+      "explication_erreur": "Le ClusterIP est attribué automatiquement, et un Ingress ne réglerait rien sans endpoints.",
+      "termes_lexique": [
+        "service-k8s"
+      ]
+    },
+    {
+      "id": "q-k8s-118",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "avance",
+      "enonce": "Le pod de l'API (namespace shop) doit joindre la base du namespace data. Quel nom utiliser ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "db, comme pour un Service du même namespace"
+        },
+        {
+          "id": "b",
+          "texte": "data-db"
+        },
+        {
+          "id": "c",
+          "texte": "localhost:5432"
+        },
+        {
+          "id": "d",
+          "texte": "db.data.svc.cluster.local, ou simplement db.data"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le nom court ne marche que dans le même namespace. Ailleurs, on ajoute le namespace.",
+      "explication_erreur": "localhost désigne le pod lui-même, et data-db n'est pas un nom DNS Kubernetes.",
+      "termes_lexique": [
+        "service-k8s",
+        "dns"
+      ]
+    },
+    {
+      "id": "q-k8s-119",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-reseau",
+      "difficulte": "intermediaire",
+      "enonce": "Que fait cet Ingress ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: Ingress\nspec:\n  ingressClassName: nginx\n  tls: [{ hosts: [shop.exemple.fr], secretName: shop-tls }]\n  rules:\n    - host: shop.exemple.fr\n      http:\n        paths:\n          - { path: /api, pathType: Prefix, backend: { service: { name: api, port: { number: 80 } } } }\n          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 80 } } } }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il envoie /api vers le Service api, le reste vers web, en HTTPS avec le certificat du Secret shop-tls"
+        },
+        {
+          "id": "b",
+          "texte": "Il crée deux pods"
+        },
+        {
+          "id": "c",
+          "texte": "Il expose les pods sans Service"
+        },
+        {
+          "id": "d",
+          "texte": "Il ne gère que HTTP"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Les règles sont lues par chemin ; le bloc tls utilise le certificat stocké dans le Secret.",
+      "explication_erreur": "Un Ingress route vers des Services ; il ne crée ni pods ni accès direct.",
+      "termes_lexique": [
+        "ingress"
+      ]
+    },
+    {
+      "id": "q-k8s-120",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "intermediaire",
+      "enonce": "Que se passe-t-il ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get pods -n shop\nNAME          READY   STATUS    RESTARTS   AGE\napi-5c8d-x2   0/1     Pending   0          8m\n$ kubectl describe pod api-5c8d-x2 -n shop | tail -2\n  Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient memory."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'image n'existe pas"
+        },
+        {
+          "id": "b",
+          "texte": "Aucun nœud n'a assez de mémoire libre pour les requests du pod"
+        },
+        {
+          "id": "c",
+          "texte": "Le conteneur plante au démarrage"
+        },
+        {
+          "id": "d",
+          "texte": "La probe échoue"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Baisse les requests si elles sont surévaluées, ou ajoute de la capacité.",
+      "explication_erreur": "Le pod n'a même pas été placé : ni image, ni démarrage, ni probe ne sont en cause.",
+      "termes_lexique": [
+        "pod",
+        "kubectl"
+      ]
+    },
+    {
+      "id": "q-k8s-121",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-exploitation",
+      "difficulte": "avance",
+      "enonce": "Ce déploiement est bloqué. Que montre la sortie ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl rollout status deploy/api -n shop\nWaiting for deployment \"api\" rollout to finish: 1 out of 3 new replicas have been updated...\n$ kubectl get pods -n shop -l app=api\nNAME            READY   STATUS    RESTARTS   AGE\napi-6f9c-a1     1/1     Running   0          2d\napi-6f9c-b2     1/1     Running   0          2d\napi-7d2e-c3     0/1     Running   0          9m"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Tout fonctionne"
+        },
+        {
+          "id": "b",
+          "texte": "Les anciens pods sont en panne"
+        },
+        {
+          "id": "c",
+          "texte": "Le nouveau pod ne devient jamais prêt (readiness) : la mise à jour progressive attend, les anciens pods servent toujours"
+        },
+        {
+          "id": "d",
+          "texte": "Le cluster est plein"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Lis les events et les logs du pod api-7d2e-c3, ou reviens en arrière avec kubectl rollout undo.",
+      "explication_erreur": "Les anciens pods sont prêts et le nouveau a été placé : c'est sa readiness qui bloque.",
+      "termes_lexique": [
+        "probe",
+        "deployment"
+      ]
+    },
+    {
+      "id": "q-k8s-122",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "debutant",
+      "enonce": "Que fait helm upgrade --install api ./chart -f values-prod.yaml ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il supprime la release"
+        },
+        {
+          "id": "b",
+          "texte": "Il construit l'image Docker"
+        },
+        {
+          "id": "c",
+          "texte": "Il crée un dépôt Git"
+        },
+        {
+          "id": "d",
+          "texte": "Il installe la release api si elle n'existe pas, sinon la met à jour avec les valeurs de prod"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "--install rend la commande utilisable pour la première installation comme pour les suivantes.",
+      "explication_erreur": "Helm ne construit pas d'image et ne touche pas à Git.",
+      "termes_lexique": [
+        "helm"
+      ]
+    },
+    {
+      "id": "q-k8s-123",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "intermediaire",
+      "enonce": "Que montre cette sortie Argo CD ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ argocd app get shop\nName:          shop\nSync Status:   OutOfSync from main (4c1e2a7)\nHealth Status: Healthy\n\nKIND        NAME   STATUS     HEALTH\nDeployment  api    OutOfSync  Healthy"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le cluster ne correspond plus à Git pour le Deployment api, mais l'application fonctionne"
+        },
+        {
+          "id": "b",
+          "texte": "L'application est en panne"
+        },
+        {
+          "id": "c",
+          "texte": "Argo CD ne trouve pas le dépôt"
+        },
+        {
+          "id": "d",
+          "texte": "Tout est synchronisé"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Quelqu'un a pu modifier le cluster à la main, ou un nouveau commit attend d'être appliqué. Un sync ou selfHeal ramène l'état de Git.",
+      "explication_erreur": "Healthy montre que l'application tourne ; OutOfSync concerne l'écart avec Git.",
+      "termes_lexique": [
+        "argocd",
+        "gitops"
+      ]
+    },
+    {
+      "id": "q-k8s-124",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "avance",
+      "enonce": "Quel est l'intérêt de Kustomize par rapport à des copies des manifestes par environnement ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "# overlays/prod/kustomization.yaml\nresources: [../../base]\nreplicas: [{ name: api, count: 5 }]\nimages: [{ name: api, newTag: 3f2a9c1 }]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il chiffre les manifestes"
+        },
+        {
+          "id": "b",
+          "texte": "Une base commune et de petites différences par environnement, sans dupliquer les manifestes"
+        },
+        {
+          "id": "c",
+          "texte": "Il remplace kubectl"
+        },
+        {
+          "id": "d",
+          "texte": "Il construit les images"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Une correction dans base s'applique partout ; l'overlay ne contient que ce qui change en prod.",
+      "explication_erreur": "Kustomize assemble des manifestes : il ne chiffre ni ne construit rien.",
+      "termes_lexique": [
+        "gitops"
+      ]
+    },
+    {
+      "id": "q-k8s-125",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-gitops",
+      "difficulte": "avance",
+      "enonce": "Une mise à jour Helm a cassé la production. Comment revenir vite à la version précédente ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ helm history api -n shop\nREVISION   STATUS       CHART       DESCRIPTION\n4          superseded   api-1.3.0   Upgrade complete\n5          deployed     api-1.4.0   Upgrade complete"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "helm uninstall api"
+        },
+        {
+          "id": "b",
+          "texte": "Supprimer les pods un par un"
+        },
+        {
+          "id": "c",
+          "texte": "helm rollback api 4 -n shop, puis corriger la version 1.4.0 dans Git"
+        },
+        {
+          "id": "d",
+          "texte": "Recréer le cluster"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le rollback réapplique la révision 4. En GitOps, pense aussi à revenir en arrière dans Git, sinon Argo CD réappliquera la 1.4.0.",
+      "explication_erreur": "Désinstaller couperait le service, et supprimer les pods recréerait la même version.",
+      "termes_lexique": [
+        "helm"
+      ]
+    },
+    {
+      "id": "q-k8ssec-017",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "debutant",
+      "enonce": "Où un pod lit-il habituellement le jeton de son ServiceAccount ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Dans une variable PASSWORD"
+        },
+        {
+          "id": "b",
+          "texte": "Dans l'image"
+        },
+        {
+          "id": "c",
+          "texte": "Dans etcd directement"
+        },
+        {
+          "id": "d",
+          "texte": "Dans un fichier monté sous /var/run/secrets/kubernetes.io/serviceaccount/"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est ce fichier qu'un attaquant cherche en premier dans un conteneur compromis.",
+      "explication_erreur": "Le jeton n'est pas dans l'image et le pod ne lit pas etcd.",
+      "termes_lexique": [
+        "rbac"
+      ]
+    },
+    {
+      "id": "q-k8ssec-018",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "debutant",
+      "enonce": "Quel outil scanne une image et ses dépendances pour trouver des failles connues ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Trivy"
+        },
+        {
+          "id": "b",
+          "texte": "Falco"
+        },
+        {
+          "id": "c",
+          "texte": "Kyverno"
+        },
+        {
+          "id": "d",
+          "texte": "Cilium"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Trivy lit les paquets et bibliothèques de l'image et les compare aux bases de CVE.",
+      "explication_erreur": "Falco détecte à l'exécution, Kyverno impose des règles, Cilium gère le réseau.",
+      "termes_lexique": [
+        "scan-vulnerabilites"
+      ]
+    },
+    {
+      "id": "q-k8ssec-019",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "debutant",
+      "enonce": "Un Secret Kubernetes est-il chiffré par défaut ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Oui, toujours"
+        },
+        {
+          "id": "b",
+          "texte": "Non, il est seulement encodé en base64 ; il faut activer le chiffrement au repos et limiter l'accès"
+        },
+        {
+          "id": "c",
+          "texte": "Oui, avec le mot de passe du cluster"
+        },
+        {
+          "id": "d",
+          "texte": "Seulement dans le namespace default"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "base64 -d suffit à le lire. RBAC et le chiffrement d'etcd le protègent.",
+      "explication_erreur": "Aucun chiffrement n'est appliqué automatiquement par Kubernetes.",
+      "termes_lexique": [
+        "configmap-secret"
+      ]
+    },
+    {
+      "id": "q-k8ssec-020",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que signale ce rapport Trivy ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ trivy image --severity CRITICAL registry.gitlab.com/equipe/api:3f2a9c1\nTotal: 1 (CRITICAL: 1)\n│ Library  │ Vulnerability  │ Severity │ Installed │ Fixed Version │\n│ openssl  │ CVE-2026-0420  │ CRITICAL │ 3.0.13    │ 3.0.15        │"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Une erreur de syntaxe dans le Dockerfile"
+        },
+        {
+          "id": "b",
+          "texte": "Un secret dans l'image"
+        },
+        {
+          "id": "c",
+          "texte": "Une faille critique dans openssl, corrigée en 3.0.15 : reconstruire l'image avec une base à jour"
+        },
+        {
+          "id": "d",
+          "texte": "Rien d'important"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Une version corrigée existe : il suffit en général de mettre à jour l'image de base et de reconstruire.",
+      "explication_erreur": "Le rapport liste une CVE dans un paquet, pas une erreur ni un secret.",
+      "termes_lexique": [
+        "scan-vulnerabilites",
+        "cve"
+      ]
+    },
+    {
+      "id": "q-k8ssec-021",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que permet ce Role ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "kind: Role\nmetadata: { name: lecture-pods, namespace: shop }\nrules:\n  - apiGroups: [\"\"]\n    resources: [pods, pods/log]\n    verbs: [get, list, watch]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer les pods de tout le cluster"
+        },
+        {
+          "id": "b",
+          "texte": "Lire les Secrets du namespace"
+        },
+        {
+          "id": "c",
+          "texte": "Exécuter des commandes dans les pods"
+        },
+        {
+          "id": "d",
+          "texte": "Lire les pods et leurs logs dans le namespace shop, sans rien modifier"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Les verbes get, list et watch sont en lecture. exec demanderait pods/exec avec create.",
+      "explication_erreur": "Un Role est limité à son namespace, et les Secrets ne sont pas listés.",
+      "termes_lexique": [
+        "rbac"
+      ]
+    },
+    {
+      "id": "q-k8ssec-022",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que manque-t-il pour que cette NetworkPolicy ait un effet ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl get networkpolicy -n shop\nNAME           POD-SELECTOR   AGE\ntout-refuser   <none>         3d\n$ kubectl get pods -n kube-system | grep -iE 'cilium|calico'\n(aucun résultat)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un plugin réseau qui applique les NetworkPolicy, comme Cilium ou Calico"
+        },
+        {
+          "id": "b",
+          "texte": "Un Ingress"
+        },
+        {
+          "id": "c",
+          "texte": "Un redémarrage du namespace"
+        },
+        {
+          "id": "d",
+          "texte": "Un Secret TLS"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Kubernetes accepte l'objet, mais seul le plugin réseau le fait respecter. Sans lui, tout reste ouvert.",
+      "explication_erreur": "Ni Ingress, ni redémarrage, ni TLS ne filtrent le trafic entre pods.",
+      "termes_lexique": [
+        "networkpolicy"
+      ]
+    },
+    {
+      "id": "q-k8ssec-023",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que fait Kubescape sur ce manifeste ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubescape scan deployment.yaml\nControls: 32 (Failed: 4)\nC-0013  Non-root containers                 failed\nC-0016  Allow privilege escalation          failed\nC-0017  Immutable container filesystem      failed\nC-0044  Container hostPort                  passed"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il déploie le manifeste"
+        },
+        {
+          "id": "b",
+          "texte": "Il liste les contrôles de sécurité non respectés : conteneur root, élévation de privilèges, système de fichiers modifiable"
+        },
+        {
+          "id": "c",
+          "texte": "Il corrige le manifeste automatiquement"
+        },
+        {
+          "id": "d",
+          "texte": "Il scanne l'image pour des CVE"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "On corrige avec runAsNonRoot, allowPrivilegeEscalation: false et readOnlyRootFilesystem: true, puis on relance le scan.",
+      "explication_erreur": "Kubescape analyse et rapporte ; il ne déploie ni ne corrige.",
+      "termes_lexique": [
+        "kube-bench",
+        "pod-security"
+      ]
+    },
+    {
+      "id": "q-k8ssec-024",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "avance",
+      "enonce": "Un conteneur a besoin d'écouter sur le port 80 sans tourner en root. Que lui donner ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "securityContext:\n  runAsNonRoot: true\n  capabilities:\n    drop: [ALL]\n    add: [???]"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "SYS_ADMIN"
+        },
+        {
+          "id": "b",
+          "texte": "ALL"
+        },
+        {
+          "id": "c",
+          "texte": "NET_BIND_SERVICE, la seule capability nécessaire"
+        },
+        {
+          "id": "d",
+          "texte": "privileged: true"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "On retire tout, puis on ajoute uniquement ce qui sert. Encore mieux : écouter sur 8080 et laisser le Service exposer le port 80.",
+      "explication_erreur": "SYS_ADMIN, ALL ou privileged donneraient bien plus que nécessaire.",
+      "termes_lexique": [
+        "capabilities",
+        "pod-security"
+      ]
+    },
+    {
+      "id": "q-k8ssec-025",
+      "module_id": "kubernetes",
+      "sous_module_id": "k8s-securite",
+      "difficulte": "avance",
+      "enonce": "Que révèle ce test ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ kubectl auth can-i create pods/exec -n prod --as system:serviceaccount:shop:api\nyes\n$ kubectl auth can-i get secrets -n prod --as system:serviceaccount:shop:api\nyes"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Tout est normal pour une API"
+        },
+        {
+          "id": "b",
+          "texte": "La commande ne fonctionne pas sur les comptes de service"
+        },
+        {
+          "id": "c",
+          "texte": "Les Secrets sont chiffrés, donc sans risque"
+        },
+        {
+          "id": "d",
+          "texte": "Le compte de service de l'API peut ouvrir un shell dans les pods de prod et lire leurs Secrets : il faut retirer ces droits"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Un attaquant qui prend l'API pourrait rebondir dans toute la prod. Une API n'a en général besoin d'aucun droit sur l'API Kubernetes.",
+      "explication_erreur": "can-i fonctionne avec --as, et des Secrets lisibles sont exploitables même chiffrés au repos.",
+      "termes_lexique": [
+        "rbac",
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-gla-033",
+      "module_id": "gitlab-avance",
+      "sous_module_id": "gl-indus",
+      "difficulte": "intermediaire",
+      "enonce": "Que reçoit le job deploy-prod ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": ".deploy:\n  image: alpine:3.20\n  script: [./deploy.sh]\n  rules: [{ if: $CI_COMMIT_BRANCH == \"main\" }]\n\ndeploy-prod:\n  extends: .deploy\n  environment: production\n  when: manual"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'image, le script et la règle de .deploy, plus l'environnement production et le déclenchement manuel"
+        },
+        {
+          "id": "b",
+          "texte": "Seulement environment et when"
+        },
+        {
+          "id": "c",
+          "texte": "Rien : .deploy est ignoré car il commence par un point"
+        },
+        {
+          "id": "d",
+          "texte": "Une erreur : extends n'existe pas"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "extends fusionne le job caché avec les clés propres au job. Le point rend .deploy invisible comme job, pas comme modèle.",
+      "explication_erreur": "Le job caché sert justement de modèle ; extends est une clé standard de GitLab CI.",
+      "termes_lexique": [
+        "include-gitlab"
+      ]
+    },
+    {
+      "id": "q-gla-034",
+      "module_id": "gitlab-avance",
+      "sous_module_id": "gl-indus",
+      "difficulte": "avance",
+      "enonce": "Pourquoi cet include est-il risqué pour tous les projets qui l'utilisent ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "include:\n  - project: plateforme/modeles-ci\n    file: /deploy.yml"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "include ne marche qu'avec des fichiers locaux"
+        },
+        {
+          "id": "b",
+          "texte": "Sans ref, il suit la branche par défaut : toute modification du modèle s'applique immédiatement partout"
+        },
+        {
+          "id": "c",
+          "texte": "Il manque stages"
+        },
+        {
+          "id": "d",
+          "texte": "Le chemin doit finir par .yaml"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Ajoute ref: v1.4.0 (une étiquette) pour choisir quand adopter une nouvelle version du modèle.",
+      "explication_erreur": "include: project est valide et l'extension .yml aussi ; le problème est l'absence de version.",
+      "termes_lexique": [
+        "include-gitlab"
+      ]
+    },
+    {
+      "id": "q-gla-035",
+      "module_id": "gitlab-avance",
+      "sous_module_id": "gl-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que faire de ce résultat de détection de secrets ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Secret Detection · 1 vulnérabilité\nSeverity: Critical\nName: GitLab personal access token\nFile: scripts/release.sh, line 12\nCommit: 8e1f0c2 (il y a 3 jours, branche main)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer la ligne et refaire un commit"
+        },
+        {
+          "id": "b",
+          "texte": "Marquer le résultat comme faux positif"
+        },
+        {
+          "id": "c",
+          "texte": "Révoquer le jeton tout de suite, puis le retirer du code et le passer en variable de CI masquée"
+        },
+        {
+          "id": "d",
+          "texte": "Attendre la prochaine revue de sécurité"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le jeton est dans l'historique depuis 3 jours : il faut le considérer comme compromis et le révoquer d'abord.",
+      "explication_erreur": "Supprimer la ligne ne retire pas le secret de l'historique Git.",
+      "termes_lexique": [
+        "detection-secrets"
+      ]
+    },
+    {
+      "id": "q-gla-036",
+      "module_id": "gitlab-avance",
+      "sous_module_id": "gl-securite",
+      "difficulte": "avance",
+      "enonce": "Comment lire ce rapport d'analyse des dépendances ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Dependency Scanning\n│ Package   │ Version │ Severity │ Fixed in │ Path                         │\n│ lodash    │ 4.17.15 │ High     │ 4.17.21  │ package-lock.json (direct)   │\n│ minimist  │ 1.2.5   │ Critical │ 1.2.6    │ via mkdirp → minimist        │"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Rien à faire, ce sont des dépendances"
+        },
+        {
+          "id": "b",
+          "texte": "Supprimer package-lock.json"
+        },
+        {
+          "id": "c",
+          "texte": "Désactiver l'analyse pour ces paquets"
+        },
+        {
+          "id": "d",
+          "texte": "Deux dépendances à mettre à jour : lodash directement, minimist via la mise à jour de mkdirp ou une surcharge de version"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Une dépendance transitive se corrige en mettant à jour son parent, ou avec overrides dans package.json.",
+      "explication_erreur": "Supprimer le fichier de verrouillage rend les installations imprévisibles, et ignorer le rapport laisse les failles.",
+      "termes_lexique": [
+        "analyse-dependances"
+      ]
+    },
+    {
+      "id": "q-ans-033",
+      "module_id": "ansible",
+      "sous_module_id": "ans-bases",
+      "difficulte": "debutant",
+      "enonce": "Que signifie ce résultat ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ansible web -i inventaire.ini -m ping\nweb1 | SUCCESS => { \"changed\": false, \"ping\": \"pong\" }\nweb2 | UNREACHABLE! => { \"msg\": \"Failed to connect to the host via ssh: Connection timed out\" }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "web1 répond ; web2 n'est pas joignable en SSH"
+        },
+        {
+          "id": "b",
+          "texte": "Les deux machines sont en panne"
+        },
+        {
+          "id": "c",
+          "texte": "Le module ping a modifié web1"
+        },
+        {
+          "id": "d",
+          "texte": "L'inventaire est vide"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "UNREACHABLE vient de la connexion SSH : vérifie l'adresse, le pare-feu ou la machine elle-même.",
+      "explication_erreur": "changed: false montre que ping ne modifie rien, et web1 répond bien.",
+      "termes_lexique": [
+        "ansible",
+        "inventaire-ansible"
+      ]
+    },
+    {
+      "id": "q-ans-034",
+      "module_id": "ansible",
+      "sous_module_id": "ans-bases",
+      "difficulte": "intermediaire",
+      "enonce": "Quels serveurs vise ansible prod -m ping avec cet inventaire ?",
+      "extrait": {
+        "langage": "ini",
+        "code": "[web]\nweb1.exemple.fr\nweb2.exemple.fr\n\n[db]\ndb1.exemple.fr\n\n[prod:children]\nweb\ndb"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Seulement web1 et web2"
+        },
+        {
+          "id": "b",
+          "texte": "web1, web2 et db1"
+        },
+        {
+          "id": "c",
+          "texte": "Seulement db1"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun : le groupe prod est vide"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "prod:children regroupe les groupes web et db.",
+      "explication_erreur": "prod n'a pas d'hôtes en propre, mais il hérite de ceux de ses enfants.",
+      "termes_lexique": [
+        "inventaire-ansible"
+      ]
+    },
+    {
+      "id": "q-ans-035",
+      "module_id": "ansible",
+      "sous_module_id": "ans-playbooks",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi nginx n'est-il pas redémarré ?",
+      "extrait": {
+        "langage": "log",
+        "code": "TASK [Déposer la configuration] ****\nok: [web1]\n\nRUNNING HANDLER [restart nginx] (aucun)\n\nPLAY RECAP ****\nweb1 : ok=3 changed=0 unreachable=0 failed=0"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le handler est mal écrit"
+        },
+        {
+          "id": "b",
+          "texte": "nginx n'est pas installé"
+        },
+        {
+          "id": "c",
+          "texte": "La configuration n'a pas changé (ok, pas changed) : le handler n'est déclenché que sur un changement"
+        },
+        {
+          "id": "d",
+          "texte": "Ansible n'a pas les droits"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "C'est le comportement voulu : on ne redémarre que si quelque chose a vraiment changé.",
+      "explication_erreur": "failed=0 et ok=3 montrent que tout s'est bien passé.",
+      "termes_lexique": [
+        "playbook"
+      ]
+    },
+    {
+      "id": "q-ans-036",
+      "module_id": "ansible",
+      "sous_module_id": "ans-playbooks",
+      "difficulte": "avance",
+      "enonce": "Quel problème pose cette tâche ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "- name: Créer l'utilisateur de la base\n  community.postgresql.postgresql_user:\n    name: app\n    password: \"{{ db_password }}\""
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La variable doit être en majuscules"
+        },
+        {
+          "id": "b",
+          "texte": "postgresql_user n'existe pas"
+        },
+        {
+          "id": "c",
+          "texte": "Il manque become: false"
+        },
+        {
+          "id": "d",
+          "texte": "Sans no_log: true, le mot de passe peut apparaître dans la sortie et les journaux d'Ansible"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Ajoute no_log: true, et stocke db_password dans Ansible Vault.",
+      "explication_erreur": "Le module existe et la casse est libre ; c'est l'affichage du secret qui pose problème.",
+      "termes_lexique": [
+        "ansible-vault"
+      ]
+    },
+    {
+      "id": "q-obs-068",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-fondamentaux",
+      "difficulte": "intermediaire",
+      "enonce": "Que montre ce tableau de bord, selon la méthode RED ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "API commandes · 10:00 → 10:30\n  Rate      1 200 req/s   (stable)\n  Errors    0,2 %         (stable)\n  Duration  p95 180 ms → 2,4 s"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le trafic et les erreurs sont normaux, mais les réponses sont devenues lentes : chercher la cause de la latence"
+        },
+        {
+          "id": "b",
+          "texte": "L'API est en panne"
+        },
+        {
+          "id": "c",
+          "texte": "Le trafic s'effondre"
+        },
+        {
+          "id": "d",
+          "texte": "Tout est normal"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "RED sépare les trois signaux : ici, seule la durée dérive.",
+      "explication_erreur": "Avec 0,2 % d'erreurs et un trafic stable, ce n'est ni une panne ni une chute de trafic.",
+      "termes_lexique": [
+        "observabilite",
+        "metrique"
+      ]
+    },
+    {
+      "id": "q-obs-069",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-fondamentaux",
+      "difficulte": "avance",
+      "enonce": "Quel signal manque pour comprendre ce problème ?",
+      "extrait": {
+        "langage": "log",
+        "code": "10:12:03 api      INFO  POST /commande 200 2380ms\n10:12:03 paiement INFO  POST /payer 200 2310ms\n10:12:03 stock    INFO  GET /stock/42 200 12ms"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Plus de logs au niveau DEBUG"
+        },
+        {
+          "id": "b",
+          "texte": "Une trace qui relie ces appels pour voir quel service consomme les 2,3 s"
+        },
+        {
+          "id": "c",
+          "texte": "Un counter du nombre de commandes"
+        },
+        {
+          "id": "d",
+          "texte": "Une alerte sur le CPU"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Les logs montrent que paiement est lent, mais seule une trace dit où, à l'intérieur de l'appel, le temps est passé.",
+      "explication_erreur": "Plus de logs ou un counter ne relient pas les appels entre eux.",
+      "termes_lexique": [
+        "trace"
+      ]
+    },
+    {
+      "id": "q-obs-070",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-grafana",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi cette alerte réveille-t-elle l'astreinte pour rien ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "- alert: CpuEleve\n  expr: avg(rate(node_cpu_seconds_total{mode!=\"idle\"}[5m])) > 0.8\n  labels: { severity: critical }"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le seuil 0.8 est invalide"
+        },
+        {
+          "id": "b",
+          "texte": "rate ne marche pas sur ce counter"
+        },
+        {
+          "id": "c",
+          "texte": "Elle alerte sur une cause (CPU) et non sur un symptôme visible par les utilisateurs, et sans durée for"
+        },
+        {
+          "id": "d",
+          "texte": "Il manque un tableau de bord"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Un CPU à 85 % sans impact n'est pas une urgence. Alerte plutôt sur les erreurs ou la latence, avec for: 5m.",
+      "explication_erreur": "L'expression est correcte ; c'est le choix du signal et l'absence de durée qui posent problème.",
+      "termes_lexique": [
+        "alerte"
+      ]
+    },
+    {
+      "id": "q-obs-071",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-grafana",
+      "difficulte": "avance",
+      "enonce": "Que faut-il corriger dans ce panneau Grafana ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Panneau « Latence API »\n  Requête : avg(rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m]))\n  Titre    : Latence\n  Unité    : aucune"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Remplacer rate par increase"
+        },
+        {
+          "id": "b",
+          "texte": "Supprimer le titre"
+        },
+        {
+          "id": "c",
+          "texte": "Passer en camembert"
+        },
+        {
+          "id": "d",
+          "texte": "Afficher un percentile (p95) avec histogram_quantile et indiquer l'unité en secondes"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Une moyenne cache les requêtes lentes, et un nombre sans unité se lit mal.",
+      "explication_erreur": "increase et un camembert ne changent rien au problème de lecture.",
+      "termes_lexique": [
+        "grafana",
+        "promql"
+      ]
+    },
+    {
+      "id": "q-obs-072",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-logs-traces",
+      "difficulte": "intermediaire",
+      "enonce": "Que renvoie cette requête LogQL ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "{namespace=\"shop\", app=\"api\"} |= \"error\" | json | status >= 500"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les lignes de l'API du namespace shop qui contiennent « error » et dont le champ status vaut 500 ou plus"
+        },
+        {
+          "id": "b",
+          "texte": "Toutes les lignes de tous les namespaces"
+        },
+        {
+          "id": "c",
+          "texte": "Le nombre d'erreurs par seconde"
+        },
+        {
+          "id": "d",
+          "texte": "Les traces de l'API"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Les labels choisissent le flux, |= filtre le texte, json extrait les champs, puis on filtre sur status.",
+      "explication_erreur": "Ce n'est ni une métrique (il faudrait rate ou count_over_time) ni une requête de traces.",
+      "termes_lexique": [
+        "loki"
+      ]
+    },
+    {
+      "id": "q-obs-073",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-logs-traces",
+      "difficulte": "avance",
+      "enonce": "Pourquoi ce log pose-t-il problème ?",
+      "extrait": {
+        "langage": "log",
+        "code": "{\"level\":\"info\",\"msg\":\"connexion\",\"email\":\"julie.martin@exemple.fr\",\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.3k…\",\"ip\":\"203.0.113.7\"}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il n'est pas en JSON"
+        },
+        {
+          "id": "b",
+          "texte": "Il contient un jeton d'authentification et une donnée personnelle : il faut les masquer à la source"
+        },
+        {
+          "id": "c",
+          "texte": "Le niveau info est interdit"
+        },
+        {
+          "id": "d",
+          "texte": "Il manque l'heure dans msg"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Quiconque lit les logs pourrait réutiliser le jeton. Le RGPD demande aussi de limiter les données personnelles.",
+      "explication_erreur": "Le format JSON est correct ; c'est le contenu qui est sensible.",
+      "termes_lexique": [
+        "loki"
+      ]
+    },
+    {
+      "id": "q-culture-036",
+      "module_id": "culture-devops",
+      "sous_module_id": "culture-mesure",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle métrique DORA est la plus inquiétante ici ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Équipe paiement · trimestre\n  Fréquence de déploiement      3 par jour\n  Délai de mise en production   4 heures\n  Taux d'échec des changements  38 %\n  Temps de rétablissement       45 minutes"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La fréquence de déploiement"
+        },
+        {
+          "id": "b",
+          "texte": "Le délai de mise en production"
+        },
+        {
+          "id": "c",
+          "texte": "Le taux d'échec : plus d'un déploiement sur trois cause un problème"
+        },
+        {
+          "id": "d",
+          "texte": "Le temps de rétablissement"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Vitesse excellente, mais la stabilité ne suit pas : il faut renforcer les tests et les contrôles avant la production.",
+      "explication_erreur": "Les trois autres valeurs sont plutôt bonnes.",
+      "termes_lexique": [
+        "dora-metriques"
+      ]
+    },
+    {
+      "id": "q-culture-037",
+      "module_id": "culture-devops",
+      "sous_module_id": "culture-mesure",
+      "difficulte": "avance",
+      "enonce": "Quelle action de ce post-mortem est la plus utile ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Actions proposées\n  1. Rappeler à l'équipe de relire les migrations\n  2. Faire échouer le pipeline si une migration verrouille une table plus de 5 s en préproduction\n  3. Être plus prudent le vendredi\n  4. Ajouter un point de vigilance à la réunion hebdomadaire"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La 1"
+        },
+        {
+          "id": "b",
+          "texte": "La 3"
+        },
+        {
+          "id": "c",
+          "texte": "La 4"
+        },
+        {
+          "id": "d",
+          "texte": "La 2 : elle rend l'erreur impossible à reproduire au lieu de compter sur la vigilance"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Une bonne action change le système ; les rappels et la prudence s'oublient.",
+      "explication_erreur": "Les autres actions reposent sur la mémoire des personnes.",
+      "termes_lexique": [
+        "post-mortem"
+      ]
+    },
+    {
+      "id": "q-sre-052",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-fiabilite",
+      "difficulte": "intermediaire",
+      "enonce": "Combien reste-t-il de budget d'erreur ce mois-ci ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "SLO : 99,9 % de requêtes réussies sur 30 jours\nRequêtes ce mois : 10 000 000\nRequêtes en erreur : 7 000"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "3 000 requêtes : le budget est de 10 000 et 7 000 sont déjà consommées"
+        },
+        {
+          "id": "b",
+          "texte": "7 000 requêtes"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun, le SLO est déjà dépassé"
+        },
+        {
+          "id": "d",
+          "texte": "99,93 %"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "0,1 % de 10 millions donne 10 000 erreurs autorisées ; il en reste 3 000.",
+      "explication_erreur": "99,93 % est le taux de réussite, pas le budget restant.",
+      "termes_lexique": [
+        "budget-erreur",
+        "slo"
+      ]
+    },
+    {
+      "id": "q-sre-053",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-fiabilite",
+      "difficulte": "avance",
+      "enonce": "Que décider avec ce graphique de consommation du budget ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Budget d'erreur du mois\n  jour 1-10 : 15 % consommé\n  jour 11   : déploiement v2.3\n  jour 11-14 : 85 % consommé (total 100 %)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Rien, le mois n'est pas fini"
+        },
+        {
+          "id": "b",
+          "texte": "Geler les nouvelles fonctionnalités et prioriser la fiabilité, en commençant par la v2.3"
+        },
+        {
+          "id": "c",
+          "texte": "Augmenter le SLO à 99,99 %"
+        },
+        {
+          "id": "d",
+          "texte": "Supprimer la mesure"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Un budget épuisé signifie qu'il faut ralentir et corriger, comme convenu avec le produit.",
+      "explication_erreur": "Relever le SLO ou cacher la mesure aggraverait la situation.",
+      "termes_lexique": [
+        "budget-erreur"
+      ]
+    },
+    {
+      "id": "q-sre-054",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-plateforme",
+      "difficulte": "intermediaire",
+      "enonce": "Que fournit ce modèle de projet aux équipes ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "# modele-service/.gitlab-ci.yml\ninclude:\n  - project: plateforme/modeles-ci\n    ref: v3.2.0\n    file: [build.yml, scan.yml, deploy.yml]\n# + Dockerfile de base durci, chart Helm, tableau de bord Grafana"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Une obligation d'utiliser Jenkins"
+        },
+        {
+          "id": "b",
+          "texte": "Un cluster Kubernetes par équipe"
+        },
+        {
+          "id": "c",
+          "texte": "Un golden path : pipeline, scans, déploiement et supervision prêts à l'emploi"
+        },
+        {
+          "id": "d",
+          "texte": "Un remplacement des développeurs"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le bon chemin devient le plus facile : l'équipe démarre avec les bonnes pratiques déjà en place.",
+      "explication_erreur": "Il ne s'agit ni d'imposer un outil précis ni de remplacer qui que ce soit.",
+      "termes_lexique": [
+        "platform-engineering"
+      ]
+    },
+    {
+      "id": "q-sre-055",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-plateforme",
+      "difficulte": "avance",
+      "enonce": "Que révèle ce sondage auprès des équipes produit ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Temps moyen pour mettre un nouveau service en production\n  avec le modèle de la plateforme   1 jour\n  sans le modèle                   12 jours\nÉquipes qui utilisent le modèle   3 sur 11\nRaison principale : « on ne savait pas qu'il existait »"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le modèle est inutile"
+        },
+        {
+          "id": "b",
+          "texte": "Il faut l'imposer par une règle sans explication"
+        },
+        {
+          "id": "c",
+          "texte": "Il faut supprimer la plateforme"
+        },
+        {
+          "id": "d",
+          "texte": "Le modèle marche, mais la plateforme doit le faire connaître et accompagner les équipes, comme un produit"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "La plateforme est un produit : documentation, présentation, accompagnement font partie du travail.",
+      "explication_erreur": "Les chiffres montrent un gain énorme ; le problème est l'adoption.",
+      "termes_lexique": [
+        "platform-engineering"
+      ]
     }
   ],
   "lexique": [
@@ -36185,6 +38573,66 @@
       "voir_aussi": [
         "scan-vulnerabilites",
         "kubernetes"
+      ]
+    },
+    {
+      "id": "job-cronjob",
+      "terme": "Job et CronJob",
+      "en_bref": "Un Job lance une tâche qui doit se terminer ; un CronJob lance un Job selon un horaire.",
+      "analogie": "Une liste de tâches à cocher, et le réveil qui la relance chaque nuit.",
+      "categorie": "Kubernetes",
+      "module_id": "kubernetes",
+      "definition": "Le Job crée des pods jusqu'à obtenir le nombre de réussites voulu (completions), avec un nombre maximal d'essais (backoffLimit). Le CronJob crée un Job selon un horaire cron (schedule) ; concurrencyPolicy empêche deux exécutions simultanées.",
+      "role_cicd": "Le pipeline ou Argo CD lance souvent la migration de base de données sous forme de Job avant de mettre à jour l'application.",
+      "exemple": "kubectl create job test --image=busybox -- date",
+      "voir_aussi": [
+        "pod",
+        "deployment"
+      ]
+    },
+    {
+      "id": "pvc",
+      "terme": "PersistentVolumeClaim (PVC)",
+      "en_bref": "Un PVC est une demande de stockage persistant : les données restent quand le pod disparaît.",
+      "analogie": "Réserver un casier à son nom : tu changes de vestiaire, tes affaires restent.",
+      "categorie": "Kubernetes",
+      "module_id": "kubernetes",
+      "definition": "Le pod réclame un volume par un PersistentVolumeClaim (taille, mode d'accès comme ReadWriteOnce). La StorageClass crée le disque (PersistentVolume) correspondant. Le PVC survit aux pods qui l'utilisent.",
+      "role_cicd": "Le PVC est déclaré dans les manifestes de l'application ; supprimer et recréer le Deployment ne touche pas aux données.",
+      "exemple": "kubectl get pvc -n shop",
+      "voir_aussi": [
+        "volume-docker",
+        "statefulset"
+      ]
+    },
+    {
+      "id": "statefulset",
+      "terme": "StatefulSet",
+      "en_bref": "Un StatefulSet gère des pods qui gardent un nom, une adresse et un volume stables, comme les nœuds d'une base de données.",
+      "analogie": "Des places numérotées au théâtre, au lieu d'un placement libre.",
+      "categorie": "Kubernetes",
+      "module_id": "kubernetes",
+      "definition": "Contrôleur qui crée des pods nommés dans l'ordre (db-0, db-1…), chacun avec son volume (volumeClaimTemplates) et son nom DNS via un Service headless. Il convient aux bases de données et aux systèmes en cluster.",
+      "role_cicd": "Une mise à jour de StatefulSet remplace les pods un par un, du dernier au premier : le pipeline doit en attendre la fin.",
+      "exemple": "kubectl rollout status statefulset/db -n shop",
+      "voir_aussi": [
+        "deployment",
+        "pvc"
+      ]
+    },
+    {
+      "id": "init-container",
+      "terme": "Init container et sidecar",
+      "en_bref": "Un init container prépare le terrain avant l'application ; un sidecar tourne à côté d'elle dans le même pod.",
+      "analogie": "La personne qui ouvre la boutique avant l'arrivée du vendeur, et l'assistant qui reste à ses côtés.",
+      "categorie": "Kubernetes",
+      "module_id": "kubernetes",
+      "definition": "Les init containers s'exécutent dans l'ordre et doivent tous réussir avant le démarrage des conteneurs principaux. Un sidecar est un conteneur auxiliaire (proxy, envoi de logs) ; il partage le réseau et les volumes du pod.",
+      "role_cicd": "Un init container peut appliquer une migration ou attendre une dépendance, sans modifier l'image de l'application.",
+      "exemple": "kubectl logs api-7d9f -c wait-db",
+      "voir_aussi": [
+        "pod",
+        "probe"
       ]
     }
   ],
