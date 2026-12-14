@@ -6292,7 +6292,11 @@
       "module_id": "git",
       "sous_module_id": "git-branches",
       "difficulte": "intermediaire",
-      "enonce": "Pendant un merge, un fichier contient <<<<<<< HEAD … ======= … >>>>>>> feature. Que faut-il faire ?",
+      "enonce": "Pendant un merge, ce fichier contient ces lignes. Que faut-il faire ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "timeout: 30\n<<<<<<< HEAD\nretries: 3\n=======\nretries: 5\n>>>>>>> feature/retry"
+      },
       "choix": [
         {
           "id": "a",
@@ -6510,7 +6514,11 @@
       "module_id": "git",
       "sous_module_id": "git-distant",
       "difficulte": "avance",
-      "enonce": "git push est refusé avec « Updates were rejected because the remote contains work that you do not have locally ». Que faire ?",
+      "enonce": "git push est refusé avec ce message. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git push\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'gitlab.exemple.fr:equipe/api.git'\nhint: Updates were rejected because the remote contains work that you do\nhint: not have locally."
+      },
       "choix": [
         {
           "id": "a",
@@ -6543,6 +6551,10 @@
       "sous_module_id": "git-distant",
       "difficulte": "intermediaire",
       "enonce": "Que fait git push -u origin fix/timeout la première fois ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git push -u origin fix/timeout\n * [new branch]      fix/timeout -> fix/timeout\nbranch 'fix/timeout' set up to track 'origin/fix/timeout'."
+      },
       "choix": [
         {
           "id": "a",
@@ -6668,6 +6680,10 @@
       "sous_module_id": "git-bases",
       "difficulte": "intermediaire",
       "enonce": "Tu as fait git add d'un fichier par erreur, avant tout commit. Comment le retirer de l'index sans perdre tes modifications ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git status\nOn branch feature/login\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   notes-perso.txt\n\tmodified:   src/login.js"
+      },
       "choix": [
         {
           "id": "a",
@@ -6731,6 +6747,10 @@
       "difficulte": "intermediaire",
       "enonce": "dist/ est déjà suivi par Git. Tu l'ajoutes au .gitignore, mais il apparaît encore. Pourquoi ?",
       "astuce": "Que fait Git d'un fichier qu'il connaît déjà ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ cat .gitignore\nnode_modules/\ndist/\n$ git status --short\n M dist/app.js\n M src/app.js"
+      },
       "choix": [
         {
           "id": "a",
@@ -6825,6 +6845,10 @@
       "sous_module_id": "git-bases",
       "difficulte": "avance",
       "enonce": "Tu as fait git reset --hard et perdu un commit local. Comment le retrouver ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git reflog -4\n1a2b3c4 HEAD@{0}: reset: moving to HEAD~1\n9f8e7d6 HEAD@{1}: commit: Ajoute la page de connexion\n1a2b3c4 HEAD@{2}: commit: Corrige le délai d'attente\n5d6e7f8 HEAD@{3}: checkout: moving from main to feature/login"
+      },
       "choix": [
         {
           "id": "a",
@@ -6980,6 +7004,10 @@
       "sous_module_id": "git-branches",
       "difficulte": "intermediaire",
       "enonce": "Pendant un rebase, un conflit apparaît. Tu le résous dans le fichier. Que tapes-tu ensuite ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git status\ninteractive rebase in progress; onto 4f1c2ab\nYou are currently rebasing branch 'feature/login' on '4f1c2ab'.\n  (fix conflicts and then run \"git rebase --continue\")\nUnmerged paths:\n\tboth modified:   src/login.js"
+      },
       "choix": [
         {
           "id": "a",
@@ -7044,6 +7072,10 @@
       "sous_module_id": "git-branches",
       "difficulte": "avance",
       "enonce": "Tu as fait un rebase de ta branche déjà poussée. git push est refusé. Quelle commande est la plus sûre ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git push\n To gitlab.exemple.fr:equipe/api.git\n ! [rejected]        feature/login -> feature/login (non-fast-forward)\nerror: failed to push some refs\nhint: Updates were rejected because the tip of your current branch is behind"
+      },
       "choix": [
         {
           "id": "a",
@@ -7388,6 +7420,10 @@
       "sous_module_id": "git-distant",
       "difficulte": "avance",
       "enonce": "Ton pipeline doit publier une version seulement quand une étiquette v* est poussée. Quelle règle GitLab CI convient ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "publier:\n  stage: release\n  script:\n    - ./publier.sh \"$CI_COMMIT_TAG\""
+      },
       "choix": [
         {
           "id": "a",
@@ -11270,6 +11306,10 @@
       "sous_module_id": "res-ip",
       "difficulte": "avance",
       "enonce": "Une API écoute sur 127.0.0.1:8080 dans un conteneur. Pourquoi le port publié avec -p 8080:8080 ne répond-il pas ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ docker exec api ss -tlnp\nState   Recv-Q  Send-Q  Local Address:Port  Peer Address:Port  Process\nLISTEN  0       511     127.0.0.1:8080      0.0.0.0:*          users:((\"node\",pid=1))"
+      },
       "choix": [
         {
           "id": "a",
@@ -11489,6 +11529,10 @@
       "sous_module_id": "res-dns-http",
       "difficulte": "intermediaire",
       "enonce": "Après un changement d'adresse IP dans le DNS, certains clients arrivent encore sur l'ancien serveur pendant une heure. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ dig app.exemple.fr\n;; ANSWER SECTION:\napp.exemple.fr.     3600    IN    A    203.0.113.10"
+      },
       "choix": [
         {
           "id": "a",
@@ -11644,6 +11688,10 @@
       "sous_module_id": "res-diagnostic",
       "difficulte": "debutant",
       "enonce": "Que signifie « Connection refused » lors d'une connexion à 10.0.1.15:5432 ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ nc -zv 10.0.1.15 5432\nnc: connect to 10.0.1.15 port 5432 (tcp) failed: Connection refused"
+      },
       "choix": [
         {
           "id": "a",
@@ -11769,6 +11817,10 @@
       "difficulte": "avance",
       "enonce": "ping vers un serveur échoue, mais curl https://serveur fonctionne. Comment l'expliquer ?",
       "astuce": "ping et HTTPS utilisent-ils le même protocole ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ping -c 3 app.exemple.fr\n3 packets transmitted, 0 received, 100% packet loss\n$ curl -s -o /dev/null -w '%{http_code}\\n' https://app.exemple.fr\n200"
+      },
       "choix": [
         {
           "id": "a",
@@ -11896,6 +11948,10 @@
       "difficulte": "intermediaire",
       "enonce": "Ta VM a l'adresse 10.0.2.15/24. La machine 10.0.3.20 est-elle dans le même sous-réseau ?",
       "astuce": "Avec /24, combien d'octets sont fixes ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ip -br addr\nlo      UNKNOWN  127.0.0.1/8\neth0    UP       10.0.2.15/24"
+      },
       "choix": [
         {
           "id": "a",
@@ -12116,6 +12172,10 @@
       "sous_module_id": "res-dns-http",
       "difficulte": "intermediaire",
       "enonce": "Une requête renvoie 403 alors que ton jeton est valide. Que vérifier ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ curl -i -H \"Authorization: Bearer $TOKEN\" https://api.exemple.fr/admin/users\nHTTP/2 403\ncontent-type: application/json\n\n{\"error\": \"insufficient_scope\", \"required\": \"users:admin\"}"
+      },
       "choix": [
         {
           "id": "a",
@@ -12430,6 +12490,10 @@
       "sous_module_id": "res-diagnostic",
       "difficulte": "intermediaire",
       "enonce": "Sur le serveur, ss -tlnp montre 127.0.0.1:8080 pour ton application. Depuis une autre machine, le port ne répond pas. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ss -tlnp | grep 8080\nLISTEN 0  511  127.0.0.1:8080  0.0.0.0:*  users:((\"java\",pid=812))"
+      },
       "choix": [
         {
           "id": "a",
@@ -29655,6 +29719,716 @@
       "termes_lexique": [
         "ssh",
         "pare-feu"
+      ]
+    },
+    {
+      "id": "q-git-049",
+      "module_id": "git",
+      "sous_module_id": "git-bases",
+      "difficulte": "debutant",
+      "enonce": "Quel fichier fera partie du prochain commit ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git status\nChanges to be committed:\n\tmodified:   src/app.js\nChanges not staged for commit:\n\tmodified:   README.md\nUntracked files:\n\tnotes.txt"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "src/app.js et README.md"
+        },
+        {
+          "id": "b",
+          "texte": "src/app.js seulement"
+        },
+        {
+          "id": "c",
+          "texte": "Les trois fichiers"
+        },
+        {
+          "id": "d",
+          "texte": "notes.txt seulement"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Seuls les fichiers de « Changes to be committed » sont dans l'index. README.md demande un git add.",
+      "explication_erreur": "Une modification non indexée et un fichier non suivi ne partent pas dans le commit.",
+      "termes_lexique": [
+        "commit"
+      ]
+    },
+    {
+      "id": "q-git-050",
+      "module_id": "git",
+      "sous_module_id": "git-bases",
+      "difficulte": "intermediaire",
+      "enonce": "Qu'a changé ce diff ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git diff config/app.yml\n--- a/config/app.yml\n+++ b/config/app.yml\n@@ -3,3 +3,3 @@ server:\n   port: 8080\n-  timeout: 30\n+  timeout: 60\n   retries: 3"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le port passe de 8080 à 60"
+        },
+        {
+          "id": "b",
+          "texte": "La ligne retries a été supprimée"
+        },
+        {
+          "id": "c",
+          "texte": "Le timeout passe de 30 à 60"
+        },
+        {
+          "id": "d",
+          "texte": "Le fichier a été renommé"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Les lignes en - sont retirées, celles en + ajoutées ; les autres servent de contexte.",
+      "explication_erreur": "port et retries sont du contexte, inchangé. Un renommage apparaîtrait avec rename from/to.",
+      "termes_lexique": [
+        "commit"
+      ]
+    },
+    {
+      "id": "q-git-051",
+      "module_id": "git",
+      "sous_module_id": "git-bases",
+      "difficulte": "avance",
+      "enonce": "Le commit 9f2c1aa, déjà poussé sur main, casse la production. Quelle commande l'annule proprement ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git log --oneline -3\n4b7d013 (HEAD -> main, origin/main) Met à jour la documentation\n9f2c1aa Change le format des dates de l'API\n1a2b3c4 Corrige le délai d'attente"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "git reset --hard 1a2b3c4 puis git push --force"
+        },
+        {
+          "id": "b",
+          "texte": "git commit --amend"
+        },
+        {
+          "id": "c",
+          "texte": "git checkout 9f2c1aa"
+        },
+        {
+          "id": "d",
+          "texte": "git revert 9f2c1aa"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "revert crée un nouveau commit qui défait 9f2c1aa, sans toucher à l'historique partagé ni au commit de documentation.",
+      "explication_erreur": "reset --hard et push --force réécrivent main pour toute l'équipe et perdent 4b7d013. amend ne modifie que le dernier commit.",
+      "termes_lexique": [
+        "commit",
+        "remote-git"
+      ]
+    },
+    {
+      "id": "q-git-052",
+      "module_id": "git",
+      "sous_module_id": "git-branches",
+      "difficulte": "debutant",
+      "enonce": "Sur quelle branche es-tu ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ git branch\n  feature/login\n  fix/timeout\n* main"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "main"
+        },
+        {
+          "id": "b",
+          "texte": "feature/login"
+        },
+        {
+          "id": "c",
+          "texte": "fix/timeout"
+        },
+        {
+          "id": "d",
+          "texte": "Aucune"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "L'astérisque marque la branche courante.",
+      "explication_erreur": "Les autres branches existent localement, mais tu n'es pas dessus.",
+      "termes_lexique": [
+        "branche-git"
+      ]
+    },
+    {
+      "id": "q-git-053",
+      "module_id": "git",
+      "sous_module_id": "git-branches",
+      "difficulte": "intermediaire",
+      "enonce": "Depuis main, git merge feature/login donnera-t-il un fast-forward ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git log --oneline --graph --all\n* 7c3d9e1 (feature/login) Ajoute le formulaire\n* 2b8f4a0 Ajoute la route /login\n* 4f1c2ab (HEAD -> main) Version 1.4.0"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Non : il y aura un commit de fusion"
+        },
+        {
+          "id": "b",
+          "texte": "Oui : main n'a pas bougé depuis la création de la branche, Git avance simplement son pointeur"
+        },
+        {
+          "id": "c",
+          "texte": "Non : il y aura un conflit"
+        },
+        {
+          "id": "d",
+          "texte": "Oui, mais seulement avec --squash"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "feature/login part de 4f1c2ab, qui est encore la pointe de main : l'historique reste linéaire.",
+      "explication_erreur": "Un commit de fusion n'est créé que si main a ses propres nouveaux commits, et rien ne laisse prévoir un conflit.",
+      "termes_lexique": [
+        "merge",
+        "branche-git"
+      ]
+    },
+    {
+      "id": "q-git-054",
+      "module_id": "git",
+      "sous_module_id": "git-branches",
+      "difficulte": "intermediaire",
+      "enonce": "Tu veux abandonner cette fusion et revenir à l'état d'avant. Quelle commande ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git merge feature/retry\nAuto-merging config.yml\nCONFLICT (content): Merge conflict in config.yml\nAutomatic merge failed; fix conflicts and then commit the result."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "git reset --hard origin/main"
+        },
+        {
+          "id": "b",
+          "texte": "git push --force"
+        },
+        {
+          "id": "c",
+          "texte": "git merge --abort"
+        },
+        {
+          "id": "d",
+          "texte": "git branch -D feature/retry"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "--abort remet ta branche et tes fichiers exactement comme avant le merge.",
+      "explication_erreur": "reset --hard perd aussi tes modifications locales non poussées ; supprimer la branche ou forcer un push ne règle rien.",
+      "termes_lexique": [
+        "conflit-git",
+        "merge"
+      ]
+    },
+    {
+      "id": "q-git-055",
+      "module_id": "git",
+      "sous_module_id": "git-distant",
+      "difficulte": "debutant",
+      "enonce": "Vers quelle adresse git push envoie-t-il tes commits ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ git remote -v\norigin  git@gitlab.exemple.fr:equipe/api.git (fetch)\norigin  git@gitlab.exemple.fr:equipe/api.git (push)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "origin.exemple.fr"
+        },
+        {
+          "id": "b",
+          "texte": "Ton dossier local .git"
+        },
+        {
+          "id": "c",
+          "texte": "github.com"
+        },
+        {
+          "id": "d",
+          "texte": "git@gitlab.exemple.fr:equipe/api.git"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "origin est un nom court pour cette adresse, enregistrée au clone.",
+      "explication_erreur": "origin n'est pas un domaine, et le dossier .git est ton dépôt local.",
+      "termes_lexique": [
+        "remote-git"
+      ]
+    },
+    {
+      "id": "q-git-056",
+      "module_id": "git",
+      "sous_module_id": "git-distant",
+      "difficulte": "debutant",
+      "enonce": "Que faire pour avoir les derniers commits de l'équipe ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git status\nOn branch main\nYour branch is behind 'origin/main' by 3 commits, and can be fast-forwarded.\n  (use \"git pull\" to update your local branch)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "git pull"
+        },
+        {
+          "id": "b",
+          "texte": "git push"
+        },
+        {
+          "id": "c",
+          "texte": "git commit --amend"
+        },
+        {
+          "id": "d",
+          "texte": "git reset --hard"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Tu n'as aucun commit local en plus : git pull avance simplement ta branche.",
+      "explication_erreur": "git push enverrait tes commits (tu n'en as pas), et amend ou reset ne récupèrent rien.",
+      "termes_lexique": [
+        "remote-git"
+      ]
+    },
+    {
+      "id": "q-git-057",
+      "module_id": "git",
+      "sous_module_id": "git-distant",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi ce push est-il refusé ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ git push origin main\nremote: GitLab: You are not allowed to push code to protected branches on this project.\n ! [remote rejected] main -> main (pre-receive hook declined)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Ta clé SSH est invalide"
+        },
+        {
+          "id": "b",
+          "texte": "main est protégée : il faut pousser une branche et ouvrir une merge request"
+        },
+        {
+          "id": "c",
+          "texte": "Le dépôt est plein"
+        },
+        {
+          "id": "d",
+          "texte": "Tu dois d'abord faire git pull"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "C'est voulu : tout changement passe par une relecture et un pipeline avant d'arriver sur main.",
+      "explication_erreur": "Une clé invalide empêcherait toute connexion ; le message cite explicitement la branche protégée.",
+      "termes_lexique": [
+        "merge-request",
+        "remote-git"
+      ]
+    },
+    {
+      "id": "q-res-049",
+      "module_id": "reseau",
+      "sous_module_id": "res-ip",
+      "difficulte": "debutant",
+      "enonce": "Quelle est l'adresse de cette machine sur le réseau local ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ip -br addr\nlo      UNKNOWN  127.0.0.1/8 ::1/128\neth0    UP       192.168.1.42/24"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "127.0.0.1"
+        },
+        {
+          "id": "b",
+          "texte": "192.168.1.0"
+        },
+        {
+          "id": "c",
+          "texte": "192.168.1.42"
+        },
+        {
+          "id": "d",
+          "texte": "255.255.255.0"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "lo est l'interface de boucle locale ; eth0 porte l'adresse sur le réseau.",
+      "explication_erreur": "127.0.0.1 désigne la machine elle-même, 192.168.1.0 le réseau entier.",
+      "termes_lexique": [
+        "adresse-ip"
+      ]
+    },
+    {
+      "id": "q-res-050",
+      "module_id": "reseau",
+      "sous_module_id": "res-ip",
+      "difficulte": "intermediaire",
+      "enonce": "Quel service n'est joignable que depuis la machine elle-même ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ sudo ss -tlnp\nLocal Address:Port   Process\n0.0.0.0:22           users:((\"sshd\",pid=702))\n127.0.0.1:5432       users:((\"postgres\",pid=811))\n0.0.0.0:80           users:((\"nginx\",pid=930))"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "sshd"
+        },
+        {
+          "id": "b",
+          "texte": "nginx"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun"
+        },
+        {
+          "id": "d",
+          "texte": "postgres, qui écoute sur 127.0.0.1"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "0.0.0.0 accepte toutes les interfaces ; 127.0.0.1 seulement la boucle locale. C'est un bon réglage pour une base.",
+      "explication_erreur": "sshd et nginx écoutent sur 0.0.0.0, donc sur toutes les interfaces.",
+      "termes_lexique": [
+        "port-reseau",
+        "adresse-ip"
+      ]
+    },
+    {
+      "id": "q-res-051",
+      "module_id": "reseau",
+      "sous_module_id": "res-ip",
+      "difficulte": "intermediaire",
+      "enonce": "Par où partent les paquets à destination d'Internet ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ip route\ndefault via 10.0.2.1 dev eth0\n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Par la passerelle 10.0.2.1"
+        },
+        {
+          "id": "b",
+          "texte": "Directement, sans intermédiaire"
+        },
+        {
+          "id": "c",
+          "texte": "Par 10.0.2.15"
+        },
+        {
+          "id": "d",
+          "texte": "Par 10.0.2.0"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "La route default couvre tout ce qui n'est pas dans le réseau local 10.0.2.0/24.",
+      "explication_erreur": "10.0.2.15 est l'adresse de la machine, 10.0.2.0 celle du réseau.",
+      "termes_lexique": [
+        "adresse-ip",
+        "cidr"
+      ]
+    },
+    {
+      "id": "q-res-052",
+      "module_id": "reseau",
+      "sous_module_id": "res-ip",
+      "difficulte": "avance",
+      "enonce": "Pourquoi le cloud refuse-t-il de créer ce sous-réseau ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Réseau virtuel : 10.0.0.0/16\nSous-réseaux existants :\n  web   10.0.1.0/24\n  data  10.0.2.0/24\nNouveau sous-réseau demandé :\n  api   10.0.1.128/25\nErreur : address range overlaps with an existing subnet"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un /25 est trop petit"
+        },
+        {
+          "id": "b",
+          "texte": "10.0.1.128/25 est déjà compris dans 10.0.1.0/24 (web)"
+        },
+        {
+          "id": "c",
+          "texte": "10.0.1.128 n'est pas une adresse privée"
+        },
+        {
+          "id": "d",
+          "texte": "Un réseau /16 ne peut avoir que deux sous-réseaux"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "10.0.1.0/24 va de 10.0.1.0 à 10.0.1.255. Choisis une plage libre, par exemple 10.0.3.0/24.",
+      "explication_erreur": "Un /25 (128 adresses) est une taille valide, 10.x est privé, et un /16 peut contenir 256 sous-réseaux /24.",
+      "termes_lexique": [
+        "cidr",
+        "vnet"
+      ]
+    },
+    {
+      "id": "q-res-053",
+      "module_id": "reseau",
+      "sous_module_id": "res-dns-http",
+      "difficulte": "debutant",
+      "enonce": "Que signifie cette réponse ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ curl -I https://exemple.fr/ancienne-page\nHTTP/2 301\nlocation: https://exemple.fr/nouvelle-page"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La page n'existe pas"
+        },
+        {
+          "id": "b",
+          "texte": "Le serveur est en panne"
+        },
+        {
+          "id": "c",
+          "texte": "La page a déménagé définitivement vers /nouvelle-page"
+        },
+        {
+          "id": "d",
+          "texte": "Il faut s'authentifier"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "3xx = redirection ; 301 est permanente. curl -L suit la redirection.",
+      "explication_erreur": "Une page absente donnerait 404, une panne 5xx, une authentification manquante 401.",
+      "termes_lexique": [
+        "http"
+      ]
+    },
+    {
+      "id": "q-res-054",
+      "module_id": "reseau",
+      "sous_module_id": "res-dns-http",
+      "difficulte": "debutant",
+      "enonce": "Que s'est-il passé ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ curl -i -X POST https://api.exemple.fr/users -d '{\"nom\":\"Alice\"}' -H 'Content-Type: application/json'\nHTTP/2 201\nlocation: /users/42"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La requête a été refusée"
+        },
+        {
+          "id": "b",
+          "texte": "L'utilisateur 42 a été supprimé"
+        },
+        {
+          "id": "c",
+          "texte": "Le serveur redirige vers une autre API"
+        },
+        {
+          "id": "d",
+          "texte": "L'utilisateur a été créé, à l'adresse /users/42"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "201 Created confirme la création ; Location donne l'adresse de la nouvelle ressource.",
+      "explication_erreur": "Un refus serait en 4xx, et une redirection en 3xx.",
+      "termes_lexique": [
+        "http",
+        "curl"
+      ]
+    },
+    {
+      "id": "q-res-055",
+      "module_id": "reseau",
+      "sous_module_id": "res-dns-http",
+      "difficulte": "intermediaire",
+      "enonce": "Que signifie ce résultat ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ dig api.exemple.fr\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 51234\n;; QUESTION SECTION:\n;api.exemple.fr.            IN    A"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le nom api.exemple.fr n'existe pas dans le DNS"
+        },
+        {
+          "id": "b",
+          "texte": "Le serveur api est arrêté"
+        },
+        {
+          "id": "c",
+          "texte": "Le port 443 est fermé"
+        },
+        {
+          "id": "d",
+          "texte": "Le certificat a expiré"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "NXDOMAIN : aucun enregistrement pour ce nom. Vérifie l'orthographe ou crée l'enregistrement.",
+      "explication_erreur": "Le DNS ne sait rien de l'état du serveur, des ports ni des certificats.",
+      "termes_lexique": [
+        "dns"
+      ]
+    },
+    {
+      "id": "q-res-056",
+      "module_id": "reseau",
+      "sous_module_id": "res-dns-http",
+      "difficulte": "intermediaire",
+      "enonce": "Ton script appelle l'API en boucle et reçoit ceci. Que faire ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "HTTP/2 429\nretry-after: 60\ncontent-type: application/json\n\n{\"error\": \"rate limit exceeded\"}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Relancer immédiatement en boucle"
+        },
+        {
+          "id": "b",
+          "texte": "Attendre 60 secondes avant de réessayer et réduire la fréquence des appels"
+        },
+        {
+          "id": "c",
+          "texte": "Changer de jeton à chaque appel"
+        },
+        {
+          "id": "d",
+          "texte": "Signaler une panne du serveur"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "429 Too Many Requests : la limite de débit est atteinte. Respecte Retry-After et espace les appels.",
+      "explication_erreur": "Insister aggrave la situation, contourner avec d'autres jetons enfreint la règle, et le serveur n'est pas en panne.",
+      "termes_lexique": [
+        "http"
+      ]
+    },
+    {
+      "id": "q-res-057",
+      "module_id": "reseau",
+      "sous_module_id": "res-diagnostic",
+      "difficulte": "debutant",
+      "enonce": "Que conclure de ce résultat ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ ping -c 3 10.0.1.15\n64 bytes from 10.0.1.15: icmp_seq=1 ttl=64 time=0.41 ms\n64 bytes from 10.0.1.15: icmp_seq=2 ttl=64 time=0.38 ms\n64 bytes from 10.0.1.15: icmp_seq=3 ttl=64 time=0.40 ms\n3 packets transmitted, 3 received, 0% packet loss"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le service web de la machine fonctionne"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 22 est ouvert"
+        },
+        {
+          "id": "c",
+          "texte": "La machine répond sur le réseau, avec un temps très court"
+        },
+        {
+          "id": "d",
+          "texte": "Le DNS fonctionne"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "ping vérifie seulement que la machine répond. Pour un service, teste son port (nc, curl).",
+      "explication_erreur": "ping n'utilise ni port ni nom de domaine ici : il ne dit rien des services.",
+      "termes_lexique": [
+        "adresse-ip"
+      ]
+    },
+    {
+      "id": "q-res-058",
+      "module_id": "reseau",
+      "sous_module_id": "res-diagnostic",
+      "difficulte": "intermediaire",
+      "enonce": "Où est le problème ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ curl -v https://api.exemple.fr/health\n*   Trying 203.0.113.10:443...\n* Connected to api.exemple.fr (203.0.113.10) port 443\n* SSL certificate verify ok.\n> GET /health HTTP/2\n< HTTP/2 500"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Dans le DNS"
+        },
+        {
+          "id": "b",
+          "texte": "Dans le pare-feu"
+        },
+        {
+          "id": "c",
+          "texte": "Dans le certificat"
+        },
+        {
+          "id": "d",
+          "texte": "Dans l'application : DNS, réseau et TLS fonctionnent, c'est elle qui renvoie 500"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Chaque étape est validée jusqu'à la réponse. Lis maintenant les journaux de l'application.",
+      "explication_erreur": "Le nom est résolu, la connexion aboutit et le certificat est vérifié.",
+      "termes_lexique": [
+        "curl",
+        "http"
+      ]
+    },
+    {
+      "id": "q-res-059",
+      "module_id": "reseau",
+      "sous_module_id": "res-diagnostic",
+      "difficulte": "avance",
+      "enonce": "Où chercher la panne ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ traceroute 10.20.5.8\n 1  10.0.2.1     0.5 ms\n 2  10.0.0.1     1.2 ms\n 3  172.16.0.1   3.8 ms\n 4  * * *\n 5  * * *\n 6  * * *"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Après 172.16.0.1 : l'équipement suivant filtre le trafic ou la route vers 10.20.0.0 manque"
+        },
+        {
+          "id": "b",
+          "texte": "Sur ta machine, car le premier saut est lent"
+        },
+        {
+          "id": "c",
+          "texte": "Dans le DNS de 10.20.5.8"
+        },
+        {
+          "id": "d",
+          "texte": "Nulle part, les étoiles sont normales en fin de trajet"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Les trois premiers routeurs répondent ; au-delà, plus rien. Vérifie les routes et pare-feu entre 172.16.0.1 et le réseau 10.20.0.0.",
+      "explication_erreur": "0,5 ms est un temps normal, et il n'y a pas de nom de domaine en jeu. Des étoiles jusqu'au bout signalent que la destination n'est jamais atteinte.",
+      "termes_lexique": [
+        "pare-feu",
+        "adresse-ip"
       ]
     }
   ],
