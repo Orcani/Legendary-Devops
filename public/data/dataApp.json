@@ -10182,7 +10182,11 @@
       "module_id": "scripting",
       "sous_module_id": "scr-bash",
       "difficulte": "debutant",
-      "enonce": "Dans un script appelé avec ./backup.sh /data, que vaut $1 ?",
+      "enonce": "Que vaut $1 dans ce script ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ cat backup.sh\n#!/usr/bin/env bash\necho \"Sauvegarde de $1\"\n$ ./backup.sh /data"
+      },
       "choix": [
         {
           "id": "a",
@@ -10245,6 +10249,10 @@
       "sous_module_id": "scr-bash",
       "difficulte": "intermediaire",
       "enonce": "Pourquoi écrire rm -rf \"$dossier\" plutôt que rm -rf $dossier ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "dossier=\"mes archives\"\nrm -rf $dossier      # supprime « mes » et « archives »\nrm -rf \"$dossier\"    # supprime « mes archives »"
+      },
       "choix": [
         {
           "id": "a",
@@ -10339,6 +10347,10 @@
       "difficulte": "avance",
       "enonce": "Que garantit set -u dans un script qui exécute rm -rf \"$BUILD_DIR/\"* ?",
       "astuce": "Que devient \"$BUILD_DIR/\" si la variable est vide ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "#!/usr/bin/env bash\nset -eu\n# BUILD_DIR n'est pas défini dans ce job\nrm -rf \"$BUILD_DIR/\"*"
+      },
       "choix": [
         {
           "id": "a",
@@ -10495,7 +10507,11 @@
       "module_id": "scripting",
       "sous_module_id": "scr-python",
       "difficulte": "debutant",
-      "enonce": "Comment un script Python signale-t-il un échec au pipeline qui l'exécute ?",
+      "enonce": "Ce script affiche une erreur, mais le job CI reste vert. Comment signaler l'échec au pipeline ?",
+      "extrait": {
+        "langage": "python",
+        "code": "import requests\n\ntry:\n    requests.get(\"https://api.exemple.fr\", timeout=5).raise_for_status()\nexcept requests.RequestException as e:\n    print(f\"Erreur : API injoignable ({e})\")"
+      },
       "choix": [
         {
           "id": "a",
@@ -10559,6 +10575,10 @@
       "sous_module_id": "scr-python",
       "difficulte": "intermediaire",
       "enonce": "Que fait r.raise_for_status() après requests.get(url) ?",
+      "extrait": {
+        "langage": "python",
+        "code": "import requests\n\nr = requests.get(\"https://api.exemple.fr/health\", timeout=5)\nr.raise_for_status()\nprint(\"API en bonne santé\")"
+      },
       "choix": [
         {
           "id": "a",
@@ -10590,6 +10610,10 @@
       "sous_module_id": "scr-python",
       "difficulte": "intermediaire",
       "enonce": "Pourquoi toujours passer timeout=… à requests.get dans un script de CI ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ python3 verifier_api.py\nAppel de https://api.interne.exemple.fr/status...\nERROR: Job failed: execution took longer than 1h0m0s seconds"
+      },
       "choix": [
         {
           "id": "a",
@@ -12806,6 +12830,10 @@
       "sous_module_id": "cloud-notions",
       "difficulte": "intermediaire",
       "enonce": "Quel principe appliquer aux droits d'un compte de service utilisé par un pipeline ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ az role assignment list --assignee sp-pipeline -o table\nPrincipal     Role    Scope\n------------  ------  ---------------------------------\nsp-pipeline   Owner   /subscriptions/1a2b3c4d-…"
+      },
       "choix": [
         {
           "id": "a",
@@ -12837,6 +12865,10 @@
       "sous_module_id": "cloud-notions",
       "difficulte": "intermediaire",
       "enonce": "Une VM de test est restée allumée tout le mois. Quel réflexe permet d'éviter ce type de surprise ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Facture de novembre · abonnement dev\n  vm-test-gpu      732 h × 1,20 €    878,40 €\n  vm-api-dev        96 h × 0,05 €      4,80 €\n  stockage-logs                         2,10 €"
+      },
       "choix": [
         {
           "id": "a",
@@ -13024,6 +13056,10 @@
       "sous_module_id": "cloud-azure",
       "difficulte": "debutant",
       "enonce": "Que se passe-t-il quand on supprime un groupe de ressources ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ az group delete --name rg-demo\nAre you sure you want to perform this operation? (y/n):"
+      },
       "choix": [
         {
           "id": "a",
@@ -13086,7 +13122,11 @@
       "module_id": "cloud",
       "sous_module_id": "cloud-azure",
       "difficulte": "intermediaire",
-      "enonce": "Deux règles NSG se contredisent : priorité 100 refuse le port 22, priorité 200 l'autorise. Que se passe-t-il ?",
+      "enonce": "Ces deux règles NSG se contredisent. Que se passe-t-il pour une connexion SSH ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Priorité  Nom           Port  Action\n100       deny-ssh      22    Deny\n200       allow-ssh     22    Allow\n65000     AllowVnetIn   *     Allow"
+      },
       "choix": [
         {
           "id": "a",
@@ -13212,6 +13252,10 @@
       "sous_module_id": "cloud-azure",
       "difficulte": "avance",
       "enonce": "Une VM d'un sous-réseau ne joint pas la base d'un autre sous-réseau du même VNet. Quelle vérification faire en premier ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "# Depuis vm-api (subnet-api 10.0.1.0/24)\n$ nc -zv -w 5 10.0.2.4 5432\nnc: connect to 10.0.2.4 port 5432 (tcp) timed out"
+      },
       "choix": [
         {
           "id": "a",
@@ -13337,6 +13381,10 @@
       "sous_module_id": "cloud-notions",
       "difficulte": "intermediaire",
       "enonce": "Une application tourne sur une seule VM dans une seule zone. Quel risque principal ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Architecture actuelle\n  Utilisateurs → IP publique → vm-shop-01 (francecentral, zone 1)\n                                   └─ application + base de données"
+      },
       "choix": [
         {
           "id": "a",
@@ -19321,6 +19369,10 @@
       "sous_module_id": "culture-principes",
       "difficulte": "intermediaire",
       "enonce": "Pourquoi livrer par petits lots plutôt qu'en une grosse mise en production trimestrielle ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Mise en production trimestrielle de septembre\n  changements livrés : 312\n  durée de l'opération : 2 nuits\n  incidents dans la semaine : 9\n  temps pour trouver le changement fautif : 3 jours"
+      },
       "choix": [
         {
           "id": "a",
@@ -19694,6 +19746,10 @@
       "sous_module_id": "culture-principes",
       "difficulte": "debutant",
       "enonce": "Une équipe de dev « jette » ses livraisons à l'équipe d'exploitation sans explication. Comment appelle-t-on ce problème ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Ticket OPS-412 · Livraison v3.2\n« Le zip est en pièce jointe. Pas de changement de config normalement.\nBon courage pour l'installation, on part en congés demain. »"
+      },
       "choix": [
         {
           "id": "a",
@@ -19756,6 +19812,10 @@
       "sous_module_id": "culture-principes",
       "difficulte": "intermediaire",
       "enonce": "Ton équipe découvre chaque problème de production par les clients. Quel principe DevOps est en défaut ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Origine des incidents du trimestre\n  signalés par des clients     14\n  détectés par la supervision   2"
+      },
       "choix": [
         {
           "id": "a",
@@ -22476,6 +22536,10 @@
       "sous_module_id": "obs-prometheus",
       "difficulte": "intermediaire",
       "enonce": "Pourquoi ne pas utiliser l'identifiant de l'utilisateur comme label d'une métrique ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "http_requests_total{route=\"/panier\", user_id=\"184223\"} 3\nhttp_requests_total{route=\"/panier\", user_id=\"184224\"} 1\nhttp_requests_total{route=\"/panier\", user_id=\"184225\"} 7\n# … 250 000 utilisateurs"
+      },
       "choix": [
         {
           "id": "a",
@@ -23256,6 +23320,10 @@
       "sous_module_id": "obs-prometheus",
       "difficulte": "debutant",
       "enonce": "Dans http_requests_total{status=\"500\"}, que représente status ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "# HELP http_requests_total Nombre total de requêtes HTTP\n# TYPE http_requests_total counter\nhttp_requests_total{method=\"GET\", status=\"200\"} 18342\nhttp_requests_total{method=\"GET\", status=\"500\"} 27"
+      },
       "choix": [
         {
           "id": "a",
@@ -23349,6 +23417,10 @@
       "sous_module_id": "obs-prometheus",
       "difficulte": "intermediaire",
       "enonce": "Prometheus n'arrive plus à lire les métriques d'une cible. Quelle métrique le signale ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Requête : up{job=\"api\"}\nup{instance=\"10.0.1.5:8080\", job=\"api\"}  1\nup{instance=\"10.0.1.6:8080\", job=\"api\"}  0"
+      },
       "choix": [
         {
           "id": "a",
@@ -24600,6 +24672,10 @@
       "sous_module_id": "sre-depannage",
       "difficulte": "intermediaire",
       "enonce": "Un service tombe en panne dix minutes après un déploiement. Quelle est la piste à vérifier en premier ?",
+      "extrait": {
+        "langage": "log",
+        "code": "14:02  déploiement api v1.5 terminé\n14:09  taux d'erreurs 5xx : 0,3 %\n14:12  taux d'erreurs 5xx : 12 %\n14:13  alerte HighErrorRate déclenchée"
+      },
       "choix": [
         {
           "id": "a",
@@ -25599,6 +25675,10 @@
       "sous_module_id": "sre-depannage",
       "difficulte": "avance",
       "enonce": "La base de données sature et tu soupçonnes une requête récente. Quelle démarche ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ psql -c \"SELECT calls, mean_exec_time, query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 2\"\n calls | mean_exec_time |                    query\n-------+----------------+---------------------------------------------\n 48210 |        1840.22 | SELECT * FROM commandes WHERE client_email = $1\n  9120 |           3.10 | SELECT id, nom FROM produits WHERE id = $1"
+      },
       "choix": [
         {
           "id": "a",
@@ -25692,6 +25772,10 @@
       "sous_module_id": "sre-depannage",
       "difficulte": "avance",
       "enonce": "Une panne se reproduit tous les mardis vers 3 h. Quelle piste explorer en priorité ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Incidents « base de données lente » des dernières semaines\n  mar. 17 nov. 03:04\n  mar. 24 nov. 03:02\n  mar. 1 déc.  03:05\n  mar. 8 déc.  03:03"
+      },
       "choix": [
         {
           "id": "a",
@@ -30900,6 +30984,751 @@
       "explication_erreur": "Le lock file fige les providers, pas les modules Git. Rien n'indique une corruption, et Git est une source valide.",
       "termes_lexique": [
         "module-terraform"
+      ]
+    },
+    {
+      "id": "q-scr-033",
+      "module_id": "scripting",
+      "sous_module_id": "scr-bash",
+      "difficulte": "debutant",
+      "enonce": "Que signifie ce 2 ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ ls /dossier-absent\nls: cannot access '/dossier-absent': No such file or directory\n$ echo $?\n2"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "ls a trouvé 2 fichiers"
+        },
+        {
+          "id": "b",
+          "texte": "La commande ls a échoué : tout code différent de 0 est une erreur"
+        },
+        {
+          "id": "c",
+          "texte": "La commande a réussi au 2e essai"
+        },
+        {
+          "id": "d",
+          "texte": "Il reste 2 erreurs à corriger"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "0 = succès, autre chose = échec. Le sens exact du nombre dépend de la commande (man ls).",
+      "explication_erreur": "$? ne compte ni fichiers ni essais : c'est le code de retour de la dernière commande.",
+      "termes_lexique": [
+        "code-retour"
+      ]
+    },
+    {
+      "id": "q-scr-034",
+      "module_id": "scripting",
+      "sous_module_id": "scr-bash",
+      "difficulte": "intermediaire",
+      "enonce": "Que te signale shellcheck ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ shellcheck deploy.sh\nIn deploy.sh line 7:\ncp $src $dest\n   ^--^ SC2086 (info): Double quote to prevent globbing and word splitting."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "cp n'existe pas dans un script"
+        },
+        {
+          "id": "b",
+          "texte": "Les variables doivent être en majuscules"
+        },
+        {
+          "id": "c",
+          "texte": "Il faut écrire cp \"$src\" \"$dest\" pour qu'un espace dans un nom ne casse pas la commande"
+        },
+        {
+          "id": "d",
+          "texte": "La ligne 7 doit être supprimée"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Sans guillemets, « mon fichier.txt » devient deux arguments. shellcheck en CI attrape ces erreurs.",
+      "explication_erreur": "cp est valide, la casse des variables est libre : seul le découpage des mots pose problème.",
+      "termes_lexique": [
+        "bash"
+      ]
+    },
+    {
+      "id": "q-scr-035",
+      "module_id": "scripting",
+      "sous_module_id": "scr-bash",
+      "difficulte": "avance",
+      "enonce": "Le script s'arrête juste après grep, sans message, quand le journal ne contient aucune erreur. Pourquoi ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "#!/usr/bin/env bash\nset -euo pipefail\nnb=$(grep -c ERROR app.log)\necho \"Erreurs : $nb\""
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "grep -c ne fonctionne pas dans $( )"
+        },
+        {
+          "id": "b",
+          "texte": "app.log est vide"
+        },
+        {
+          "id": "c",
+          "texte": "echo ne peut pas afficher une variable"
+        },
+        {
+          "id": "d",
+          "texte": "grep renvoie 1 quand il ne trouve rien, et set -e arrête le script : écrire grep -c ERROR app.log || true"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Pour grep, ne rien trouver est un code 1, que set -e prend pour une erreur.",
+      "explication_erreur": "grep -c marche très bien dans une substitution ; c'est son code de retour qui coupe le script.",
+      "termes_lexique": [
+        "code-retour",
+        "grep"
+      ]
+    },
+    {
+      "id": "q-scr-036",
+      "module_id": "scripting",
+      "sous_module_id": "scr-python",
+      "difficulte": "debutant",
+      "enonce": "Que faut-il faire ?",
+      "extrait": {
+        "langage": "log",
+        "code": "$ python3 verifier_api.py\nTraceback (most recent call last):\n  File \"verifier_api.py\", line 1, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Activer l'environnement virtuel du projet et installer les dépendances (pip install -r requirements.txt)"
+        },
+        {
+          "id": "b",
+          "texte": "Réécrire le script sans import"
+        },
+        {
+          "id": "c",
+          "texte": "Renommer le fichier en requests.py"
+        },
+        {
+          "id": "d",
+          "texte": "Lancer le script avec sudo"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "La bibliothèque n'est pas installée pour cet interpréteur. Dans un job CI, ajoute l'installation avant le script.",
+      "explication_erreur": "Renommer en requests.py masquerait la vraie bibliothèque, et sudo n'installe rien.",
+      "termes_lexique": [
+        "venv",
+        "pip"
+      ]
+    },
+    {
+      "id": "q-scr-037",
+      "module_id": "scripting",
+      "sous_module_id": "scr-python",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi ce script plante-t-il ?",
+      "extrait": {
+        "langage": "log",
+        "code": "# Réponse de l'API : {\"etat\": \"ok\", \"version\": \"1.4.2\"}\nTraceback (most recent call last):\n  File \"verifier.py\", line 6, in <module>\n    print(data[\"status\"])\nKeyError: 'status'"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'API est injoignable"
+        },
+        {
+          "id": "b",
+          "texte": "La clé status n'existe pas dans la réponse : l'API renvoie etat"
+        },
+        {
+          "id": "c",
+          "texte": "Le JSON est mal formé"
+        },
+        {
+          "id": "d",
+          "texte": "print ne sait pas afficher un dictionnaire"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Lis la réponse réelle avant de coder ; data.get(\"etat\") évite aussi le plantage si la clé manque.",
+      "explication_erreur": "La réponse est arrivée et a été décodée : c'est le nom de la clé qui ne correspond pas.",
+      "termes_lexique": [
+        "venv"
+      ]
+    },
+    {
+      "id": "q-scr-038",
+      "module_id": "scripting",
+      "sous_module_id": "scr-python",
+      "difficulte": "avance",
+      "enonce": "Quel est le risque de ce code, quand chemin vient d'un paramètre saisi par un utilisateur ?",
+      "extrait": {
+        "langage": "python",
+        "code": "import subprocess\n\ndef nettoyer(chemin):\n    subprocess.run(\"rm -rf \" + chemin, shell=True, check=True)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "subprocess.run ne peut pas supprimer de fichiers"
+        },
+        {
+          "id": "b",
+          "texte": "check=True empêche toute erreur"
+        },
+        {
+          "id": "c",
+          "texte": "Une injection de commande : « /tmp/x; curl … | sh » serait exécuté. Passer une liste sans shell=True et valider le chemin"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun, rm -rf est sûr"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Avec une liste ([\"rm\", \"-rf\", chemin]) et sans shell, aucun caractère spécial n'est interprété. Limite aussi les dossiers autorisés.",
+      "explication_erreur": "check=True fait échouer en cas d'erreur, il ne protège pas contre l'injection.",
+      "termes_lexique": [
+        "venv"
+      ]
+    },
+    {
+      "id": "q-cloud-033",
+      "module_id": "cloud",
+      "sous_module_id": "cloud-notions",
+      "difficulte": "debutant",
+      "enonce": "Combien coûte environ cette VM si elle reste allumée tout le mois (30 jours) ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Taille B2s · 2 vCPU · 4 Go\nPrix : 0,05 € par heure\nFacturation à la seconde, uniquement quand la VM est démarrée"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "0,05 €"
+        },
+        {
+          "id": "b",
+          "texte": "Environ 1,20 €"
+        },
+        {
+          "id": "c",
+          "texte": "Environ 360 €"
+        },
+        {
+          "id": "d",
+          "texte": "Environ 36 €"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "30 jours × 24 heures × 0,05 € = 36 €. Éteinte le soir et le week-end, elle coûterait environ trois fois moins.",
+      "explication_erreur": "0,05 € est le prix d'une heure, 1,20 € celui d'une journée.",
+      "termes_lexique": [
+        "iaas-paas-saas"
+      ]
+    },
+    {
+      "id": "q-cloud-034",
+      "module_id": "cloud",
+      "sous_module_id": "cloud-notions",
+      "difficulte": "intermediaire",
+      "enonce": "L'application tourne sur 3 zones derrière un répartiteur de charge. Quel est l'impact de cet incident ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Statut du fournisseur · 14 déc. 10:05\nfrancecentral, zone 2 : incident en cours sur le réseau\nzones 1 et 3 : opérationnelles"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le service continue sur les zones 1 et 3, avec moins de capacité"
+        },
+        {
+          "id": "b",
+          "texte": "Le service est totalement arrêté"
+        },
+        {
+          "id": "c",
+          "texte": "Les données de la zone 2 sont perdues"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun, les zones ne servent à rien"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "C'est l'intérêt du multi-zone : une panne de centre de données réduit la capacité sans couper le service.",
+      "explication_erreur": "Les zones sont indépendantes ; une panne réseau ne détruit pas les données.",
+      "termes_lexique": [
+        "region-zone"
+      ]
+    },
+    {
+      "id": "q-cloud-035",
+      "module_id": "cloud",
+      "sous_module_id": "cloud-notions",
+      "difficulte": "intermediaire",
+      "enonce": "Que faire en recevant cette alerte ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Alerte budget · abonnement dev-equipe\n92 % du budget mensuel consommé au 14 décembre"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer l'abonnement"
+        },
+        {
+          "id": "b",
+          "texte": "Analyser les coûts par tag pour trouver les ressources en cause, puis arrêter celles qui ne servent pas"
+        },
+        {
+          "id": "c",
+          "texte": "Augmenter le budget sans regarder"
+        },
+        {
+          "id": "d",
+          "texte": "Attendre le mois prochain"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Les tags projet, environnement et propriétaire permettent de savoir à qui appartient chaque dépense.",
+      "explication_erreur": "Augmenter ou attendre laisse filer la facture ; supprimer l'abonnement détruit tout.",
+      "termes_lexique": [
+        "iaas-paas-saas"
+      ]
+    },
+    {
+      "id": "q-cloud-036",
+      "module_id": "cloud",
+      "sous_module_id": "cloud-azure",
+      "difficulte": "debutant",
+      "enonce": "Dans quelle région se trouve rg-prod ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ az group list -o table\nName      Location       Status\n--------  -------------  ---------\nrg-dev    westeurope     Succeeded\nrg-prod   francecentral  Succeeded"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "westeurope"
+        },
+        {
+          "id": "b",
+          "texte": "Succeeded"
+        },
+        {
+          "id": "c",
+          "texte": "francecentral"
+        },
+        {
+          "id": "d",
+          "texte": "Dans toutes les régions"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Un groupe de ressources a une région, qui stocke ses métadonnées.",
+      "explication_erreur": "westeurope est la région de rg-dev, et Succeeded l'état de la création.",
+      "termes_lexique": [
+        "groupe-ressources"
+      ]
+    },
+    {
+      "id": "q-cloud-037",
+      "module_id": "cloud",
+      "sous_module_id": "cloud-azure",
+      "difficulte": "intermediaire",
+      "enonce": "Que manque-t-il à l'identité du pipeline ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "ERROR: (AuthorizationFailed) The client 'sp-pipeline' does not have authorization to perform\naction 'Microsoft.Resources/subscriptions/resourcegroups/write'\nover scope '/subscriptions/…/resourceGroups/rg-prod'"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un mot de passe plus long"
+        },
+        {
+          "id": "b",
+          "texte": "Le rôle Owner sur tout l'abonnement"
+        },
+        {
+          "id": "c",
+          "texte": "Une IP publique"
+        },
+        {
+          "id": "d",
+          "texte": "Un rôle (par exemple Contributeur) sur le groupe rg-prod"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Donne le rôle nécessaire, sur le périmètre nécessaire : ici, le groupe rg-prod.",
+      "explication_erreur": "Owner sur tout l'abonnement donnerait bien trop de droits. L'authentification a réussi, c'est l'autorisation qui manque.",
+      "termes_lexique": [
+        "iam",
+        "groupe-ressources"
+      ]
+    },
+    {
+      "id": "q-cloud-038",
+      "module_id": "cloud",
+      "sous_module_id": "cloud-azure",
+      "difficulte": "avance",
+      "enonce": "Pourquoi la suppression échoue-t-elle ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ az group delete --name rg-prod --yes\n(ScopeLocked) The scope '/subscriptions/…/resourceGroups/rg-prod' cannot perform delete operation\nbecause following scope(s) are locked: '…/rg-prod'. Please remove the lock and try again."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un verrou CanNotDelete protège le groupe : il faut le retirer volontairement si la suppression est vraiment voulue"
+        },
+        {
+          "id": "b",
+          "texte": "Le groupe contient trop de ressources"
+        },
+        {
+          "id": "c",
+          "texte": "La commande doit être lancée depuis le portail"
+        },
+        {
+          "id": "d",
+          "texte": "rg-prod n'existe pas"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "C'est la protection prévue contre les suppressions accidentelles, même pour un administrateur.",
+      "explication_erreur": "Le nombre de ressources ne bloque pas une suppression, et le groupe existe bien puisqu'il est verrouillé.",
+      "termes_lexique": [
+        "groupe-ressources"
+      ]
+    },
+    {
+      "id": "q-obs-065",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-prometheus",
+      "difficulte": "debutant",
+      "enonce": "Quel est le type de process_resident_memory_bytes ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "# TYPE http_requests_total counter\nhttp_requests_total 18342\n# TYPE process_resident_memory_bytes gauge\nprocess_resident_memory_bytes 1.84e+08"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un counter"
+        },
+        {
+          "id": "b",
+          "texte": "Une gauge, qui peut monter et descendre"
+        },
+        {
+          "id": "c",
+          "texte": "Un histogram"
+        },
+        {
+          "id": "d",
+          "texte": "Un label"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "La ligne # TYPE donne le type de chaque métrique. La mémoire monte et descend : c'est une gauge.",
+      "explication_erreur": "http_requests_total est le counter ; aucun histogram n'apparaît ici.",
+      "termes_lexique": [
+        "metrique",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "q-obs-066",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-prometheus",
+      "difficulte": "intermediaire",
+      "enonce": "Que signifie ce résultat ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Requête : rate(http_requests_total{status=\"500\"}[5m])\nRésultat : 0.4"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "40 % des requêtes sont en erreur"
+        },
+        {
+          "id": "b",
+          "texte": "0,4 erreur au total depuis le démarrage"
+        },
+        {
+          "id": "c",
+          "texte": "En moyenne 0,4 erreur 500 par seconde sur les 5 dernières minutes"
+        },
+        {
+          "id": "d",
+          "texte": "Une erreur toutes les 0,4 seconde"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "rate donne une vitesse par seconde, soit environ 24 erreurs par minute. Pour un pourcentage, divise par le total.",
+      "explication_erreur": "Ce n'est ni une proportion ni un total, et 0,4 par seconde correspond à une erreur toutes les 2,5 secondes.",
+      "termes_lexique": [
+        "promql"
+      ]
+    },
+    {
+      "id": "q-obs-067",
+      "module_id": "observabilite",
+      "sous_module_id": "obs-prometheus",
+      "difficulte": "avance",
+      "enonce": "Cette alerte se déclenche puis se résout plusieurs fois par jour pour un simple raté de lecture. Que corriger ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "groups:\n  - name: api\n    rules:\n      - alert: ApiDown\n        expr: up{job=\"api\"} == 0\n        labels:\n          severity: critical"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer l'alerte"
+        },
+        {
+          "id": "b",
+          "texte": "Remplacer == 0 par == 1"
+        },
+        {
+          "id": "c",
+          "texte": "Passer severity à info"
+        },
+        {
+          "id": "d",
+          "texte": "Ajouter for: 5m pour ne déclencher que si la cible reste injoignable 5 minutes"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "for évite les alertes sur un incident d'une seule lecture et limite la fatigue d'astreinte.",
+      "explication_erreur": "Supprimer ou dégrader l'alerte cache les vraies pannes, et == 1 alerterait quand tout va bien.",
+      "termes_lexique": [
+        "alerte",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "q-sre-049",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-depannage",
+      "difficulte": "debutant",
+      "enonce": "Cette alerte te réveille. Que faire en premier ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "[FIRING] HighErrorRate · api · 5xx à 8 % depuis 5 min\nrunbook : https://wiki.exemple.fr/runbooks/api-5xx"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Accuser réception de l'alerte et ouvrir le runbook indiqué"
+        },
+        {
+          "id": "b",
+          "texte": "Redémarrer tous les serveurs"
+        },
+        {
+          "id": "c",
+          "texte": "Attendre que l'alerte se résolve seule"
+        },
+        {
+          "id": "d",
+          "texte": "Supprimer l'alerte"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Accuser réception évite que d'autres soient réveillés ; le runbook donne les premières vérifications.",
+      "explication_erreur": "Tout redémarrer sans diagnostic peut aggraver la situation, et attendre laisse les clients en erreur.",
+      "termes_lexique": [
+        "runbook",
+        "incident"
+      ]
+    },
+    {
+      "id": "q-sre-050",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-depannage",
+      "difficulte": "intermediaire",
+      "enonce": "Le service est lent depuis midi. Quelle piste suivre d'abord ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Tableau de bord · api · 12:00 → 12:30\n  latence p95                 180 ms → 4,2 s\n  CPU des pods                22 %\n  connexions base (pool)      100 / 100\n  requêtes en attente du pool 340"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le CPU des pods est insuffisant"
+        },
+        {
+          "id": "b",
+          "texte": "Le pool de connexions à la base est saturé : chercher ce qui garde les connexions (requêtes lentes, fuite)"
+        },
+        {
+          "id": "c",
+          "texte": "Le réseau des clients est lent"
+        },
+        {
+          "id": "d",
+          "texte": "La supervision est en panne"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Le CPU est bas mais les requêtes attendent une connexion libre. Regarde les requêtes longues côté base.",
+      "explication_erreur": "22 % de CPU laisse de la marge, et la supervision fonctionne puisqu'elle affiche ces chiffres.",
+      "termes_lexique": [
+        "incident",
+        "metrique"
+      ]
+    },
+    {
+      "id": "q-sre-051",
+      "module_id": "sre-plateforme",
+      "sous_module_id": "sre-depannage",
+      "difficulte": "avance",
+      "enonce": "Que révèle ce journal ?",
+      "extrait": {
+        "langage": "log",
+        "code": "déc. 14 11:58:02 srv1 api[812]: Error: EMFILE: too many open files, open '/var/lib/api/cache/u-5821.json'\n$ ls /proc/812/fd | wc -l\n1024\n$ grep 'open files' /proc/812/limits\nMax open files            1024                 1024                 files"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le disque est plein"
+        },
+        {
+          "id": "b",
+          "texte": "Le fichier u-5821.json est corrompu"
+        },
+        {
+          "id": "c",
+          "texte": "Le processus a atteint sa limite de 1024 fichiers ouverts : chercher une fuite de descripteurs, et ajuster LimitNOFILE si le besoin est réel"
+        },
+        {
+          "id": "d",
+          "texte": "Le processus n'a pas le droit de lire le dossier"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Augmenter la limite sans corriger une fuite ne fait que repousser la panne.",
+      "explication_erreur": "Un disque plein donnerait ENOSPC, un problème de droits EACCES.",
+      "termes_lexique": [
+        "processus",
+        "incident"
+      ]
+    },
+    {
+      "id": "q-culture-033",
+      "module_id": "culture-devops",
+      "sous_module_id": "culture-principes",
+      "difficulte": "debutant",
+      "enonce": "Quel pilier CALMS manque complètement à cette équipe ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Auto-évaluation de l'équipe\n  Culture       bonne collaboration dev / ops\n  Automation    pipeline complet jusqu'à la prod\n  Lean          petits lots, mais longue attente de relecture\n  Measurement   aucun indicateur suivi\n  Sharing       revues de code et documentation partagée"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Culture"
+        },
+        {
+          "id": "b",
+          "texte": "Automation"
+        },
+        {
+          "id": "c",
+          "texte": "Sharing"
+        },
+        {
+          "id": "d",
+          "texte": "Measurement : sans indicateurs, impossible de savoir si on s'améliore"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Les métriques DORA sont un bon point de départ pour mesurer.",
+      "explication_erreur": "Les autres piliers sont au moins en partie présents ; Lean est à améliorer mais pas absent.",
+      "termes_lexique": [
+        "calms",
+        "dora-metriques"
+      ]
+    },
+    {
+      "id": "q-culture-034",
+      "module_id": "culture-devops",
+      "sous_module_id": "culture-principes",
+      "difficulte": "intermediaire",
+      "enonce": "Qu'est-ce qui ne va pas dans ce post-mortem ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Post-mortem · incident du 12 décembre\nCause : Julien a lancé la mauvaise commande en production.\nAction : rappeler à Julien d'être plus attentif."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Il cherche un coupable au lieu de corriger le système qui a rendu l'erreur possible"
+        },
+        {
+          "id": "b",
+          "texte": "Il manque l'heure exacte"
+        },
+        {
+          "id": "c",
+          "texte": "Il est trop court"
+        },
+        {
+          "id": "d",
+          "texte": "Rien, la cause est claire"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Un post-mortem sans reproche demande pourquoi l'erreur était facile : pas de relecture, pas de garde-fou, commande trop dangereuse.",
+      "explication_erreur": "L'heure et la longueur comptent moins que l'action : « être plus attentif » n'empêchera pas la prochaine fois.",
+      "termes_lexique": [
+        "post-mortem"
+      ]
+    },
+    {
+      "id": "q-culture-035",
+      "module_id": "culture-devops",
+      "sous_module_id": "culture-principes",
+      "difficulte": "avance",
+      "enonce": "Où agir en premier pour accélérer les livraisons ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "Chemin d'un changement, en moyenne\n  écriture du code                2 jours\n  attente de relecture            6 jours\n  tests                           1 jour\n  attente de la fenêtre de prod  14 jours"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "L'écriture du code"
+        },
+        {
+          "id": "b",
+          "texte": "L'attente de la fenêtre de mise en production, la plus longue étape"
+        },
+        {
+          "id": "c",
+          "texte": "Les tests"
+        },
+        {
+          "id": "d",
+          "texte": "Rien : 23 jours est un délai normal"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Première voie : on regarde tout le flux et on attaque la plus grosse attente, ici en livrant plus souvent par petits lots.",
+      "explication_erreur": "Accélérer le code ou les tests gagnerait au mieux quelques jours sur 23.",
+      "termes_lexique": [
+        "devops",
+        "dora-metriques"
       ]
     }
   ],

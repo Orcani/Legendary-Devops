@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 2026-12-14 |
-| **État** | Phases 0 à 5 terminées · 16 modules, 778 questions (dont 27 avec extrait), 131 fiches Codex, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
+| **État** | Phases 0 à 5 terminées · 16 modules, 890 questions (dont 233 avec extrait, au moins 30 % par étape P1), 131 fiches Codex, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
 | **Version précédente** | `architecture.v1.md` (archive, ne plus utiliser) |
 
 ---
@@ -792,7 +792,7 @@ Pistes ensuite : viser une vingtaine de questions par étape pour plus de varié
 - [x] C : titres liés à la maîtrise, badges de branche, titres au-delà de l'objectif supprimés (D-59)
 - [x] D : priorités revues (Les principes DevOps en P1, Grafana et alertes en P2) et 3 nouvelles étapes P1 de 16 questions : « Isolation et durcissement » (Linux), « TLS, certificats et reverse proxy » (Réseau), « Secrets dans la CI/CD » (D-60)
 - [x] D : leçons, ressources et 8 fiches Codex pour ces étapes ; 17 questions avec extrait ; `validate-data` affiche la part d'extraits P1
-- [ ] Suite D : extraits dans les étapes P1 existantes (objectif 30 % par étape, environ 160 questions à écrire ou adapter)
+- [x] D : extraits dans toutes les étapes P1 (30 à 36 % par étape) : 112 nouvelles questions de lecture et de diagnostic, 94 questions existantes complétées d'un extrait
 - [ ] Phase E : branche Kubernetes intermédiaire (environ 160 questions dont un domaine sécurité)
 
 ---
