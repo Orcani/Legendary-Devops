@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { RotateCcw, Target, XCircle, CheckCircle2 } from 'lucide-react'
-import { titrePourNiveau } from '../../store/statsStore'
 import { formaterDuree } from '../../lib/format'
 import ThemeToggle from '../shared/ThemeToggle'
 import Celebration from '../shared/Celebration'
@@ -11,10 +10,12 @@ import QuestionSnippet from './QuestionSnippet'
 export default function QuizSummary({ summary, moduleLabel, moduleId, mistakes = [], onRestart, onReplayMistakes }) {
   if (!summary) return null
   const niveauGagne = summary.niveauAvant != null && summary.niveauApres > summary.niveauAvant
-  const titre = niveauGagne ? titrePourNiveau(summary.niveauApres) : null
+  // Un nouveau titre (lié à la maîtrise, D-59) passe avant un simple niveau gagné.
+  const nouveauTitre = summary.rangAvant && summary.rangApres && summary.rangAvant.id !== summary.rangApres.id
+  const titre = nouveauTitre ? summary.rangApres : null
   const bilan = titreBilan(summary.successRate)
   // Confettis pour une session réussie (80 % et plus) ou un niveau gagné.
-  const fete = niveauGagne ? 110 : summary.successRate >= 80 ? 70 : 0
+  const fete = nouveauTitre ? 140 : niveauGagne ? 110 : summary.successRate >= 80 ? 70 : 0
   return (
     <div className="max-w-3xl mx-auto">
       {fete > 0 && <Celebration intensity={fete} />}
@@ -34,7 +35,7 @@ export default function QuizSummary({ summary, moduleLabel, moduleId, mistakes =
         className="panel text-center"
         data-testid="quiz-summary"
       >
-        {niveauGagne && (
+        {(nouveauTitre || niveauGagne) && (
           <motion.div
             role="status"
             initial={{ scale: 0.8, opacity: 0 }}
@@ -43,11 +44,17 @@ export default function QuizSummary({ summary, moduleLabel, moduleId, mistakes =
             className="mb-6 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-200 px-5 py-4"
             data-testid="level-up"
           >
-            <p className="text-3xl" aria-hidden="true">
-              {titre.emoji}
-            </p>
-            <p className="text-lg font-bold mt-1">Niveau {summary.niveauApres} débloqué !</p>
-            <p className="text-sm">Te voilà {titre.titre}. Bien mérité.</p>
+            {titre ? (
+              <>
+                <p className="text-3xl" aria-hidden="true">
+                  {titre.emoji}
+                </p>
+                <p className="text-lg font-bold mt-1">Nouveau titre : {titre.titre}</p>
+                <p className="text-sm">Tu l’as gagné en maîtrisant tes étapes. Bien mérité.</p>
+              </>
+            ) : (
+              <p className="text-lg font-bold">Niveau {summary.niveauApres} débloqué !</p>
+            )}
           </motion.div>
         )}
         <motion.p

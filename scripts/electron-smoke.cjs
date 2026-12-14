@@ -158,7 +158,7 @@ async function main() {
     await run('void (Storage.prototype.setItem = window.originalSetItem)')
     await click('Réessayer la sauvegarde')
     await until("!!document.querySelector('[data-testid=quiz-summary]')")
-    assert.equal(await run("JSON.parse(localStorage.getItem('devops-quiz-progression')).xp_total"), 100)
+    assert.equal(await run("JSON.parse(localStorage.getItem('devops-quiz-progression')).xp_total"), 50)
     // Le total d'XP est affiché sur l'accueil (l'onglet Modules ne montre que les modules).
     await run("location.hash = '#/'")
     await until("!!document.querySelector('[data-testid=total-xp]')")
@@ -167,7 +167,7 @@ async function main() {
       win.reload()
     })
     await until("!!document.querySelector('[data-testid=total-xp]')")
-    assert.equal(await run("document.querySelector('[data-testid=total-xp]').textContent"), '100 XP')
+    assert.equal(await run("document.querySelector('[data-testid=total-xp]').textContent"), '50 XP')
     assert.equal(await run("!!document.querySelector('[data-testid=next-step] a')"), true)
     await start()
     await complete()
@@ -233,10 +233,10 @@ async function main() {
     await until("!!document.querySelector('[data-testid=quiz-summary]')")
     await capture('bilan-light')
     let prog = await run('window.electronAPI.getProgression()')
-    assert.equal(prog.xp_total, 100)
+    assert.equal(prog.xp_total, 50)
     assert.equal(prog.sessions.length, 1)
     const duplicate = await run('window.electronAPI.saveSession(' + JSON.stringify({ id: prog.sessions[0].id }) + ')')
-    assert.equal(duplicate.progression.xp_total, 100)
+    assert.equal(duplicate.progression.xp_total, 50)
     const invalid = await run(
       "window.electronAPI.saveSession({id:'invalid',module_id:'linux-fondamentaux',answers:[{questionId:'unknown',selectedChoice:'a'}]})",
     )
@@ -244,7 +244,7 @@ async function main() {
     await click('Rejouer ce QCM')
     await complete()
     prog = await run('window.electronAPI.getProgression()')
-    assert.equal(prog.xp_total, 160)
+    assert.equal(prog.xp_total, 60)
     assert.equal(prog.sessions.length, 2)
     assert.equal(prog.resultats_par_question['q-linux-001'].tentatives, 2)
     // Un brouillon non terminé doit lui aussi survivre à la fermeture du processus.
@@ -252,10 +252,12 @@ async function main() {
     await correct()
     await pause(300)
     win.webContents.session.flushStorageData()
-    console.log('PASS Electron : Codex sans sortie, bilan, thème, 100 puis 60 XP, doublons et validation')
+    console.log(
+      'PASS Electron : Codex sans sortie, bilan, thème, 50 puis 10 XP (sessions de 2 questions, sans bonus), doublons et validation',
+    )
   } else {
     const prog = await run('window.electronAPI.getProgression()')
-    assert.equal(prog.xp_total, 160)
+    assert.equal(prog.xp_total, 60)
     assert.equal(prog.sessions.length, 2)
     assert.equal(await run("document.documentElement.classList.contains('dark')"), false)
     // Le brouillon commencé avant la fermeture est proposé à la reprise, pas repris en silence.
@@ -268,7 +270,7 @@ async function main() {
     await correct()
     await click('Terminer la session')
     await until("!!document.querySelector('[data-testid=quiz-summary]')")
-    assert.equal((await run('window.electronAPI.getProgression()')).xp_total, 220)
+    assert.equal((await run('window.electronAPI.getProgression()')).xp_total, 70)
     console.log('PASS redémarrage : progression, thème et réponse du brouillon conservés')
   }
   assert.deepEqual(errors, [])

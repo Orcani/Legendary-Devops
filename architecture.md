@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 2026-12-14 |
-| **État** | Phases 0 à 5 terminées · 16 modules, 730 questions (dont 10 avec extrait), 123 fiches Codex, page « Mon objectif », révision mélangée · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
+| **État** | Phases 0 à 5 terminées · 16 modules, 778 questions (dont 27 avec extrait), 131 fiches Codex, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
 | **Version précédente** | `architecture.v1.md` (archive, ne plus utiliser) |
 
 ---
@@ -16,7 +16,7 @@
 Étudiant en reconversion ou en formation initiale qui prépare un **stage ou une première expérience professionnelle en DevOps**.
 
 ### But
-Un outil de **révision active et ludique** qui couvre les grandes thématiques DevOps, organisées par **priorité de candidature**, en s'appuyant sur le programme de Stéphane Robert. Objectif final du joueur : atteindre le titre **« Légende du DevOps »**.
+Un outil de **révision active et ludique** qui couvre les grandes thématiques DevOps, organisées par **priorité de candidature**, en s'appuyant sur le programme de Stéphane Robert. Objectif du joueur : passer de « Stagiaire DevOps » à « Junior DevOps confirmé·e », puis « Légende du DevOps » quand toute la banque est maîtrisée, questions avancées comprises. Les titres suivent la maîtrise, pas l'XP (D-59).
 
 ### Principes produit
 1. **Priorité d'abord** : l'interface pousse vers les sujets P1 (à maîtriser avant toute candidature) avant les P2/P3.
@@ -568,7 +568,7 @@ Classés par priorité de candidature. Choisissez un module pour voir son parcou
 - **Révision mélangée** (`MixedReviewCard`, D-55) : sous la prochaine étape, dès que deux modules P1 ont été travaillés et qu'au moins 10 questions sont disponibles. Bouton secondaire « Lancer une révision mélangée » : 15 questions tirées des étapes P1 déjà travaillées, tous modules confondus (`/quiz/revision-melangee`), avec la même priorité au non-acquis que les autres sessions. La session est enregistrée sous le module `revision-melangee` (pas de bonus de découverte) ; le bilan et le lien retour mènent à Mon parcours.
 - En bas : lien « Relire « Par où commencer ? » » et bouton discret « Repartir de zéro » (fenêtre de confirmation, bouton « Non, je garde tout » sélectionné par défaut). Il efface progression, leçons lues, introduction et sessions en cours ; le thème est gardé (D-47).
 
-- **Carte niveau** : titre + emoji, niveau, XP total, prochain titre à débloquer, barre vers le niveau suivant.
+- **Carte titre** (`LevelCard`, D-59) : titre lié à la maîtrise + emoji, prochain titre et ce qui manque (« 3 étapes P1 maîtrisées sur 18 nécessaires »), badges de branche, puis en second plan le niveau, l'XP total et la barre vers le niveau suivant.
 - **Vue d'ensemble** : questions répondues au moins une fois / total, taux de réussite global, sessions terminées, modules commencés / modules disponibles. **Aucune série de jours** (D-22).
 - **En cours d'acquisition** : étapes travaillées sous 70 %, triées par taux croissant, puis priorité, puis révision la plus ancienne ; 5 affichées au maximum ; bouton « Retenter ». Sans résultat : invitation à commencer par un module P1. Sans point faible : un mot de félicitation.
 - **Progression par module** : les modules commencés d'abord, puis les autres par priorité ; **3 lignes visibles**, le reste derrière « Voir les N autres modules » (D-48).
@@ -622,40 +622,49 @@ Codex
 
 ---
 
-## 9. Système XP et niveaux
+## 9. Système XP, niveaux et titres
 
-`XP_requis(N) = round(100 × N^1.8)` pour passer du niveau N au niveau N+1. Niveau maximum : 50.
+Deux mesures distinctes (D-58, D-59) :
+- **Le niveau** (1 à 50) compte l'effort : il monte avec l'XP, à chaque session.
+- **Le titre** dit ce qui est maîtrisé : il dépend des étapes au statut « Maîtrisé » (D-54), jamais de l'XP.
 
-> Valeurs calculées par `shared/progression.js`. Les exemples de la v1 du document (1 149 XP au niveau 5…) ne correspondaient pas à la formule.
+### Niveau
+
+`XP_requis(N) = round(80 + 0,9 × N²)` pour passer du niveau N au niveau N+1. Niveau maximum : 50. Calcul dans `shared/progression.js`.
+
+Calibrage (simulation avec le vrai code et la vraie banque) : toute la banque menée à « Maîtrisé » donne environ 9 900 XP, soit le **niveau 29** ; chaque révision complète ajoute environ 4 800 XP ; le niveau 50 arrive après 6 révisions complètes. Chaque palier coûte moins que l'ancienne courbe (`100 × N^1,8`) : la mise à jour ne fait perdre aucun niveau.
 
 | Niveau | XP pour le suivant | XP cumulé pour l'atteindre |
 |---|---|---|
-| 1 | 100 | 0 |
-| 5 | 1 812 | 2 383 |
-| 10 | 6 310 | 19 473 |
-| 20 | 21 971 | 146 115 |
+| 1 | 81 | 0 |
+| 10 | 170 | 909 |
+| 20 | 440 | 3 669 |
+| 30 | 890 | 9 968 |
+| 50 | — | 39 996 |
 
 | Action | XP |
 |---|---|
-| Bonne réponse à une question **jamais tentée auparavant** | +10 |
-| Bonne réponse à une question déjà tentée (session précédente) | +5 |
-| Session à 100 % | +50 |
-| Session ≥ 80 % (non cumulable avec 100 %) | +20 |
+| Première bonne réponse à une question, selon sa difficulté | débutant +10, intermédiaire +15, avancé +20 |
+| Bonne réponse à une question déjà tentée | la moitié (5, 8 ou 10) |
+| Session à 100 %, **5 questions ou plus** | +5 par question |
+| Session ≥ 80 %, 5 questions ou plus (non cumulable) | +2 par question |
 | Première session terminée dans un module | +30 |
 
-L'XP n'est attribué qu'à la **fin** de la session (pas pendant).
+Le bonus est proportionnel à la taille de la session : rejouer une seule erreur ne rapporte plus 55 XP. L'XP n'est attribué qu'à la **fin** de la session. Le palier de difficulté adaptative (D-40) utilise le niveau avec des seuils ajustés à la nouvelle courbe (20 et 35).
 
-| Niveaux | Titre |
+### Titres (`src/lib/rangs.js`)
+
+| Titre | Condition |
 |---|---|
-| 1 – 3 | 🧑‍💻 Stagiaire DevOps |
-| 4 – 7 | 🔧 Junior DevOps |
-| 8 – 12 | ⚙️ DevOps Engineer |
-| 13 – 18 | 🚀 DevOps Confirmé |
-| 19 – 25 | 🏗️ DevOps Senior |
-| 26 – 33 | 🔐 DevSecOps Expert |
-| 34 – 42 | 🌐 Principal Engineer |
-| 43 – 49 | 🏆 Staff Engineer |
-| 50 | ⚡ Légende du DevOps |
+| 🧑‍💻 Stagiaire DevOps | au départ |
+| 🌱 Stagiaire DevOps confirmé·e | la moitié des étapes P1 maîtrisées |
+| 🔧 Junior DevOps | toutes les étapes P1 et la moitié des P2 maîtrisées |
+| 🚀 Junior DevOps confirmé·e | toutes les étapes P1 et P2 maîtrisées |
+| ⚡ Légende du DevOps | toutes les étapes maîtrisées et 80 % des questions avancées acquises |
+
+Aucun titre ne promet plus que ce que le contenu vérifie : les anciens titres « DevOps Senior » à « Staff Engineer » sont supprimés. Un nouveau titre est fêté au bilan (confettis), avant le simple niveau gagné.
+
+**Badges de branche** : « Kubernetes · bases » quand toutes les étapes d'un module sont maîtrisées, « Kubernetes · intermédiaire » quand, en plus, 80 % de ses questions avancées sont acquises. Affichés sur la carte du titre.
 
 ---
 
@@ -776,7 +785,15 @@ Pistes ensuite : viser une vingtaine de questions par étape pour plus de varié
 - [x] A : 10 questions pilotes avec extrait (4 Docker, 6 Kubernetes)
 - [x] B : maîtrise mesurée sur la dernière réponse, « Maîtrisé » = 80 % de la banque acquise (D-54)
 - [x] B : révision mélangée des modules P1 (D-55)
-- [ ] Suite : titres liés à la maîtrise (phase C), branche Kubernetes intermédiaire (environ 160 questions dont un domaine sécurité), extraits dans les autres modules
+
+### ✅ Phases C et D de l'audit du 14 décembre 2026
+
+- [x] C : XP selon la difficulté, bonus proportionnel à la taille de la session, courbe recalibrée (D-58)
+- [x] C : titres liés à la maîtrise, badges de branche, titres au-delà de l'objectif supprimés (D-59)
+- [x] D : priorités revues (Les principes DevOps en P1, Grafana et alertes en P2) et 3 nouvelles étapes P1 de 16 questions : « Isolation et durcissement » (Linux), « TLS, certificats et reverse proxy » (Réseau), « Secrets dans la CI/CD » (D-60)
+- [x] D : leçons, ressources et 8 fiches Codex pour ces étapes ; 17 questions avec extrait ; `validate-data` affiche la part d'extraits P1
+- [ ] Suite D : extraits dans les étapes P1 existantes (objectif 30 % par étape, environ 160 questions à écrire ou adapter)
+- [ ] Phase E : branche Kubernetes intermédiaire (environ 160 questions dont un domaine sécurité)
 
 ---
 
@@ -808,8 +825,8 @@ Chaque module a un **palier** calculé dans `lib/difficulte.js` à partir du niv
 
 | Palier | Condition (la première vraie l'emporte) |
 |---|---|
-| Avancé | au moins 4 sessions terminées sur le module **et** ≥ 80 % de réussite ; ou niveau ≥ 15, au moins 1 session et ≥ 70 % |
-| Intermédiaire | au moins 2 sessions et ≥ 60 % ; ou niveau ≥ 6 (sans résultat sur le module, ou ≥ 50 %) |
+| Avancé | au moins 4 sessions terminées sur le module **et** ≥ 80 % de réussite ; ou niveau ≥ 35, au moins 1 session et ≥ 70 % |
+| Intermédiaire | au moins 2 sessions et ≥ 60 % ; ou niveau ≥ 20 (sans résultat sur le module, ou ≥ 50 %) |
 | Débutant | sinon |
 
 Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) : Débutant 6 / 3 / 1, Intermédiaire 2 / 5 / 3, Avancé 1 / 3 / 6. Aucune question n'est exclue : s'il manque des questions d'un niveau, les autres complètent. La session est ensuite triée de la plus facile à la plus difficile (démarrage en douceur), au hasard à l'intérieur d'une même difficulté. Le palier est figé au début de la session et affiché sur la page du module. Tests : `npm test`.
@@ -875,5 +892,6 @@ Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) 
 | D-55 | 2026-12-14 | **Révision mélangée** des modules P1 déjà travaillés, proposée en action secondaire sur Mon parcours | En entretien, les questions arrivent sans dire de quel module elles viennent ; mélanger oblige à reconnaître le sujet. Seules les étapes déjà vues sont tirées, pour ne pas mettre en échec |
 | D-56 | 2026-12-14 | Champ **`extrait`** sur les questions, niveaux de difficulté définis (reconnaître, appliquer, diagnostiquer) et guide de rédaction | Les questions de rappel ne mènent pas au niveau junior : il faut lire un Dockerfile, un manifeste ou une sortie `kubectl` et dire ce qui cloche |
 | D-57 | 2026-12-14 | Champ **`ressources`** par étape (vidéo, cours, documentation, lab), affiché en fin de « Comprendre » | Méthode conseillée : comprendre avec une vidéo, reproduire dans un lab, puis se tester. L'application ne remplace pas la pratique, elle y renvoie |
-| D-29 | 2026-11-05 | Seul `electron-store` en `dependencies` | Le reste est intégré par Vite ; l'application packagée reste légère |
-| D-30 | 2026-11-05 | Node.js ≥ 22.12 exigé, vérifié avant `npm install` | Electron 44 ne s'installe pas avec Node 18 (fin de support en avril 2025) ; l'erreur d'origine (`ERR_REQUIRE_ESM`) était incompréhensible |
+| D-58 | 2026-12-14 | **XP recalibré** : gain selon la difficulté (10, 15, 20, moitié en révision), bonus proportionnel à la taille de la session (5 questions minimum), courbe `80 + 0,9 × N²` | L'ancienne courbe menait au niveau 7 à 9 pour tout le programme et le bonus fixe de 50 XP récompensait surtout les petites sessions. Les seuils de la difficulté adaptative suivent la courbe (20 et 35). Aucun niveau déjà atteint n'est perdu |
+| D-59 | 2026-12-14 | **Titres liés à la maîtrise** (`lib/rangs.js`) : Stagiaire → Stagiaire confirmé·e → Junior → Junior confirmé·e → Légende ; badges de branche « bases » et « intermédiaire » | Un titre « Staff Engineer » au bout d'un QCM junior serait faux. Le niveau reste un compteur d'effort, le titre dit ce qui est acquis |
+| D-60 | 2026-12-14 | **Phase D** : « Les principes DevOps » en P1, « Tableaux de bord et alertes » en P2 ; nouvelles étapes P1 sécurité Linux, TLS et reverse proxy, secrets en CI/CD | Culture DevOps, secrets et TLS reviennent dès le premier entretien junior ; Grafana s'apprend sur le poste. Conseils DevSecOps reçus : capabilities, namespaces, cgroups |

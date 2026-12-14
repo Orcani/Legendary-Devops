@@ -1,5 +1,8 @@
 export const NIVEAU_MAX = 50
-export const xpRequis = niveau => Math.round(100 * niveau ** 1.8)
+// Courbe recalibrée (D-58) : toute la banque maîtrisée mène vers le niveau 30, quelques révisions
+// complètes vers 40 à 50. Chaque palier coûte moins que l'ancienne courbe (100 × N^1,8) : aucun
+// niveau déjà atteint n'est perdu. Le niveau est un compteur d'effort ; le titre dépend de la maîtrise.
+export const xpRequis = niveau => Math.round(80 + 0.9 * niveau ** 2)
 export function calculerNiveauDepuisXP(xpTotal) {
   let niveau = 1,
     cumule = 0
@@ -29,6 +32,24 @@ export function normaliserProgression(prog = {}) {
     xp_pour_niveau_suivant: n.xpSuivant,
   }
 }
+// --- Gains d'XP (D-58) ---
+/** XP d'une première bonne réponse selon la difficulté ; une question déjà tentée rapporte la moitié. */
+export const XP_PAR_DIFFICULTE = { debutant: 10, intermediaire: 15, avance: 20 }
+/** En dessous de cette taille, une session ne donne pas de bonus (rejouer 1 erreur ne rapporte plus 50 XP). */
+export const TAILLE_MIN_BONUS = 5
+
+export function xpBonneReponse(difficulte, dejaTentee) {
+  const base = XP_PAR_DIFFICULTE[difficulte] || XP_PAR_DIFFICULTE.debutant
+  return dejaTentee ? Math.round(base / 2) : base
+}
+
+/** Bonus proportionnel à la taille de la session : 5 XP par question à 100 %, 2 XP par question à 80 % et plus. */
+export function bonusSession(score, total) {
+  if (total < TAILLE_MIN_BONUS) return 0
+  if (score === total) return 5 * total
+  return score / total >= 0.8 ? 2 * total : 0
+}
+
 /** Identifiant de module des sessions de révision mélangée : questions de plusieurs modules P1. */
 export const REVISION_MELANGEE = 'revision-melangee'
 
@@ -63,13 +84,13 @@ export function enregistrerSession(previous, session, questions, date = new Date
     const correct = answer.selectedChoice === q.reponse_correcte
     if (correct) {
       score++
-      xpReponses += old.tentatives > 0 ? 5 : 10
+      xpReponses += xpBonneReponse(q.difficulte, old.tentatives > 0)
     }
     // derniere : la dernière réponse était-elle juste ? Sert à reproposer en priorité ce qui a été raté.
     resultats[q.id] = { tentatives: old.tentatives + 1, reussites: old.reussites + Number(correct), derniere: correct }
   }
   const successRate = Math.round((score / answers.length) * 100)
-  const bonusReussite = score === answers.length ? 50 : score / answers.length >= 0.8 ? 20 : 0
+  const bonusReussite = bonusSession(score, answers.length)
   const bonusDecouverte = melangee || prog.sessions.some(s => s.module_id === session.module_id) ? 0 : 30
   const saved = {
     id: session.id,

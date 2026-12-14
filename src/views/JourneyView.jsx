@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import useStatsStore from '../store/statsStore'
 import { statsModule, statsGlobales, pointsFaibles } from '../lib/stats'
 import { prochaineEtape } from '../lib/parcours'
+import { rangActuel, badgesBranches } from '../lib/rangs'
 import { brouillonsEnCours } from '../lib/brouillons'
 import AppHeader from '../components/shared/AppHeader'
 import NextStepCard from '../components/journey/NextStepCard'
@@ -52,6 +53,7 @@ export default function JourneyView() {
     comprendreVus: s.comprendreVus,
     brouillons: brouillonsEnCours(),
   })
+  const donnees = { modules: s.modules, questions: s.questions, resultats: s.resultats }
   const melange = questionsRevisionMelangee({ questions: s.questions, modules: s.modules, resultats: s.resultats })
   const suggestion = s.modules.find(m => m.priorite === 'P1' && s.questions.some(q => q.module_id === m.id))
   const rows = [...s.modules]
@@ -72,7 +74,14 @@ export default function JourneyView() {
           )}
           <div className="grid lg:grid-cols-3 gap-5">
             <div className="lg:col-span-2 grid">
-              <LevelCard level={s.niveau} totalXp={s.xpTotal} levelXp={s.xpNiveau} nextLevelXp={s.xpSuivant} />
+              <LevelCard
+                level={s.niveau}
+                totalXp={s.xpTotal}
+                levelXp={s.xpNiveau}
+                nextLevelXp={s.xpSuivant}
+                rank={rangActuel(donnees)}
+                badges={badgesBranches(donnees)}
+              />
             </div>
             <OverviewCard stats={globales} />
           </div>

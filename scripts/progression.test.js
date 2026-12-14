@@ -17,8 +17,9 @@ const make = (id, n = 2, correct = n) => ({
   answers: questions.slice(0, n).map((q, i) => ({ questionId: q.id, selectedChoice: i < correct ? 'a' : 'b' })),
 })
 test('premier passage, réponses et bonus parfait', () => {
-  const r = enregistrerSession({}, make('first'), questions)
-  assert.equal(r.session.xp_gagne, 100)
+  const r = enregistrerSession({}, make('first', 5), questions)
+  // 5 × 10 XP + bonus 5 × 5 XP + découverte 30 XP
+  assert.equal(r.session.xp_gagne, 105)
   assert.equal(r.progression.niveau, 2)
   assert.equal(r.progression.sessions.length, 1)
 })
@@ -30,10 +31,28 @@ test('nouvelle tentative : 5 XP, compteurs et statistiques cumulés', () => {
   assert.deepEqual(next.progression.resultats_par_question.q1, { tentatives: 2, reussites: 1, derniere: true })
   assert.equal(next.progression.stats_par_sous_module.s1.taux_reussite, 0.75)
 })
-test('80 % donne 20 XP de bonus, pas 50', () => {
+test('80 % donne 2 XP de bonus par question, 100 % en donne 5', () => {
   const r = enregistrerSession({}, make('first', 5, 4), questions)
-  assert.equal(r.session.bonus_reussite, 20)
-  assert.equal(r.session.xp_gagne, 90)
+  assert.equal(r.session.bonus_reussite, 10)
+  assert.equal(r.session.xp_gagne, 80)
+  assert.equal(enregistrerSession({}, make('p', 10), questions).session.bonus_reussite, 50)
+})
+test('pas de bonus sous 5 questions : rejouer une erreur ne rapporte plus 55 XP', () => {
+  const r = enregistrerSession({}, make('one', 1), questions)
+  assert.equal(r.session.bonus_reussite, 0)
+  assert.equal(r.session.xp_gagne, 40)
+})
+test('XP selon la difficulté, moitié pour une question déjà tentée', async () => {
+  const { xpBonneReponse } = await import('../shared/progression.js')
+  assert.equal(xpBonneReponse('debutant', false), 10)
+  assert.equal(xpBonneReponse('intermediaire', false), 15)
+  assert.equal(xpBonneReponse('avance', false), 20)
+  assert.equal(xpBonneReponse('avance', true), 10)
+  assert.equal(xpBonneReponse(undefined, false), 10)
+})
+test('nouvelle courbe : jamais plus chère que l’ancienne, aucun niveau perdu', async () => {
+  const { xpRequis } = await import('../shared/progression.js')
+  for (let n = 1; n < 50; n++) assert.ok(xpRequis(n) <= Math.round(100 * n ** 1.8), 'niveau ' + n)
 })
 test('un pourcentage arrondi à 80 % ne déclenche pas le bonus', () => {
   const many = Array.from({ length: 101 }, (_, i) => ({ ...questions[0], id: 'q' + i }))
@@ -61,12 +80,12 @@ test('validation avant toute mutation', () => {
 test('persistance : sérialisation, relecture et nouveau gain', () => {
   const saved = JSON.stringify(enregistrerSession({}, make('a'), questions).progression)
   const next = enregistrerSession(JSON.parse(saved), make('b'), questions)
-  assert.equal(next.progression.xp_total, 160)
+  assert.equal(next.progression.xp_total, 60)
   assert.equal(next.progression.sessions.length, 2)
 })
 test('niveau maximum et seuil exact', () => {
-  assert.equal(calculerNiveauDepuisXP(99).niveau, 1)
-  assert.equal(calculerNiveauDepuisXP(100).niveau, 2)
+  assert.equal(calculerNiveauDepuisXP(80).niveau, 1)
+  assert.equal(calculerNiveauDepuisXP(81).niveau, 2)
   assert.equal(calculerNiveauDepuisXP(1e9).niveau, 50)
 })
 const modules = [{ id: 'm', sous_modules: [{ id: 's1' }, { id: 's2' }] }]
@@ -285,10 +304,10 @@ test('palier de difficulté : niveau général et révisions du module', async (
   assert.equal(palierDifficulte({ niveau: 1, sessionsModule: 0, tauxModule: null }), 'debutant')
   assert.equal(palierDifficulte({ niveau: 1, sessionsModule: 2, tauxModule: 0.65 }), 'intermediaire')
   assert.equal(palierDifficulte({ niveau: 1, sessionsModule: 5, tauxModule: 0.5 }), 'debutant') // beaucoup révisé mais fragile
-  assert.equal(palierDifficulte({ niveau: 7, sessionsModule: 0, tauxModule: null }), 'intermediaire') // nouveau module, bon niveau général
-  assert.equal(palierDifficulte({ niveau: 7, sessionsModule: 1, tauxModule: 0.3 }), 'debutant')
+  assert.equal(palierDifficulte({ niveau: 21, sessionsModule: 0, tauxModule: null }), 'intermediaire') // nouveau module, bon niveau général
+  assert.equal(palierDifficulte({ niveau: 21, sessionsModule: 1, tauxModule: 0.3 }), 'debutant')
   assert.equal(palierDifficulte({ niveau: 2, sessionsModule: 4, tauxModule: 0.85 }), 'avance')
-  assert.equal(palierDifficulte({ niveau: 16, sessionsModule: 1, tauxModule: 0.75 }), 'avance')
+  assert.equal(palierDifficulte({ niveau: 36, sessionsModule: 1, tauxModule: 0.75 }), 'avance')
 })
 
 test('tirage adapté : proportion selon le palier, du plus facile au plus difficile', async () => {
@@ -407,4 +426,44 @@ test('révision mélangée : questions des modules P1 déjà travaillés, sessio
   assert.equal(session.bonus_decouverte, 0)
   // Hors révision mélangée, une question d'un autre module reste refusée.
   assert.throws(() => enregistrerSession({}, { id: 'x', module_id: 'a', answers }, qs), /inconnue/)
+})
+
+// --- Titres et badges liés à la maîtrise (D-59) ---
+test('titres : stagiaire, confirmé·e à 50 % des P1, junior avec P1 + moitié des P2, légende avec les avancées', async () => {
+  const { rangActuel, badgesBranches } = await import('../src/lib/rangs.js')
+  const mods = [
+    { id: 'k', label: 'Kubernetes — Orchestration', priorite: 'P1', sous_modules: [{ id: 'k1' }, { id: 'k2' }] },
+    { id: 'o', label: 'Observabilité — Métriques', priorite: 'P2', sous_modules: [{ id: 'o1' }, { id: 'o2' }] },
+  ]
+  const qs = []
+  for (const sm of ['k1', 'k2', 'o1', 'o2'])
+    for (let i = 0; i < 5; i++)
+      qs.push({ id: sm + '-' + i, module_id: sm[0], sous_module_id: sm, difficulte: i === 4 ? 'avance' : 'debutant' })
+  const juste = { tentatives: 1, reussites: 1, derniere: true }
+  // Une étape est maîtrisée avec 4 questions acquises sur 5 (80 %) : on laisse la question avancée de côté.
+  const maitriser = (r, sm, avancee = false) => {
+    for (let i = 0; i < (avancee ? 5 : 4); i++) r[sm + '-' + i] = juste
+    return r
+  }
+  const rang = r => rangActuel({ modules: mods, questions: qs, resultats: r }).rang.id
+  assert.equal(rang({}), 'stagiaire')
+  assert.equal(rang(maitriser({}, 'k1')), 'stagiaire-confirme')
+  const p1 = maitriser(maitriser({}, 'k1'), 'k2')
+  assert.equal(rang(p1), 'stagiaire-confirme')
+  assert.match(rangActuel({ modules: mods, questions: qs, resultats: p1 }).manque, /P2/)
+  assert.equal(rang(maitriser({ ...p1 }, 'o1')), 'junior')
+  const tout = maitriser(maitriser({ ...p1 }, 'o1'), 'o2')
+  assert.equal(rang(tout), 'junior-confirme')
+  const legende = ['k1', 'k2', 'o1', 'o2'].reduce((r, sm) => maitriser(r, sm, true), {})
+  assert.equal(rang(legende), 'legende')
+  // Badges : bases quand le module est maîtrisé, intermédiaire avec ses questions avancées.
+  assert.deepEqual(
+    badgesBranches({ modules: mods, questions: qs, resultats: p1 }).map(b => b.libelle),
+    ['Kubernetes · bases'],
+  )
+  const k8sAvance = maitriser(maitriser({ ...p1 }, 'k1', true), 'k2', true)
+  assert.deepEqual(
+    badgesBranches({ modules: mods, questions: qs, resultats: k8sAvance }).map(b => b.libelle),
+    ['Kubernetes · intermédiaire'],
+  )
 })

@@ -221,3 +221,23 @@ if (erreurs.length) {
 console.log(
   `✔ dataApp.json valide : ${resume}` + (avertissements.length ? `, ${avertissements.length} avertissement(s)` : ''),
 )
+
+// Suivi de la phase D : part des questions P1 avec extrait (objectif 30 % par étape). Information, pas un avertissement.
+const OBJECTIF_EXTRAITS = 0.3
+let p1 = 0,
+  p1Extraits = 0
+const enRetard = []
+for (const m of modules.values())
+  for (const sm of m.sous_modules || []) {
+    if ((sm.priorite || m.priorite) !== 'P1') continue
+    const qs = data.questions.filter(q => q.sous_module_id === sm.id)
+    const n = qs.filter(q => q.extrait).length
+    p1 += qs.length
+    p1Extraits += n
+    if (qs.length && n / qs.length < OBJECTIF_EXTRAITS) enRetard.push(sm.id)
+  }
+if (p1)
+  console.log(
+    `ℹ Extraits : ${p1Extraits} questions P1 sur ${p1} (${Math.round((p1Extraits / p1) * 100)} %), ` +
+      `${enRetard.length} étapes P1 sous l'objectif de ${OBJECTIF_EXTRAITS * 100} %`,
+  )

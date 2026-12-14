@@ -25,8 +25,8 @@ export const POIDS_PAR_PALIER = {
  */
 export function palierDifficulte({ niveau = 1, sessionsModule = 0, tauxModule = null }) {
   const taux = tauxModule ?? 0
-  if ((sessionsModule >= 4 && taux >= 0.8) || (niveau >= 15 && sessionsModule >= 1 && taux >= 0.7)) return 'avance'
-  if ((sessionsModule >= 2 && taux >= 0.6) || (niveau >= 6 && (tauxModule === null || taux >= 0.5)))
+  if ((sessionsModule >= 4 && taux >= 0.8) || (niveau >= 35 && sessionsModule >= 1 && taux >= 0.7)) return 'avance'
+  if ((sessionsModule >= 2 && taux >= 0.6) || (niveau >= 20 && (tauxModule === null || taux >= 0.5)))
     return 'intermediaire'
   return 'debutant'
 }

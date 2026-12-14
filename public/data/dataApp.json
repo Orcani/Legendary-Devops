@@ -174,6 +174,88 @@
             },
             "a_retenir": "start = maintenant, enable = aux prochains démarrages. En cas de panne : systemctl status, puis journalctl -u <service>."
           }
+        },
+        {
+          "id": "linux-securite",
+          "label": "Isolation et durcissement",
+          "priorite": "P1",
+          "resume": "Les briques du noyau sur lesquelles reposent les conteneurs (namespaces, cgroups, capabilities) et les réflexes de durcissement d'un serveur : moindre privilège, sudo limité, binaires setuid sous surveillance.",
+          "comprendre": {
+            "objectifs": [
+              "Expliquer le rôle des namespaces, des cgroups et des capabilities",
+              "Repérer un sudo trop large ou un binaire setuid suspect",
+              "Appliquer le moindre privilège à un service et à un conteneur"
+            ],
+            "notions": [
+              {
+                "titre": "Le moindre privilège",
+                "texte": "Chaque compte, service ou conteneur reçoit seulement les droits utiles à sa tâche. C'est la règle qui guide toutes les autres.",
+                "codex": "moindre-privilege"
+              },
+              {
+                "titre": "Namespaces : ce que le processus voit",
+                "texte": "Un namespace donne à un processus sa propre vue des PID, du réseau, des montages ou du nom d'hôte. Un conteneur, c'est d'abord un processus dans ses namespaces.",
+                "codex": "namespace-linux"
+              },
+              {
+                "titre": "cgroups : ce qu'il consomme",
+                "texte": "Les cgroups mesurent et plafonnent la mémoire et le CPU. Au-delà de la limite mémoire, le noyau tue le processus : c'est l'OOM killer.",
+                "codex": "cgroup"
+              },
+              {
+                "titre": "Capabilities et setuid : ce qu'il a le droit de faire",
+                "texte": "Les capabilities découpent les pouvoirs de root ; on en donne une seule plutôt que tout. Le bit setuid fait tourner un programme avec les droits de son propriétaire : à surveiller.",
+                "codex": "capabilities"
+              }
+            ],
+            "schema": {
+              "titre": "Ce qui isole un conteneur",
+              "etapes": [
+                "namespaces (vue)",
+                "cgroups (ressources)",
+                "capabilities (droits)",
+                "utilisateur non root",
+                "SELinux ou AppArmor"
+              ]
+            },
+            "exemple": {
+              "legende": "Quelques commandes d'audit",
+              "code": "find / -perm -4000 -type f 2>/dev/null   # binaires setuid\nsudo -l                                  # ce que je peux lancer avec sudo\ngetcap -r /usr/local/bin 2>/dev/null     # capabilities attribuées\nlsns                                     # namespaces actifs"
+            },
+            "a_retenir": "Un conteneur n'est pas une machine virtuelle : c'est un processus isolé. Pas de root, pas de --privileged, et seulement les capabilities utiles."
+          },
+          "ressources": [
+            {
+              "type": "cours",
+              "titre": "Sécuriser son infrastructure",
+              "source": "Stéphane Robert",
+              "url": "https://www.stephane-robert.info/docs/securiser/"
+            },
+            {
+              "type": "doc",
+              "titre": "capabilities(7)",
+              "source": "man7.org",
+              "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html"
+            },
+            {
+              "type": "doc",
+              "titre": "namespaces(7)",
+              "source": "man7.org",
+              "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+            },
+            {
+              "type": "doc",
+              "titre": "cgroups(7)",
+              "source": "man7.org",
+              "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html"
+            },
+            {
+              "type": "lab",
+              "titre": "Bac à sable Ubuntu",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
+            }
+          ]
         }
       ]
     },
@@ -1094,6 +1176,82 @@
             },
             "a_retenir": "Refused = rien n'écoute ; timeout = quelque chose bloque. Testez dans l'ordre DNS, machine, port, application."
           }
+        },
+        {
+          "id": "res-tls-proxy",
+          "label": "TLS, certificats et reverse proxy",
+          "priorite": "P1",
+          "resume": "Mettre une application derrière un reverse proxy, servir un certificat valide et le renouveler automatiquement. Tu sauras lire une erreur de certificat et un 502.",
+          "comprendre": {
+            "objectifs": [
+              "Expliquer le rôle d'un reverse proxy et de la terminaison TLS",
+              "Diagnostiquer un certificat expiré, au mauvais nom ou sans chaîne complète",
+              "Distinguer un 502 d'un 504 et trouver leur cause"
+            ],
+            "notions": [
+              {
+                "titre": "Le reverse proxy",
+                "texte": "Nginx, HAProxy ou Traefik reçoivent les requêtes et les transmettent à l'application, qui n'écoute qu'en interne. Il ajoute X-Forwarded-For et X-Forwarded-Proto pour qu'elle connaisse le vrai client.",
+                "codex": "reverse-proxy"
+              },
+              {
+                "titre": "Le certificat",
+                "texte": "Il porte le ou les noms du site (SAN), une date d'expiration et la signature d'une autorité. Le serveur doit envoyer la chaîne complète, intermédiaires compris.",
+                "codex": "tls"
+              },
+              {
+                "titre": "Renouveler sans y penser",
+                "texte": "Let's Encrypt délivre des certificats de 90 jours via le protocole ACME. certbot ou cert-manager les renouvellent seuls ; le défi HTTP-01 a besoin du port 80.",
+                "codex": "tls"
+              },
+              {
+                "titre": "502 ou 504",
+                "texte": "502 : le proxy n'a pas obtenu de réponse valide (service arrêté, mauvais port). 504 : le service a mis trop longtemps. Dans les deux cas, regarde derrière le proxy.",
+                "codex": "http"
+              }
+            ],
+            "schema": {
+              "titre": "Une requête HTTPS derrière un proxy",
+              "etapes": [
+                "DNS",
+                "TLS terminé par le proxy",
+                "proxy_pass en HTTP",
+                "application",
+                "réponse"
+              ]
+            },
+            "exemple": {
+              "legende": "Vérifier un certificat et un upstream",
+              "code": "openssl s_client -connect app.exemple.fr:443 </dev/null 2>/dev/null | openssl x509 -noout -subject -dates\ncurl -sv https://app.exemple.fr 2>&1 | grep -E 'subject|expire|HTTP/'\nsudo tail -f /var/log/nginx/error.log\nss -ltnp | grep 3000              # l'application écoute-t-elle ?"
+            },
+            "a_retenir": "Erreur de certificat : lis la date, le nom et la chaîne. 502 : l'application derrière ne répond pas, le proxy n'y est pour rien."
+          },
+          "ressources": [
+            {
+              "type": "doc",
+              "titre": "Comment fonctionne Let’s Encrypt",
+              "source": "letsencrypt.org",
+              "url": "https://letsencrypt.org/how-it-works/"
+            },
+            {
+              "type": "doc",
+              "titre": "NGINX Reverse Proxy",
+              "source": "docs.nginx.com",
+              "url": "https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/"
+            },
+            {
+              "type": "doc",
+              "titre": "502 Bad Gateway",
+              "source": "MDN",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502"
+            },
+            {
+              "type": "lab",
+              "titre": "Bac à sable Ubuntu",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
+            }
+          ]
         }
       ]
     },
@@ -1386,6 +1544,81 @@
             },
             "a_retenir": "L'artefact transmet un résultat, le cache accélère. Les secrets vivent dans les paramètres du projet, protégés et masqués, jamais dans le fichier."
           }
+        },
+        {
+          "id": "cicd-secrets",
+          "label": "Secrets dans la CI/CD",
+          "priorite": "P1",
+          "resume": "Ranger les mots de passe et les clés hors du dépôt, les masquer dans les logs, les réserver aux bonnes branches et réagir quand l'un d'eux fuit.",
+          "comprendre": {
+            "objectifs": [
+              "Configurer une variable masquée et protégée",
+              "Repérer un secret exposé dans un job, une image ou l'historique Git",
+              "Expliquer l'intérêt d'OIDC et d'un gestionnaire de secrets"
+            ],
+            "notions": [
+              {
+                "titre": "Jamais dans le dépôt",
+                "texte": "Un secret commité reste dans l'historique et dans chaque clone. On le range dans les variables CI/CD ou dans un gestionnaire de secrets, et .env va dans le .gitignore.",
+                "codex": "secret"
+              },
+              {
+                "titre": "Masked et Protected",
+                "texte": "Masked cache la valeur dans les logs. Protected la réserve aux branches et tags protégés, donc pas aux branches de travail ni aux forks.",
+                "codex": "variable-ci"
+              },
+              {
+                "titre": "Détecter avant de pousser",
+                "texte": "gitleaks ou la détection de secrets de GitLab bloquent un commit ou un pipeline qui contient une clé. Une alerte se traite en révoquant, pas en excluant.",
+                "codex": "detection-secrets"
+              },
+              {
+                "titre": "Moins de secrets permanents",
+                "texte": "Avec OIDC, le job reçoit des identifiants temporaires du cloud ou de Vault. Un gestionnaire de secrets centralise, trace et fait tourner le reste.",
+                "codex": "oidc"
+              }
+            ],
+            "schema": {
+              "titre": "D'où vient le secret d'un job",
+              "etapes": [
+                "gestionnaire ou variable CI",
+                "injecté au démarrage du job",
+                "utilisé sans affichage",
+                "expire ou tourne"
+              ]
+            },
+            "exemple": {
+              "legende": "Lire un secret pendant le job, via OIDC",
+              "code": "deploy:\n  id_tokens:\n    VAULT_ID_TOKEN:\n      aud: https://vault.exemple.fr\n  secrets:\n    DB_PASSWORD:\n      vault: app/db/password@secret\n  script:\n    - ./deploy.sh      # jamais de echo $DB_PASSWORD"
+            },
+            "a_retenir": "Un secret qui a fuité se révoque d'abord ; le nettoyage vient ensuite. Le base64 n'est pas du chiffrement."
+          },
+          "ressources": [
+            {
+              "type": "doc",
+              "titre": "GitLab CI/CD variables",
+              "source": "docs.gitlab.com",
+              "url": "https://docs.gitlab.com/ci/variables/"
+            },
+            {
+              "type": "doc",
+              "titre": "OpenID Connect avec GitLab CI/CD",
+              "source": "docs.gitlab.com",
+              "url": "https://docs.gitlab.com/ci/secrets/id_token_authentication/"
+            },
+            {
+              "type": "doc",
+              "titre": "Secrets Management Cheat Sheet",
+              "source": "OWASP",
+              "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+            },
+            {
+              "type": "lab",
+              "titre": "gitleaks",
+              "source": "GitHub",
+              "url": "https://github.com/gitleaks/gitleaks"
+            }
+          ]
         }
       ]
     },
@@ -1969,7 +2202,8 @@
               "code": "Culture      → Dev et Ops partagent les mêmes objectifs\nAutomation   → build, tests et déploiements automatisés\nLean         → petits lots, moins d'attente\nMeasurement  → des métriques pour décider (DORA)\nSharing      → documentation, revues, post-mortems partagés"
             },
             "a_retenir": "Les outils servent la culture, pas l'inverse. Un pipeline ne rend pas une équipe DevOps si chacun garde son silo."
-          }
+          },
+          "priorite": "P1"
         },
         {
           "id": "culture-mesure",
@@ -2381,7 +2615,6 @@
           "id": "obs-grafana",
           "label": "Tableaux de bord et alertes",
           "resume": "Construire un tableau de bord Grafana lisible et définir des alertes utiles, qui réveillent seulement quand les utilisateurs sont touchés. Moins d'alertes, mais des alertes qui comptent.",
-          "priorite": "P1",
           "comprendre": {
             "objectifs": [
               "Construire un tableau de bord Grafana à partir de sources de données",
@@ -25551,6 +25784,1598 @@
         "probe",
         "pod"
       ]
+    },
+    {
+      "id": "q-linsec-001",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "debutant",
+      "enonce": "Quel mécanisme du noyau Linux limite la mémoire et le CPU qu'un groupe de processus peut utiliser ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les namespaces"
+        },
+        {
+          "id": "b",
+          "texte": "Les capabilities"
+        },
+        {
+          "id": "c",
+          "texte": "Le bit setuid"
+        },
+        {
+          "id": "d",
+          "texte": "Les cgroups"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Les cgroups (control groups) mesurent et plafonnent les ressources. Ce sont eux qui appliquent les limites --memory de Docker et les limits Kubernetes.",
+      "explication_erreur": "Les namespaces isolent ce qu'un processus voit, les capabilities découpent les droits de root, le setuid change l'identité d'exécution. Aucun ne limite la consommation.",
+      "termes_lexique": [
+        "cgroup"
+      ]
+    },
+    {
+      "id": "q-linsec-002",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "debutant",
+      "enonce": "À quoi servent les namespaces Linux ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Limiter la mémoire consommée par un processus"
+        },
+        {
+          "id": "b",
+          "texte": "Chiffrer les fichiers d’un utilisateur"
+        },
+        {
+          "id": "c",
+          "texte": "Planifier le démarrage des services"
+        },
+        {
+          "id": "d",
+          "texte": "Donner à un processus sa propre vue du système : ses PID, son réseau, ses points de montage"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Un namespace isole ce qu'un processus voit. Avec un namespace PID, le processus principal d'un conteneur se voit comme le PID 1.",
+      "explication_erreur": "La limite de mémoire, c'est le rôle des cgroups. Le chiffrement et le démarrage des services n'ont rien à voir avec les namespaces.",
+      "termes_lexique": [
+        "namespace-linux"
+      ]
+    },
+    {
+      "id": "q-linsec-003",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "debutant",
+      "enonce": "Que sont les capabilities Linux ?",
+      "astuce": "Pense à « tout ou rien » : root a tous les droits. Comment en donner seulement une partie ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les quotas de disque attribués à chaque utilisateur"
+        },
+        {
+          "id": "b",
+          "texte": "Les fonctionnalités optionnelles du noyau, activées à la compilation"
+        },
+        {
+          "id": "c",
+          "texte": "Les groupes auxquels appartient un utilisateur"
+        },
+        {
+          "id": "d",
+          "texte": "Les privilèges de root découpés en droits séparés qu'on peut accorder un par un"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Exemple : CAP_NET_BIND_SERVICE permet d'écouter sur un port inférieur à 1024 sans être root.",
+      "explication_erreur": "Les quotas, les options du noyau et les groupes existent, mais ce ne sont pas les capabilities.",
+      "termes_lexique": [
+        "capabilities",
+        "root"
+      ]
+    },
+    {
+      "id": "q-linsec-004",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "debutant",
+      "enonce": "Que dit le principe du moindre privilège ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Les administrateurs doivent avoir le moins de comptes possible"
+        },
+        {
+          "id": "b",
+          "texte": "Il vaut mieux tout lancer en root pour éviter les erreurs de droits"
+        },
+        {
+          "id": "c",
+          "texte": "Les droits doivent être retirés une fois par an"
+        },
+        {
+          "id": "d",
+          "texte": "Chaque compte ou processus ne reçoit que les droits nécessaires à sa tâche"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Moins de droits, c'est moins de dégâts possibles en cas d'erreur ou de piratage.",
+      "explication_erreur": "Lancer en root « pour éviter les erreurs » est justement ce que ce principe interdit. Il ne parle ni du nombre de comptes ni d'un calendrier.",
+      "termes_lexique": [
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-linsec-005",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Que signifie le s dans ces droits ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root root 59976 févr.  6  2026 /usr/bin/passwd"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le fichier est un lien symbolique"
+        },
+        {
+          "id": "b",
+          "texte": "Le fichier est partagé entre plusieurs utilisateurs"
+        },
+        {
+          "id": "c",
+          "texte": "Le fichier ne peut être supprimé que par root"
+        },
+        {
+          "id": "d",
+          "texte": "Le programme s'exécute avec les droits de son propriétaire, ici root"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est le bit setuid. passwd en a besoin pour écrire dans /etc/shadow, que seul root peut modifier.",
+      "explication_erreur": "Un lien symbolique commence par l. La protection contre la suppression, c'est le sticky bit (t), posé sur des dossiers comme /tmp.",
+      "termes_lexique": [
+        "setuid",
+        "permissions-unix"
+      ]
+    },
+    {
+      "id": "q-linsec-006",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Un service web doit écouter sur le port 80 sans tourner en root. Quelle solution est la plus sûre ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le lancer avec sudo au démarrage"
+        },
+        {
+          "id": "b",
+          "texte": "Passer le binaire en chmod 777"
+        },
+        {
+          "id": "c",
+          "texte": "Ajouter l’utilisateur du service au groupe sudo"
+        },
+        {
+          "id": "d",
+          "texte": "Donner au binaire la capability CAP_NET_BIND_SERVICE avec setcap"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "La capability donne seulement le droit d'ouvrir un port bas. L'autre bonne pratique : écouter sur 8080 derrière un reverse proxy.",
+      "explication_erreur": "sudo et le groupe sudo donnent tous les droits de root. chmod 777 permet à tout le monde de modifier le binaire.",
+      "termes_lexique": [
+        "capabilities",
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-linsec-007",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Quel est le problème de cette ligne dans /etc/sudoers ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "deploy ALL=(ALL) NOPASSWD: ALL"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La syntaxe est invalide : sudo refusera de démarrer"
+        },
+        {
+          "id": "b",
+          "texte": "deploy devra taper son mot de passe à chaque commande"
+        },
+        {
+          "id": "c",
+          "texte": "deploy pourra seulement lire les fichiers de root"
+        },
+        {
+          "id": "d",
+          "texte": "L'utilisateur deploy peut lancer n'importe quelle commande en root, sans mot de passe"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Si le compte deploy est compromis, l'attaquant devient root. Limite la règle aux commandes utiles, par exemple /usr/bin/systemctl restart api.",
+      "explication_erreur": "La syntaxe est correcte, et NOPASSWD supprime justement la demande de mot de passe. ALL donne tous les droits, pas seulement la lecture.",
+      "termes_lexique": [
+        "sudo",
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-linsec-008",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi un conteneur ne doit-il pas tourner en root, même isolé par des namespaces ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Sans namespace utilisateur, root dans le conteneur est root sur l'hôte : une évasion ou un volume monté donne ces droits"
+        },
+        {
+          "id": "b",
+          "texte": "Docker refuse de démarrer un conteneur en root"
+        },
+        {
+          "id": "c",
+          "texte": "Un processus root consomme plus de mémoire"
+        },
+        {
+          "id": "d",
+          "texte": "Les images officielles n'ont pas d'utilisateur root"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Les namespaces isolent la vue, pas l'identité. Ajoute USER app dans le Dockerfile pour réduire les dégâts possibles.",
+      "explication_erreur": "Docker accepte root par défaut, c'est bien le problème. La mémoire ne dépend pas de l'utilisateur, et les images officielles tournent souvent en root.",
+      "termes_lexique": [
+        "root",
+        "namespace-linux",
+        "conteneur"
+      ]
+    },
+    {
+      "id": "q-linsec-009",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Sur l'hôte, ps montre des dizaines de processus. Dans un conteneur, ps n'en montre que deux. Pourquoi ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le conteneur limite le nombre de processus à deux"
+        },
+        {
+          "id": "b",
+          "texte": "ps n'est pas installé correctement dans le conteneur"
+        },
+        {
+          "id": "c",
+          "texte": "Les autres processus sont en pause pendant l'exécution du conteneur"
+        },
+        {
+          "id": "d",
+          "texte": "Le conteneur a son propre namespace PID : il ne voit que ses processus"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est l'isolation par namespace : le premier processus du conteneur s'y voit comme le PID 1.",
+      "explication_erreur": "Il n'y a ni limite à deux processus ni pause. La commande fonctionne, elle montre simplement ce que le namespace laisse voir.",
+      "termes_lexique": [
+        "namespace-linux",
+        "processus"
+      ]
+    },
+    {
+      "id": "q-linsec-010",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle commande affiche les capabilities attribuées à un fichier exécutable ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "getcap"
+        },
+        {
+          "id": "b",
+          "texte": "lsattr"
+        },
+        {
+          "id": "c",
+          "texte": "chmod"
+        },
+        {
+          "id": "d",
+          "texte": "stat"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "getcap /chemin/binaire affiche les capabilities ; setcap les attribue.",
+      "explication_erreur": "lsattr montre les attributs du système de fichiers (comme immuable), stat les métadonnées, chmod change les droits classiques.",
+      "termes_lexique": [
+        "capabilities"
+      ]
+    },
+    {
+      "id": "q-linsec-011",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "Quelles options appliquent le moindre privilège à ce conteneur, qui doit seulement écouter sur le port 80 ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "--privileged"
+        },
+        {
+          "id": "b",
+          "texte": "--user root"
+        },
+        {
+          "id": "c",
+          "texte": "--cap-add ALL"
+        },
+        {
+          "id": "d",
+          "texte": "--cap-drop ALL --cap-add NET_BIND_SERVICE"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "On retire tout, puis on rajoute uniquement la capability nécessaire.",
+      "explication_erreur": "--privileged et --cap-add ALL donnent tous les droits, --user root aussi en pratique.",
+      "termes_lexique": [
+        "capabilities",
+        "conteneur"
+      ]
+    },
+    {
+      "id": "q-linsec-012",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "intermediaire",
+      "enonce": "À quoi servent SELinux et AppArmor ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Imposer des règles système qui limitent ce qu'un programme peut faire, même lancé en root"
+        },
+        {
+          "id": "b",
+          "texte": "Chiffrer le disque au démarrage"
+        },
+        {
+          "id": "c",
+          "texte": "Remplacer le pare-feu"
+        },
+        {
+          "id": "d",
+          "texte": "Gérer les mises à jour de sécurité"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "C'est du contrôle d'accès obligatoire (MAC) : un nginx compromis ne pourra pas lire /etc/shadow si sa politique l'interdit.",
+      "explication_erreur": "Le chiffrement du disque, le pare-feu et les mises à jour sont d'autres mesures de sécurité.",
+      "termes_lexique": [
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-linsec-013",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "avance",
+      "enonce": "Lors d'un audit, quelle ligne doit t'inquiéter en priorité ?",
+      "astuce": "Distingue ce que fournit la distribution de ce qui a été ajouté à la main.",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ find / -perm -4000 -type f 2>/dev/null\n/usr/bin/passwd\n/usr/bin/sudo\n/usr/bin/mount\n/usr/local/bin/backup-tool"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "/usr/bin/passwd"
+        },
+        {
+          "id": "b",
+          "texte": "/usr/bin/sudo"
+        },
+        {
+          "id": "c",
+          "texte": "/usr/bin/mount"
+        },
+        {
+          "id": "d",
+          "texte": "/usr/local/bin/backup-tool"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Un binaire maison installé dans /usr/local avec le bit setuid s'exécute en root : la moindre faille donne un accès root. Vérifie s'il en a vraiment besoin.",
+      "explication_erreur": "passwd, sudo et mount sont des binaires setuid normaux du système, maintenus par la distribution.",
+      "termes_lexique": [
+        "setuid",
+        "find"
+      ]
+    },
+    {
+      "id": "q-linsec-014",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "avance",
+      "enonce": "Quel est le risque de cette commande ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "docker run --privileged -v /:/host monimage"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le conteneur a toutes les capabilities et le disque de l'hôte monté : il contrôle la machine"
+        },
+        {
+          "id": "b",
+          "texte": "Le conteneur ne pourra pas accéder au réseau"
+        },
+        {
+          "id": "c",
+          "texte": "Le conteneur sera supprimé à son arrêt"
+        },
+        {
+          "id": "d",
+          "texte": "Aucun, --privileged ne fait que donner plus de mémoire"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "--privileged lève presque toutes les protections et -v /:/host expose tout le système de fichiers de l'hôte. C'est une évasion offerte.",
+      "explication_erreur": "Le réseau reste disponible, la suppression à l'arrêt c'est --rm, et --privileged ne concerne pas la mémoire.",
+      "termes_lexique": [
+        "capabilities",
+        "volume-docker"
+      ]
+    },
+    {
+      "id": "q-linsec-015",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "avance",
+      "enonce": "Le service plante en écrivant dans /var/log/app/app.log avec « Read-only file system ». Pourquoi ?",
+      "extrait": {
+        "langage": "ini",
+        "code": "[Service]\nUser=app\nNoNewPrivileges=true\nProtectSystem=strict\nReadWritePaths=/var/lib/app"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "NoNewPrivileges empêche toute écriture sur le disque"
+        },
+        {
+          "id": "b",
+          "texte": "L'utilisateur app n'existe pas"
+        },
+        {
+          "id": "c",
+          "texte": "Le disque est plein"
+        },
+        {
+          "id": "d",
+          "texte": "ProtectSystem=strict met tout en lecture seule sauf ReadWritePaths : il faut y ajouter /var/log/app"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Ce durcissement est bon, il faut juste déclarer chaque dossier où le service écrit. Mieux encore : écrire les logs dans journald.",
+      "explication_erreur": "NoNewPrivileges bloque l'élévation de privilèges, pas l'écriture. Un utilisateur absent empêcherait le démarrage, un disque plein donnerait « No space left on device ».",
+      "termes_lexique": [
+        "unite-systemd",
+        "moindre-privilege"
+      ]
+    },
+    {
+      "id": "q-linsec-016",
+      "module_id": "linux-fondamentaux",
+      "sous_module_id": "linux-securite",
+      "difficulte": "avance",
+      "enonce": "Que s'est-il passé ?",
+      "extrait": {
+        "langage": "log",
+        "code": "kernel: Memory cgroup out of memory: Killed process 4321 (java)\n  total-vm:2457600kB, anon-rss:524288kB\n  oom_memcg=/system.slice/api.service"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le service a dépassé la limite mémoire de son cgroup et le noyau a tué le processus"
+        },
+        {
+          "id": "b",
+          "texte": "La machine n'a plus de mémoire du tout"
+        },
+        {
+          "id": "c",
+          "texte": "Java a planté à cause d'un bug dans le code"
+        },
+        {
+          "id": "d",
+          "texte": "Un administrateur a tué le processus avec kill -9"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "« Memory cgroup out of memory » signale la limite du groupe (ici MemoryMax d'api.service), pas celle de la machine. Ajuste la limite ou la consommation (-Xmx pour Java).",
+      "explication_erreur": "Un manque global de mémoire ne mentionnerait pas de cgroup. Ce n'est ni une exception Java ni un kill manuel : c'est l'OOM killer.",
+      "termes_lexique": [
+        "cgroup",
+        "journalctl"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-001",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "debutant",
+      "enonce": "Qu'est-ce qu'un reverse proxy ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un VPN qui masque l’adresse des utilisateurs"
+        },
+        {
+          "id": "b",
+          "texte": "Un serveur DNS secondaire"
+        },
+        {
+          "id": "c",
+          "texte": "Un cache installé dans le navigateur"
+        },
+        {
+          "id": "d",
+          "texte": "Un serveur placé devant les applications, qui reçoit les requêtes et les transmet au bon service"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Nginx, HAProxy, Traefik et les Ingress Kubernetes jouent ce rôle. Ils terminent souvent TLS au passage.",
+      "explication_erreur": "Un VPN ou un proxy « direct » agit pour le client. Le reverse proxy agit pour les serveurs.",
+      "termes_lexique": [
+        "reverse-proxy"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-002",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "debutant",
+      "enonce": "Que contient un certificat TLS ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le nom du serveur, sa clé publique, une date d'expiration et la signature d'une autorité"
+        },
+        {
+          "id": "b",
+          "texte": "La clé privée du serveur"
+        },
+        {
+          "id": "c",
+          "texte": "Le mot de passe de l’administrateur"
+        },
+        {
+          "id": "d",
+          "texte": "La liste des utilisateurs autorisés"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le certificat est public : le navigateur vérifie le nom, la date et la signature.",
+      "explication_erreur": "La clé privée reste secrète sur le serveur et n'est jamais dans le certificat.",
+      "termes_lexique": [
+        "tls"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-003",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "debutant",
+      "enonce": "Que veut dire « terminer TLS » sur le reverse proxy ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le proxy coupe les connexions HTTPS trop longues"
+        },
+        {
+          "id": "b",
+          "texte": "Le proxy désactive TLS pour tout le site"
+        },
+        {
+          "id": "c",
+          "texte": "Le proxy renouvelle le certificat à chaque requête"
+        },
+        {
+          "id": "d",
+          "texte": "Le proxy déchiffre le HTTPS, puis transmet la requête au service interne"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le certificat et la clé privée sont sur le proxy, les applications derrière n'ont pas à gérer TLS.",
+      "explication_erreur": "Rien n'est coupé ni désactivé côté client, et le renouvellement du certificat se fait tous les quelques mois.",
+      "termes_lexique": [
+        "tls",
+        "reverse-proxy"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-004",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "debutant",
+      "enonce": "Pourquoi le navigateur affiche-t-il une alerte face à un certificat auto-signé ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Aucune autorité de confiance ne l'a signé : le navigateur ne peut pas vérifier l'identité du serveur"
+        },
+        {
+          "id": "b",
+          "texte": "Il est forcément expiré"
+        },
+        {
+          "id": "c",
+          "texte": "Il ne chiffre pas la connexion"
+        },
+        {
+          "id": "d",
+          "texte": "Il utilise un port non standard"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "La connexion est bien chiffrée, mais rien ne prouve qu'on parle au bon serveur. En production, on utilise une autorité comme Let's Encrypt.",
+      "explication_erreur": "Un certificat auto-signé chiffre comme les autres et peut être valide en date. Le port ne change rien.",
+      "termes_lexique": [
+        "tls"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-005",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "Nous sommes le 14 décembre 2026 et les clients ont une erreur TLS. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ echo | openssl s_client -connect api.exemple.fr:443 2>/dev/null | openssl x509 -noout -subject -dates\nsubject=CN = api.exemple.fr\nnotBefore=Sep  1 00:00:00 2026 GMT\nnotAfter=Nov 30 23:59:59 2026 GMT"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le nom du certificat ne correspond pas au site"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 443 est fermé"
+        },
+        {
+          "id": "c",
+          "texte": "Le certificat n'est pas encore valide"
+        },
+        {
+          "id": "d",
+          "texte": "Le certificat a expiré le 30 novembre"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "notAfter est dépassé. Renouvelle-le, puis automatise le renouvellement pour que ça ne se reproduise pas.",
+      "explication_erreur": "Le CN correspond bien à api.exemple.fr, la connexion sur 443 a abouti, et notBefore (1er septembre) est passé.",
+      "termes_lexique": [
+        "tls"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-006",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "Que fait cette configuration nginx ?",
+      "extrait": {
+        "langage": "texte",
+        "code": "server {\n  listen 443 ssl;\n  server_name app.exemple.fr;\n  ssl_certificate     /etc/ssl/app/fullchain.pem;\n  ssl_certificate_key /etc/ssl/app/privkey.pem;\n  location / {\n    proxy_pass http://127.0.0.1:3000;\n  }\n}"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Elle reçoit le HTTPS sur 443 et transmet en HTTP à l'application locale sur le port 3000"
+        },
+        {
+          "id": "b",
+          "texte": "Elle redirige les visiteurs vers le port 3000 dans leur navigateur"
+        },
+        {
+          "id": "c",
+          "texte": "Elle sert des fichiers statiques depuis le dossier 3000"
+        },
+        {
+          "id": "d",
+          "texte": "Elle bloque les requêtes qui ne viennent pas de 127.0.0.1"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "C'est un reverse proxy qui termine TLS. L'application n'écoute qu'en local, invisible depuis l'extérieur.",
+      "explication_erreur": "proxy_pass transmet la requête côté serveur, sans redirection visible. Il n'y a ni dossier statique ni filtrage par adresse.",
+      "termes_lexique": [
+        "reverse-proxy",
+        "tls"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-007",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "Quelle différence entre 502 Bad Gateway et 504 Gateway Timeout ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "502 : erreur du client. 504 : erreur du serveur"
+        },
+        {
+          "id": "b",
+          "texte": "502 : certificat invalide. 504 : DNS introuvable"
+        },
+        {
+          "id": "c",
+          "texte": "502 : le service derrière le proxy a refusé ou mal répondu. 504 : il n'a pas répondu à temps"
+        },
+        {
+          "id": "d",
+          "texte": "Aucune, ce sont deux noms pour la même erreur"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Dans les deux cas, regarde le service derrière le proxy : arrêté ou mauvais port pour un 502, trop lent ou bloqué pour un 504.",
+      "explication_erreur": "Ce sont deux erreurs 5xx, donc côté serveur. Une erreur de certificat ou de DNS se produit avant même d'atteindre le proxy.",
+      "termes_lexique": [
+        "http",
+        "reverse-proxy"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-008",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "Derrière le reverse proxy, l'application voit 127.0.0.1 comme adresse de tous les clients. Comment retrouver la vraie adresse ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Désactiver le pare-feu de la machine"
+        },
+        {
+          "id": "b",
+          "texte": "Faire écouter l'application sur 0.0.0.0"
+        },
+        {
+          "id": "c",
+          "texte": "Demander au client d'envoyer son adresse dans l'URL"
+        },
+        {
+          "id": "d",
+          "texte": "Lire l'en-tête X-Forwarded-For ajouté par le proxy"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "C'est le proxy qui ouvre la connexion vers l'application. Il transmet l'adresse d'origine dans X-Forwarded-For (avec proxy_set_header dans nginx).",
+      "explication_erreur": "Le pare-feu et l'adresse d'écoute ne changent pas qui ouvre la connexion. Une adresse envoyée par le client peut être falsifiée.",
+      "termes_lexique": [
+        "reverse-proxy",
+        "http"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-009",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "Let's Encrypt délivre des certificats valables 90 jours. Que faut-il mettre en place ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un renouvellement automatique, par exemple certbot ou cert-manager"
+        },
+        {
+          "id": "b",
+          "texte": "Un rappel dans l'agenda tous les 90 jours"
+        },
+        {
+          "id": "c",
+          "texte": "Un certificat auto-signé valable 10 ans à la place"
+        },
+        {
+          "id": "d",
+          "texte": "Rien, le navigateur prolonge les certificats tout seul"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le protocole ACME permet de renouveler sans intervention. Une alerte sur la date d'expiration reste utile en filet de sécurité.",
+      "explication_erreur": "Un rappel manuel finit par être oublié, un certificat auto-signé déclenche des alertes, et le navigateur ne prolonge rien.",
+      "termes_lexique": [
+        "tls"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-010",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "Où ne faut-il jamais ranger la clé privée d'un certificat ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Sur le serveur qui termine TLS"
+        },
+        {
+          "id": "b",
+          "texte": "Dans un gestionnaire de secrets"
+        },
+        {
+          "id": "c",
+          "texte": "Dans le dépôt Git du projet"
+        },
+        {
+          "id": "d",
+          "texte": "Dans un Secret Kubernetes de type tls"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Une clé privée dans Git reste dans l'historique et se retrouve sur chaque clone. Si c'est arrivé, il faut révoquer le certificat.",
+      "explication_erreur": "Le serveur qui termine TLS en a besoin, et un gestionnaire de secrets ou un Secret Kubernetes sont faits pour la stocker.",
+      "termes_lexique": [
+        "tls",
+        "secret"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-011",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "intermediaire",
+      "enonce": "certbot échoue avec ce message. Que faut-il vérifier ?",
+      "extrait": {
+        "langage": "log",
+        "code": "Certbot failed to authenticate some domains (authenticator: standalone).\nDomain: app.exemple.fr\nType:   connection\nDetail: 203.0.113.10: Fetching http://app.exemple.fr/.well-known/acme-challenge/x9F...: Timeout during connect (likely firewall problem)"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Que le certificat actuel n'est pas expiré"
+        },
+        {
+          "id": "b",
+          "texte": "Que la clé privée est bien dans le dépôt"
+        },
+        {
+          "id": "c",
+          "texte": "Que le port 22 est ouvert"
+        },
+        {
+          "id": "d",
+          "texte": "Que le port 80 du serveur est joignable depuis Internet"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le défi HTTP-01 vérifie que tu contrôles le domaine en lisant un fichier sur le port 80. Un timeout signale en général un pare-feu.",
+      "explication_erreur": "Le certificat actuel et SSH n'interviennent pas dans ce défi, et la clé privée n'a rien à faire dans un dépôt.",
+      "termes_lexique": [
+        "pare-feu",
+        "tls"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-012",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "debutant",
+      "enonce": "Quel port utilise HTTPS par défaut ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "443"
+        },
+        {
+          "id": "b",
+          "texte": "80"
+        },
+        {
+          "id": "c",
+          "texte": "8443"
+        },
+        {
+          "id": "d",
+          "texte": "22"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "443 pour HTTPS, 80 pour HTTP. 8443 est une convention courante pour un HTTPS secondaire.",
+      "explication_erreur": "80 est HTTP, 22 est SSH, 8443 n'est pas le port par défaut.",
+      "termes_lexique": [
+        "port-reseau"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-013",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "avance",
+      "enonce": "Un client reçoit un 502. Quelle est la cause la plus probable ?",
+      "extrait": {
+        "langage": "log",
+        "code": "2026/12/14 10:02:11 [error] 812#812: *311 connect() failed (111: Connection refused)\n  while connecting to upstream, client: 198.51.100.24,\n  server: app.exemple.fr, request: \"GET / HTTP/1.1\",\n  upstream: \"http://127.0.0.1:3000/\""
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le certificat TLS a expiré"
+        },
+        {
+          "id": "b",
+          "texte": "Le client a envoyé une requête mal formée"
+        },
+        {
+          "id": "c",
+          "texte": "L'application n'écoute pas sur le port 3000 : arrêtée ou configurée sur un autre port"
+        },
+        {
+          "id": "d",
+          "texte": "Le DNS de app.exemple.fr est faux"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "« Connection refused » vers l'upstream : rien n'écoute sur 127.0.0.1:3000. Vérifie le service (systemctl status) et son port (ss -ltnp).",
+      "explication_erreur": "La requête est bien arrivée sur nginx : le DNS, TLS et le client ont fonctionné. C'est la connexion vers l'application qui échoue.",
+      "termes_lexique": [
+        "reverse-proxy",
+        "port-reseau"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-014",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "avance",
+      "enonce": "Le navigateur affiche le site sans erreur, mais curl et un client Java échouent. Que manque-t-il ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ curl https://api.exemple.fr\ncurl: (60) SSL certificate problem: unable to get local issuer certificate\n$ openssl s_client -connect api.exemple.fr:443 </dev/null 2>/dev/null | grep -E 'depth|verify'\ndepth=0 CN = api.exemple.fr\nverify error:num=20:unable to get local issuer certificate"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le certificat a expiré"
+        },
+        {
+          "id": "b",
+          "texte": "Le port 443 est filtré par le pare-feu"
+        },
+        {
+          "id": "c",
+          "texte": "curl ne prend pas en charge TLS 1.3"
+        },
+        {
+          "id": "d",
+          "texte": "Le certificat intermédiaire : le serveur doit envoyer la chaîne complète (fullchain.pem)"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Seul le certificat du site (depth=0) est envoyé. Les navigateurs complètent parfois la chaîne tout seuls, pas curl ni Java. Configure fullchain.pem au lieu de cert.pem.",
+      "explication_erreur": "Une expiration afficherait « certificate has expired ». La connexion a abouti, donc le port est ouvert, et curl gère TLS 1.3.",
+      "termes_lexique": [
+        "tls",
+        "curl"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-015",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "avance",
+      "enonce": "Le certificat est valide, mais curl refuse la connexion. Pourquoi ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "$ curl https://www.exemple.fr\ncurl: (60) SSL: no alternative certificate subject name matches target host name 'www.exemple.fr'"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le certificat ne couvre pas le nom www.exemple.fr : il faut l'ajouter dans ses noms (SAN)"
+        },
+        {
+          "id": "b",
+          "texte": "Le certificat a expiré"
+        },
+        {
+          "id": "c",
+          "texte": "www.exemple.fr ne se résout pas en adresse IP"
+        },
+        {
+          "id": "d",
+          "texte": "Le serveur ne parle pas HTTPS"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le certificat a sans doute été émis pour exemple.fr seulement. Demande un certificat qui liste les deux noms.",
+      "explication_erreur": "La connexion TLS a eu lieu, donc le DNS et HTTPS fonctionnent ; une expiration donnerait un autre message.",
+      "termes_lexique": [
+        "tls",
+        "dns"
+      ]
+    },
+    {
+      "id": "q-tlsproxy-016",
+      "module_id": "reseau",
+      "sous_module_id": "res-tls-proxy",
+      "difficulte": "avance",
+      "enonce": "Derrière un reverse proxy qui termine TLS, le site part en boucle de redirections (ERR_TOO_MANY_REDIRECTS). Cause probable ?",
+      "astuce": "Demande-toi en quel protocole l'application reçoit la requête.",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le certificat a expiré"
+        },
+        {
+          "id": "b",
+          "texte": "Le DNS pointe vers deux adresses différentes"
+        },
+        {
+          "id": "c",
+          "texte": "L'application reçoit du HTTP, croit que le client n'est pas en HTTPS et redirige encore : il faut lui transmettre X-Forwarded-Proto"
+        },
+        {
+          "id": "d",
+          "texte": "Le navigateur a un cache trop ancien"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le proxy parle HTTP à l'application. Avec X-Forwarded-Proto: https, elle sait que la requête d'origine était sécurisée et arrête de rediriger.",
+      "explication_erreur": "Une expiration ou un DNS multiple donnent d'autres erreurs. Vider le cache ne corrige pas une boucle produite à chaque requête.",
+      "termes_lexique": [
+        "reverse-proxy",
+        "http"
+      ]
+    },
+    {
+      "id": "q-cisecret-001",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "debutant",
+      "enonce": "Où ranger le mot de passe de la base de données utilisé par un pipeline GitLab ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Dans le fichier .gitlab-ci.yml"
+        },
+        {
+          "id": "b",
+          "texte": "Dans le README, section configuration"
+        },
+        {
+          "id": "c",
+          "texte": "Dans un commentaire du script de déploiement"
+        },
+        {
+          "id": "d",
+          "texte": "Dans une variable CI/CD du projet, masquée et protégée"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Les variables CI/CD sont stockées hors du dépôt et injectées au moment du job.",
+      "explication_erreur": "Tout ce qui est dans le dépôt est lisible par chaque personne qui y a accès et reste dans l'historique Git.",
+      "termes_lexique": [
+        "variable-ci",
+        "secret"
+      ]
+    },
+    {
+      "id": "q-cisecret-002",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "debutant",
+      "enonce": "Que fait l'option « Masked » d'une variable GitLab CI/CD ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Elle remplace la valeur par [MASKED] dans les logs des jobs"
+        },
+        {
+          "id": "b",
+          "texte": "Elle chiffre la variable dans le dépôt Git"
+        },
+        {
+          "id": "c",
+          "texte": "Elle réserve la variable aux branches protégées"
+        },
+        {
+          "id": "d",
+          "texte": "Elle cache la variable aux mainteneurs du projet"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le masquage évite qu'un echo ou une commande bavarde affiche le secret dans le log.",
+      "explication_erreur": "Réserver aux branches protégées, c'est l'option Protected. Les mainteneurs voient toujours la valeur dans les paramètres.",
+      "termes_lexique": [
+        "variable-ci"
+      ]
+    },
+    {
+      "id": "q-cisecret-003",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "debutant",
+      "enonce": "Que faire en premier quand un secret a fuité ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Supprimer le commit qui le contient"
+        },
+        {
+          "id": "b",
+          "texte": "Attendre de voir s'il est utilisé"
+        },
+        {
+          "id": "c",
+          "texte": "Le révoquer et le remplacer par un nouveau"
+        },
+        {
+          "id": "d",
+          "texte": "Rendre le dépôt privé"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Tant que le secret est valide, il est exploitable. On le change d'abord, on nettoie ensuite.",
+      "explication_erreur": "Supprimer le commit ou rendre le dépôt privé ne rend pas le secret inutilisable : il a peut-être déjà été copié.",
+      "termes_lexique": [
+        "secret"
+      ]
+    },
+    {
+      "id": "q-cisecret-004",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "debutant",
+      "enonce": "Pourquoi ajouter .env au .gitignore ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Pour que Git chiffre le fichier"
+        },
+        {
+          "id": "b",
+          "texte": "Pour accélérer git status"
+        },
+        {
+          "id": "c",
+          "texte": "Pour que le pipeline puisse le lire"
+        },
+        {
+          "id": "d",
+          "texte": "Pour ne pas commiter par erreur le fichier qui contient les secrets locaux"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Le .gitignore empêche l'ajout accidentel. Un fichier .env.example sans valeurs documente les variables attendues.",
+      "explication_erreur": "Git ne chiffre rien, et un fichier ignoré n'est justement pas disponible dans le pipeline.",
+      "termes_lexique": [
+        "gitignore",
+        "variable-environnement"
+      ]
+    },
+    {
+      "id": "q-cisecret-005",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "Que fait l'option « Protected » d'une variable GitLab CI/CD ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "La variable n'est disponible que dans les pipelines des branches et tags protégés"
+        },
+        {
+          "id": "b",
+          "texte": "La variable est chiffrée deux fois"
+        },
+        {
+          "id": "c",
+          "texte": "La valeur est cachée dans les logs"
+        },
+        {
+          "id": "d",
+          "texte": "Personne ne peut la modifier"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Ainsi, une branche de travail quelconque ne peut pas lire les identifiants de production.",
+      "explication_erreur": "Cacher la valeur dans les logs, c'est Masked. Les mainteneurs peuvent toujours la modifier.",
+      "termes_lexique": [
+        "variable-ci"
+      ]
+    },
+    {
+      "id": "q-cisecret-006",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "La variable DB_PASSWORD n'est pas masquée. Quel est le problème de ce job ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "deploy:\n  stage: deploy\n  script:\n    - echo \"Connexion avec $DB_PASSWORD\"\n    - ./deploy.sh"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le job ne trouvera pas la variable"
+        },
+        {
+          "id": "b",
+          "texte": "echo est interdit dans GitLab CI"
+        },
+        {
+          "id": "c",
+          "texte": "Le mot de passe s'affiche en clair dans le log du job"
+        },
+        {
+          "id": "d",
+          "texte": "Le job échouera faute de stage test"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Les logs sont lisibles par beaucoup plus de monde que les paramètres. Masque la variable et n'affiche jamais un secret.",
+      "explication_erreur": "La variable est bien injectée, echo est permis, et un stage test n'est pas obligatoire.",
+      "termes_lexique": [
+        "variable-ci",
+        "job-ci"
+      ]
+    },
+    {
+      "id": "q-cisecret-007",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "Quel outil sert à détecter des secrets dans le code avant qu'ils ne partent dans le dépôt ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "terraform"
+        },
+        {
+          "id": "b",
+          "texte": "prometheus"
+        },
+        {
+          "id": "c",
+          "texte": "ansible-lint"
+        },
+        {
+          "id": "d",
+          "texte": "gitleaks"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "gitleaks s'utilise en hook pre-commit et en job de pipeline. GitLab propose aussi sa propre détection de secrets.",
+      "explication_erreur": "terraform, prometheus et ansible-lint servent à l'infrastructure, aux métriques et à la qualité des playbooks.",
+      "termes_lexique": [
+        "detection-secrets"
+      ]
+    },
+    {
+      "id": "q-cisecret-008",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "Qu'apporte un gestionnaire de secrets comme HashiCorp Vault ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Un stockage central chiffré, des accès contrôlés et tracés, et la rotation des secrets"
+        },
+        {
+          "id": "b",
+          "texte": "Un dépôt Git privé pour les fichiers .env"
+        },
+        {
+          "id": "c",
+          "texte": "Un antivirus pour les runners"
+        },
+        {
+          "id": "d",
+          "texte": "Une sauvegarde des pipelines"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Vault peut même générer des identifiants temporaires à la demande, qui expirent seuls.",
+      "explication_erreur": "Ranger des .env dans un dépôt privé reste un secret dans Git. Antivirus et sauvegarde sont d'autres sujets.",
+      "termes_lexique": [
+        "gestionnaire-secrets"
+      ]
+    },
+    {
+      "id": "q-cisecret-009",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "Pourquoi les pipelines lancés depuis un fork n'ont-ils pas accès aux variables protégées du projet ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Parce que les forks n'ont pas de runner"
+        },
+        {
+          "id": "b",
+          "texte": "Parce que les forks sont toujours en lecture seule"
+        },
+        {
+          "id": "c",
+          "texte": "Sinon, n'importe qui pourrait modifier .gitlab-ci.yml dans sa merge request pour afficher les secrets"
+        },
+        {
+          "id": "d",
+          "texte": "Pour économiser des minutes de CI"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le contenu du pipeline vient de la merge request : il n'est pas digne de confiance tant qu'il n'a pas été relu.",
+      "explication_erreur": "Les forks peuvent avoir des runners et des pipelines. Le coût n'est pas la raison.",
+      "termes_lexique": [
+        "variable-ci",
+        "merge-request"
+      ]
+    },
+    {
+      "id": "q-cisecret-010",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "Ce fichier est dans le dépôt Git. Le mot de passe est-il protégé ?",
+      "extrait": {
+        "langage": "yaml",
+        "code": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: db\ndata:\n  password: cGFzc3dvcmQxMjM="
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Oui : Kubernetes chiffre les champs data"
+        },
+        {
+          "id": "b",
+          "texte": "Oui, tant que le dépôt est privé"
+        },
+        {
+          "id": "c",
+          "texte": "Non, mais seulement parce que le nom du Secret est trop simple"
+        },
+        {
+          "id": "d",
+          "texte": "Non : base64 est un encodage, n'importe qui peut le décoder"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "echo cGFzc3dvcmQxMjM= | base64 -d donne « password123 ». Pour versionner un Secret, chiffre-le (SOPS, Sealed Secrets) ou fais-le venir d'un gestionnaire (External Secrets).",
+      "explication_erreur": "Le base64 n'est pas du chiffrement. Un dépôt privé reste lisible par tous ses membres et toutes leurs copies.",
+      "termes_lexique": [
+        "configmap-secret",
+        "secret"
+      ]
+    },
+    {
+      "id": "q-cisecret-011",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "intermediaire",
+      "enonce": "Qu'est-ce que la rotation des secrets ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Changer régulièrement les secrets pour limiter la durée d'utilité d'un secret volé"
+        },
+        {
+          "id": "b",
+          "texte": "Utiliser le même secret dans tous les environnements"
+        },
+        {
+          "id": "c",
+          "texte": "Faire tourner les runners entre projets"
+        },
+        {
+          "id": "d",
+          "texte": "Chiffrer un secret plusieurs fois de suite"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Plus un secret vit longtemps, plus il a de chances de fuiter. Les gestionnaires de secrets et OIDC facilitent la rotation.",
+      "explication_erreur": "Partager un secret entre environnements est l'inverse d'une bonne pratique. Les runners et le double chiffrement n'ont rien à voir.",
+      "termes_lexique": [
+        "secret",
+        "gestionnaire-secrets"
+      ]
+    },
+    {
+      "id": "q-cisecret-012",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "avance",
+      "enonce": "Le fichier .env a été supprimé au commit suivant. Est-ce suffisant ?",
+      "extrait": {
+        "langage": "bash",
+        "code": "$ git log --oneline -2\n9f2c1aa Retire le fichier .env\n4b7d013 Ajoute la configuration\n$ git show 4b7d013 -- .env\n+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Oui : le fichier n'existe plus dans la branche"
+        },
+        {
+          "id": "b",
+          "texte": "Non : la clé reste dans l'historique. Il faut la révoquer, puis nettoyer l'historique"
+        },
+        {
+          "id": "c",
+          "texte": "Oui, à condition de faire un git push --force"
+        },
+        {
+          "id": "d",
+          "texte": "Non, il faut aussi supprimer la branche"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Tout clone contient encore 4b7d013. Révoque la clé chez le fournisseur d'abord ; le nettoyage (git filter-repo) vient après.",
+      "explication_erreur": "La branche ne montre plus le fichier, mais l'historique le garde. Un push --force ou une suppression de branche ne révoquent pas la clé.",
+      "termes_lexique": [
+        "secret",
+        "commit"
+      ]
+    },
+    {
+      "id": "q-cisecret-013",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "avance",
+      "enonce": "Pourquoi préférer OIDC à une clé d'accès cloud stockée dans les variables CI/CD ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "OIDC chiffre les logs du pipeline"
+        },
+        {
+          "id": "b",
+          "texte": "OIDC rend le pipeline plus rapide"
+        },
+        {
+          "id": "c",
+          "texte": "Le job reçoit des identifiants temporaires, sans secret permanent stocké dans GitLab"
+        },
+        {
+          "id": "d",
+          "texte": "OIDC évite d'avoir des permissions IAM"
+        }
+      ],
+      "reponse_correcte": "c",
+      "explication_correcte": "Le cloud vérifie le jeton signé (projet, branche) et délivre un accès qui expire en quelques minutes. Rien à faire tourner, rien à voler durablement.",
+      "explication_erreur": "OIDC ne touche ni aux logs ni à la vitesse, et le rôle obtenu a toujours des permissions IAM, qu'il faut limiter.",
+      "termes_lexique": [
+        "oidc",
+        "iam"
+      ]
+    },
+    {
+      "id": "q-cisecret-014",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "avance",
+      "enonce": "Quel est le risque de ce Dockerfile ?",
+      "extrait": {
+        "langage": "dockerfile",
+        "code": "FROM node:20\nARG NPM_TOKEN\nRUN echo \"//registry.npmjs.org/:_authToken=$NPM_TOKEN\" > .npmrc && npm ci\nCOPY . ."
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "npm ci ne lit pas le fichier .npmrc"
+        },
+        {
+          "id": "b",
+          "texte": "ARG est interdit avant RUN"
+        },
+        {
+          "id": "c",
+          "texte": "Aucun, les ARG ne sont jamais conservés"
+        },
+        {
+          "id": "d",
+          "texte": "Le jeton reste dans le fichier .npmrc d'une couche de l'image : utiliser un secret de build (RUN --mount=type=secret)"
+        }
+      ],
+      "reponse_correcte": "d",
+      "explication_correcte": "Quiconque récupère l'image peut lire .npmrc dans la couche. Avec --mount=type=secret, le jeton n'est disponible que pendant le RUN et n'est pas écrit dans l'image.",
+      "explication_erreur": "npm ci lit bien .npmrc, et ARG avant RUN est valide. Les valeurs d'ARG peuvent aussi rester visibles dans l'historique de l'image.",
+      "termes_lexique": [
+        "couche-image",
+        "secret",
+        "dockerfile"
+      ]
+    },
+    {
+      "id": "q-cisecret-015",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "avance",
+      "enonce": "Une variable masquée apparaît malgré tout en clair dans un log. Quelle explication est possible ?",
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Le script a transformé la valeur avant de l'afficher (base64, découpage), et le masquage ne reconnaît plus la chaîne"
+        },
+        {
+          "id": "b",
+          "texte": "Le masquage ne fonctionne que le week-end"
+        },
+        {
+          "id": "c",
+          "texte": "Les variables masquées ne sont jamais injectées"
+        },
+        {
+          "id": "d",
+          "texte": "Le log a été chiffré puis déchiffré"
+        }
+      ],
+      "reponse_correcte": "a",
+      "explication_correcte": "Le masquage cherche la valeur exacte. Une fois encodée ou coupée, elle passe : n'affiche jamais un secret, même transformé.",
+      "explication_erreur": "Le masquage n'a pas d'horaire, la variable est bien injectée, et les logs ne sont pas chiffrés.",
+      "termes_lexique": [
+        "variable-ci"
+      ]
+    },
+    {
+      "id": "q-cisecret-016",
+      "module_id": "cicd",
+      "sous_module_id": "cicd-secrets",
+      "difficulte": "avance",
+      "enonce": "La CI échoue sur ce résultat de gitleaks. Que fais-tu ?",
+      "extrait": {
+        "langage": "sortie",
+        "code": "Finding:     STRIPE_KEY = \"sk_live_••••••••••••\"\nRuleID:      stripe-access-token\nFile:        src/payment/config.py\nLine:        12\nCommit:      4b7d013"
+      },
+      "choix": [
+        {
+          "id": "a",
+          "texte": "Ajouter la règle à la liste d'exclusions pour débloquer la CI"
+        },
+        {
+          "id": "b",
+          "texte": "Révoquer la clé chez Stripe, la remplacer par une variable ou un gestionnaire de secrets, puis nettoyer l'historique"
+        },
+        {
+          "id": "c",
+          "texte": "Renommer la variable pour que gitleaks ne la reconnaisse plus"
+        },
+        {
+          "id": "d",
+          "texte": "Relancer le job jusqu'à ce qu'il passe"
+        }
+      ],
+      "reponse_correcte": "b",
+      "explication_correcte": "Une vraie clé live a été commitée : elle doit être considérée comme compromise. La CI a fait son travail.",
+      "explication_erreur": "Exclure, renommer ou relancer cache le problème : la clé reste valide et lisible dans le dépôt.",
+      "termes_lexique": [
+        "detection-secrets",
+        "secret"
+      ]
     }
   ],
   "lexique": [
@@ -27270,6 +29095,134 @@
         "alerte",
         "incident"
       ]
+    },
+    {
+      "id": "moindre-privilege",
+      "terme": "Moindre privilège",
+      "categorie": "Sécurité",
+      "module_id": "linux-fondamentaux",
+      "en_bref": "Chaque utilisateur, service ou pipeline reçoit uniquement les droits dont il a besoin, rien de plus.",
+      "analogie": "Comme un badge d'hôtel qui n'ouvre que ta chambre, pas tout l'étage.",
+      "definition": "Principe de sécurité qui consiste à limiter les droits d'un compte ou d'un processus au strict nécessaire, pour réduire les dégâts possibles en cas d'erreur ou de compromission.",
+      "role_cicd": "Un runner ou un compte de déploiement ne reçoit que les accès utiles à son job : un pipeline de test n'a pas besoin des identifiants de production.",
+      "exemple": "deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart api",
+      "voir_aussi": [
+        "sudo",
+        "root",
+        "capabilities"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "terme": "Capabilities Linux",
+      "categorie": "Sécurité",
+      "module_id": "linux-fondamentaux",
+      "en_bref": "Les pouvoirs de root découpés en petits morceaux, qu'on peut donner un par un.",
+      "analogie": "Plutôt que de confier le trousseau entier, tu donnes seulement la clé de la porte utile.",
+      "definition": "Mécanisme du noyau qui divise les privilèges de root en une quarantaine de droits séparés (CAP_NET_BIND_SERVICE, CAP_SYS_ADMIN…). Un processus peut recevoir une capability sans être root.",
+      "role_cicd": "Dans un conteneur, on retire toutes les capabilities (--cap-drop ALL) puis on rajoute seulement celles dont l'application a besoin.",
+      "exemple": "sudo setcap cap_net_bind_service=+ep /usr/local/bin/monapp\ngetcap /usr/local/bin/monapp",
+      "voir_aussi": [
+        "root",
+        "moindre-privilege",
+        "conteneur"
+      ]
+    },
+    {
+      "id": "namespace-linux",
+      "terme": "Namespace Linux",
+      "categorie": "Sécurité",
+      "module_id": "linux-fondamentaux",
+      "en_bref": "Une vue privée du système : le processus croit être seul sur la machine.",
+      "analogie": "Comme des chambres d'hôtel : chacune a son numéro 1, son téléphone, sa vue, mais c'est le même bâtiment.",
+      "definition": "Mécanisme du noyau qui isole ce qu'un processus voit : ses PID, ses interfaces réseau, ses points de montage, son nom d'hôte, ses utilisateurs. C'est une des deux briques des conteneurs, avec les cgroups.",
+      "role_cicd": "Chaque job lancé dans un conteneur a ses propres namespaces : il ne voit pas les processus des autres jobs du runner.",
+      "exemple": "lsns            # liste les namespaces\nsudo unshare --pid --fork --mount-proc bash   # shell avec son propre espace de PID",
+      "voir_aussi": [
+        "cgroup",
+        "conteneur",
+        "processus"
+      ]
+    },
+    {
+      "id": "cgroup",
+      "terme": "cgroup",
+      "categorie": "Sécurité",
+      "module_id": "linux-fondamentaux",
+      "en_bref": "Le compteur et le plafond de ressources d'un groupe de processus.",
+      "analogie": "Comme un forfait mobile : une fois la limite atteinte, ça coupe.",
+      "definition": "Control group : mécanisme du noyau qui mesure et limite la mémoire, le CPU et les entrées/sorties d'un groupe de processus. Un dépassement de la limite mémoire déclenche l'OOM killer.",
+      "role_cicd": "Les limites --memory et --cpus de Docker, et les limits Kubernetes, sont appliquées par les cgroups.",
+      "exemple": "docker run --memory 256m --cpus 0.5 nginx\nsystemctl status api   # affiche le cgroup du service",
+      "voir_aussi": [
+        "namespace-linux",
+        "conteneur",
+        "systemd"
+      ]
+    },
+    {
+      "id": "setuid",
+      "terme": "Bit setuid",
+      "categorie": "Sécurité",
+      "module_id": "linux-fondamentaux",
+      "en_bref": "Un programme marqué setuid s'exécute avec les droits de son propriétaire, souvent root.",
+      "analogie": "Comme un guichet où l'employé agit avec l'autorité de la banque, pas avec la tienne.",
+      "definition": "Droit spécial (s à la place du x du propriétaire) qui fait tourner un exécutable avec l'identité de son propriétaire. Nécessaire pour passwd, dangereux sur un programme qui n'est pas prévu pour.",
+      "role_cicd": "Un audit de sécurité liste les binaires setuid (find / -perm -4000) et signale ceux qui ne font pas partie du système.",
+      "exemple": "ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root root 59976 /usr/bin/passwd",
+      "voir_aussi": [
+        "permissions-unix",
+        "chmod",
+        "root"
+      ]
+    },
+    {
+      "id": "reverse-proxy",
+      "terme": "Reverse proxy",
+      "categorie": "Réseau",
+      "module_id": "reseau",
+      "en_bref": "Le serveur d'accueil qui reçoit les visiteurs et les envoie vers la bonne application.",
+      "analogie": "Comme l'accueil d'un immeuble : tu donnes le nom de la société, on t'indique le bon étage.",
+      "definition": "Serveur placé devant une ou plusieurs applications. Il reçoit les requêtes des clients, termine souvent TLS, puis les transmet au bon service interne. Nginx, HAProxy, Traefik et les Ingress Kubernetes jouent ce rôle.",
+      "role_cicd": "Après un déploiement, le reverse proxy bascule le trafic vers la nouvelle version ; un 502 juste après signale souvent un service pas encore prêt.",
+      "exemple": "location / {\n  proxy_pass http://127.0.0.1:3000;\n  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n}",
+      "voir_aussi": [
+        "tls",
+        "http",
+        "ingress"
+      ]
+    },
+    {
+      "id": "oidc",
+      "terme": "OIDC (jeton d’identité)",
+      "categorie": "CI/CD",
+      "module_id": "cicd",
+      "en_bref": "Le pipeline prouve qui il est et reçoit un accès temporaire, sans mot de passe stocké.",
+      "analogie": "Comme un badge visiteur valable une heure, au lieu d'une clé copiée qui ouvre pour toujours.",
+      "definition": "OpenID Connect : protocole d'identité. En CI/CD, le job reçoit un jeton signé (id_token) que le cloud ou Vault échange contre des identifiants temporaires, après avoir vérifié le projet et la branche.",
+      "role_cicd": "Remplace les clés d'accès cloud permanentes rangées dans les variables CI : rien à faire tourner, rien à voler durablement.",
+      "exemple": "deploy:\n  id_tokens:\n    CLOUD_TOKEN:\n      aud: https://cloud.exemple.fr",
+      "voir_aussi": [
+        "variable-ci",
+        "iam",
+        "gestionnaire-secrets"
+      ]
+    },
+    {
+      "id": "gestionnaire-secrets",
+      "terme": "Gestionnaire de secrets",
+      "categorie": "Sécurité",
+      "module_id": "cicd",
+      "en_bref": "Un coffre-fort central pour les mots de passe, clés et jetons, avec contrôle d'accès et historique.",
+      "analogie": "Comme le coffre d'une banque : on y entre avec une autorisation, et chaque passage est noté.",
+      "definition": "Service (HashiCorp Vault, Azure Key Vault, AWS Secrets Manager…) qui stocke les secrets chiffrés, contrôle qui peut les lire, trace chaque accès et facilite la rotation, voire génère des secrets temporaires.",
+      "role_cicd": "Le pipeline lit le secret au moment du job, souvent après une authentification OIDC ; il n'est jamais écrit dans le dépôt.",
+      "exemple": "vault kv get -field=password secret/app/db",
+      "voir_aussi": [
+        "secret",
+        "oidc",
+        "variable-ci"
+      ]
     }
   ],
   "objectifs": {
@@ -27315,7 +29268,9 @@
           "cloud-notions",
           "k8s-objets",
           "ans-bases",
-          "obs-fondamentaux"
+          "obs-fondamentaux",
+          "res-tls-proxy",
+          "linux-securite"
         ]
       },
       {
@@ -27342,7 +29297,8 @@
           "scr-python",
           "k8s-gitops",
           "culture-mesure",
-          "culture-principes"
+          "culture-principes",
+          "cicd-secrets"
         ]
       },
       {
@@ -27371,7 +29327,9 @@
           "ans-bases",
           "sre-plateforme",
           "obs-prometheus",
-          "cicd-gitlab"
+          "cicd-gitlab",
+          "res-tls-proxy",
+          "cicd-secrets"
         ]
       },
       {
@@ -27399,7 +29357,9 @@
           "culture-mesure",
           "ans-playbooks",
           "scr-python",
-          "cloud-notions"
+          "cloud-notions",
+          "res-tls-proxy",
+          "linux-securite"
         ]
       }
     ]

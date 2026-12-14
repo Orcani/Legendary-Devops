@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { PREFIXE_BROUILLON } from '../lib/brouillons'
+import { rangActuel } from '../lib/rangs'
 import {
   normaliserProgression,
   enregistrerSession,
@@ -10,19 +11,8 @@ import {
 
 export { calculerNiveauDepuisXP, NIVEAU_MAX, xpRequis }
 
-export const TITRES = [
-  [1, 3, 'Stagiaire DevOps', '🧑‍💻'],
-  [4, 7, 'Junior DevOps', '🔧'],
-  [8, 12, 'DevOps Engineer', '⚙️'],
-  [13, 18, 'DevOps Confirmé', '🚀'],
-  [19, 25, 'DevOps Senior', '🏗️'],
-  [26, 33, 'DevSecOps Expert', '🔐'],
-  [34, 42, 'Principal Engineer', '🌐'],
-  [43, 49, 'Staff Engineer', '🏆'],
-  [50, 50, 'Légende du DevOps', '⚡'],
-].map(([min, max, titre, emoji]) => ({ min, max, titre, emoji }))
-
-export const titrePourNiveau = niveau => TITRES.find(t => niveau >= t.min && niveau <= t.max) || TITRES[0]
+// Les titres dépendent de la maîtrise (D-59) : voir src/lib/rangs.js.
+const rangDe = s => rangActuel({ modules: s.modules, questions: s.questions, resultats: s.resultats_par_question }).rang
 
 // Clés du stockage local (préférences et repères de l'interface, propres à l'appareil).
 const CLE_THEME = 'devops-quiz-theme'
@@ -124,6 +114,7 @@ const useStatsStore = create((set, get) => ({
     try {
       if (!get().ready) throw new Error('La progression doit être chargée avant de sauvegarder.')
       const niveauAvant = get().niveau
+      const rangAvant = rangDe(get())
       let result
       if (window.electronAPI) {
         result = await window.electronAPI.saveSession(session)
@@ -134,7 +125,7 @@ const useStatsStore = create((set, get) => ({
         localStorage.setItem(CLE_PROGRESSION_NAVIGATEUR, JSON.stringify(result.progression))
       }
       set(result.progression)
-      return { ...result, niveauAvant }
+      return { ...result, niveauAvant, rangAvant, rangApres: rangDe(get()) }
     } catch (e) {
       return { success: false, error: e.message }
     }

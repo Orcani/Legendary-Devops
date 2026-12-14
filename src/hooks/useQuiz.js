@@ -127,6 +127,8 @@ export default function useQuiz({
         ...result.session,
         niveauAvant: result.niveauAvant ?? null,
         niveauApres: result.progression?.niveau ?? null,
+        rangAvant: result.rangAvant ?? null,
+        rangApres: result.rangApres ?? null,
       })
       try {
         localStorage.removeItem(draftKey)
