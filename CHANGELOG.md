@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.5.2 — 2026-12-15
+
+- Ressources précises pour les 56 étapes : chaque vidéo pointe sur l'épisode qui traite le sujet (plus aucune playlist), et chaque lab sur le scénario exact (Killercoda, niveaux Bandit, Learn Git Branching, labs PortSwigger, tutoriels HashiCorp).
+- Raccourcis clavier du terminal dans « Arborescence & FHS ».
+- Liens génériques ou payants retirés (pages d'accueil Killercoda, KodeKloud, iximiuz).
+
 ## 1.5.1 — 2026-12-15
 
 - Écran « Par où commencer ? » mis à jour : méthode en cinq temps, DevSecOps, choix de l'objectif, téléphone et rappels.

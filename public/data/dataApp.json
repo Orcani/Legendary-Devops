@@ -77,9 +77,27 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Linux : devenir sysadmin",
+              "titre": "Hiérarchie du système de fichiers (FHS)",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWp1yRsq3-PyyisSIDg94ct9"
+              "url": "https://www.youtube.com/watch?v=ixch0N_Ty6c"
+            },
+            {
+              "type": "video",
+              "titre": "Les commandes pour débuter",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=6rxwGTIPpjA"
+            },
+            {
+              "type": "video",
+              "titre": "11 raccourcis clavier pour le terminal",
+              "source": "Docstring",
+              "url": "https://www.youtube.com/watch?v=jjnJiEryOj0"
+            },
+            {
+              "type": "video",
+              "titre": "Les raccourcis clavier du terminal Bash",
+              "source": "Cloud for everything",
+              "url": "https://www.youtube.com/watch?v=n1ZgmKerOpw"
             },
             {
               "type": "cours",
@@ -89,15 +107,27 @@
             },
             {
               "type": "lab",
-              "titre": "Bandit : un jeu pour pratiquer le terminal",
-              "source": "OverTheWire",
-              "url": "https://overthewire.org/wargames/bandit/"
+              "titre": "Leçon 1 : lister les fichiers avec ls (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-01-ls"
             },
             {
               "type": "lab",
-              "titre": "Scénarios Linux",
+              "titre": "Leçon 3 : se déplacer et créer des dossiers (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/linux"
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-03-directories"
+            },
+            {
+              "type": "lab",
+              "titre": "Leçon 12 : l'historique des commandes (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-12-history"
+            },
+            {
+              "type": "lab",
+              "titre": "Bandit 0 → 1 : lire un fichier du dossier personnel",
+              "source": "OverTheWire",
+              "url": "https://overthewire.org/wargames/bandit/bandit1.html"
             }
           ]
         },
@@ -166,9 +196,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Linux : devenir sysadmin",
+              "titre": "Les permissions sur fichiers et répertoires",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWp1yRsq3-PyyisSIDg94ct9"
+              "url": "https://www.youtube.com/watch?v=A2aaJVc5PD8"
+            },
+            {
+              "type": "video",
+              "titre": "Su et sudo : devenir root",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=1XqBbDQ0C1g"
             },
             {
               "type": "cours",
@@ -184,15 +220,15 @@
             },
             {
               "type": "lab",
-              "titre": "Bandit : un jeu pour pratiquer le terminal",
-              "source": "OverTheWire",
-              "url": "https://overthewire.org/wargames/bandit/"
+              "titre": "Leçon 20 : les permissions (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-20-permissions"
             },
             {
               "type": "lab",
-              "titre": "Labs Linux gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/linux"
+              "titre": "Leçon 13 : élever ses privilèges avec sudo (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-13-sudo"
             }
           ]
         },
@@ -262,9 +298,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Linux : devenir sysadmin",
+              "titre": "Systemd : introduction",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWp1yRsq3-PyyisSIDg94ct9"
+              "url": "https://www.youtube.com/watch?v=1w6FD9jV0BQ"
+            },
+            {
+              "type": "video",
+              "titre": "Systemd : premier service",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=IWv9C6Qh7nM"
+            },
+            {
+              "type": "video",
+              "titre": "Systemd : journalctl et les logs",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=aSX4qQPLDrI"
             },
             {
               "type": "cours",
@@ -280,13 +328,13 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Linux",
+              "titre": "Leçon 14 : lire les journaux (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/linux"
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-14-logs"
             },
             {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
+              "titre": "Terminal Ubuntu : essaie systemctl et journalctl",
               "source": "Killercoda",
               "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             }
@@ -352,6 +400,24 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Comment sont implémentés les conteneurs sous Linux ?",
+              "source": "BreizhCamp",
+              "url": "https://www.youtube.com/watch?v=8Bynwyg8RIg"
+            },
+            {
+              "type": "video",
+              "titre": "Network namespaces et vethernet, à la main comme Docker",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=0IHvrb4704Y"
+            },
+            {
+              "type": "video",
+              "titre": "Sécuriser le user namespace",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=W6p_aiYplbM"
+            },
+            {
               "type": "cours",
               "titre": "Capabilities",
               "source": "Stéphane Robert",
@@ -368,18 +434,6 @@
               "titre": "cgroups",
               "source": "Stéphane Robert",
               "url": "https://www.stephane-robert.info/docs/admin-serveurs/linux/internals/cgroups/"
-            },
-            {
-              "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
-            },
-            {
-              "type": "lab",
-              "titre": "Labs réseau et conteneurs",
-              "source": "iximiuz Labs",
-              "url": "https://labs.iximiuz.com/"
             },
             {
               "type": "cours",
@@ -404,6 +458,18 @@
               "titre": "cgroups(7)",
               "source": "man7.org",
               "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html"
+            },
+            {
+              "type": "lab",
+              "titre": "Les namespaces d'un conteneur Docker (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/container-namespaces-docker"
+            },
+            {
+              "type": "lab",
+              "titre": "Durcir un serveur : fermer les ports ouverts (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/system-hardening-close-open-ports"
             }
           ]
         }
@@ -495,9 +561,27 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Linux : devenir sysadmin",
+              "titre": "La commande find",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWp1yRsq3-PyyisSIDg94ct9"
+              "url": "https://www.youtube.com/watch?v=SMpMJCDXgSU"
+            },
+            {
+              "type": "video",
+              "titre": "La commande grep",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=we0-uzKtsd0"
+            },
+            {
+              "type": "video",
+              "titre": "Sorties : stdin, stdout et stderr",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=XwFdweLVsdw"
+            },
+            {
+              "type": "video",
+              "titre": "Redirections, pipe et tee",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=k3mdawfP07Y"
             },
             {
               "type": "cours",
@@ -513,15 +597,27 @@
             },
             {
               "type": "lab",
-              "titre": "Bandit : un jeu pour pratiquer le terminal",
-              "source": "OverTheWire",
-              "url": "https://overthewire.org/wargames/bandit/"
+              "titre": "Leçon 5 : les pipes (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-05-pipes"
             },
             {
               "type": "lab",
-              "titre": "Scénarios Linux",
+              "titre": "Leçon 15 : les flux et redirections (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/linux"
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-15-streams"
+            },
+            {
+              "type": "lab",
+              "titre": "Bandit 5 → 6 : retrouver un fichier avec find",
+              "source": "OverTheWire",
+              "url": "https://overthewire.org/wargames/bandit/bandit6.html"
+            },
+            {
+              "type": "lab",
+              "titre": "Bandit 7 → 8 : filtrer un fichier avec grep",
+              "source": "OverTheWire",
+              "url": "https://overthewire.org/wargames/bandit/bandit8.html"
             }
           ]
         },
@@ -583,9 +679,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Linux : devenir sysadmin",
+              "titre": "Utilisateurs et groupes",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWp1yRsq3-PyyisSIDg94ct9"
+              "url": "https://www.youtube.com/watch?v=10Sa5lJ5NZs"
+            },
+            {
+              "type": "video",
+              "titre": "Gérer les paquets avec APT sur Ubuntu Server",
+              "source": "innovLia",
+              "url": "https://www.youtube.com/watch?v=IcRPsypn2Fc"
             },
             {
               "type": "cours",
@@ -601,15 +703,15 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Linux",
+              "titre": "Leçon 11 : gérer les utilisateurs (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/linux"
+              "url": "https://killercoda.com/pawelpiwosz/course/linuxFundamentals/lf-11-users"
             },
             {
               "type": "lab",
-              "titre": "Labs Linux gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/linux"
+              "titre": "Terminal Ubuntu : installe un paquet avec apt",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             }
           ]
         },
@@ -672,9 +774,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "SSH : débutant à avancé",
+              "titre": "SSH : introduction, c'est quoi ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWp0emQkznjREGn0SEkQYA6p"
+              "url": "https://www.youtube.com/watch?v=gclyVcmpRaM"
+            },
+            {
+              "type": "video",
+              "titre": "SSH : générer et utiliser des clés (ssh-keygen, ssh-copy-id)",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=pLJC96zfwrE"
+            },
+            {
+              "type": "video",
+              "titre": "SSH : configurer le serveur avec sshd_config",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=qrS1rSFb-1w"
             },
             {
               "type": "cours",
@@ -690,15 +804,15 @@
             },
             {
               "type": "lab",
-              "titre": "Bandit : un jeu pour pratiquer le terminal",
+              "titre": "Bandit 0 : se connecter en SSH",
               "source": "OverTheWire",
-              "url": "https://overthewire.org/wargames/bandit/"
+              "url": "https://overthewire.org/wargames/bandit/bandit0.html"
             },
             {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
+              "titre": "Bandit 13 → 14 : se connecter avec une clé privée",
+              "source": "OverTheWire",
+              "url": "https://overthewire.org/wargames/bandit/bandit14.html"
             }
           ]
         }
@@ -788,9 +902,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Git pour débuter",
+              "titre": "Git : premiers pas et commit",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWpUfM8BaIU1deH6peqHdmWL"
+              "url": "https://www.youtube.com/watch?v=0sGQgfUdCAY"
+            },
+            {
+              "type": "video",
+              "titre": "Git : consulter les logs (git log)",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=fqzfjATac7A"
+            },
+            {
+              "type": "video",
+              "titre": "Git : différence entre commits (git diff)",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=ia0GqBBRySU"
             },
             {
               "type": "cours",
@@ -806,9 +932,15 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Git",
+              "titre": "Premier dépôt Git (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/git"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d1-lab1-first-repository"
+            },
+            {
+              "type": "lab",
+              "titre": "Learn Git Branching : les commits (en français)",
+              "source": "learngitbranching.js.org",
+              "url": "https://learngitbranching.js.org/?locale=fr_FR&level=intro1"
             }
           ]
         },
@@ -872,9 +1004,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Git pour débuter",
+              "titre": "Git : nos premières branches",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWpUfM8BaIU1deH6peqHdmWL"
+              "url": "https://www.youtube.com/watch?v=Rf99iBNxQ7I"
+            },
+            {
+              "type": "video",
+              "titre": "Git : les branches en développement (merge, checkout)",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=EIT6pQ7jCmE"
+            },
+            {
+              "type": "video",
+              "titre": "Merge ou rebase : quelles différences ?",
+              "source": "InfraSquad FR",
+              "url": "https://www.youtube.com/watch?v=U1AEW3yjQR4"
             },
             {
               "type": "cours",
@@ -890,15 +1034,21 @@
             },
             {
               "type": "lab",
-              "titre": "Learn Git Branching (en français)",
+              "titre": "Learn Git Branching : les branches (en français)",
               "source": "learngitbranching.js.org",
-              "url": "https://learngitbranching.js.org/?locale=fr_FR"
+              "url": "https://learngitbranching.js.org/?locale=fr_FR&level=intro2"
             },
             {
               "type": "lab",
-              "titre": "Scénarios Git",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/git"
+              "titre": "Learn Git Branching : merge (en français)",
+              "source": "learngitbranching.js.org",
+              "url": "https://learngitbranching.js.org/?locale=fr_FR&level=intro3"
+            },
+            {
+              "type": "lab",
+              "titre": "Learn Git Branching : rebase (en français)",
+              "source": "learngitbranching.js.org",
+              "url": "https://learngitbranching.js.org/?locale=fr_FR&level=intro4"
             }
           ]
         },
@@ -962,9 +1112,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Git pour débuter",
+              "titre": "Relier un dépôt local à GitLab avec origin",
+              "source": "InfraSquad FR",
+              "url": "https://www.youtube.com/watch?v=lIvCF2x-6e0"
+            },
+            {
+              "type": "video",
+              "titre": "Git push, pull et fetch",
+              "source": "InfraSquad FR",
+              "url": "https://www.youtube.com/watch?v=x4x93DueW6A"
+            },
+            {
+              "type": "video",
+              "titre": "GitLab : première merge request",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWpUfM8BaIU1deH6peqHdmWL"
+              "url": "https://www.youtube.com/watch?v=mq8MapU8uP8"
             },
             {
               "type": "cours",
@@ -980,15 +1142,21 @@
             },
             {
               "type": "lab",
-              "titre": "Cours GitLab pas à pas",
+              "titre": "Dépôts distants et conflits (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d1-lab2-remotes-and-conflicts"
             },
             {
               "type": "lab",
-              "titre": "Scénarios Git",
+              "titre": "Branches et merge requests dans GitLab (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/git"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d1-lab4-branching-and-merge-requests"
+            },
+            {
+              "type": "lab",
+              "titre": "Learn Git Branching : git clone (en français)",
+              "source": "learngitbranching.js.org",
+              "url": "https://learngitbranching.js.org/?locale=fr_FR&level=remote1"
             }
           ]
         }
@@ -1072,9 +1240,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Docker de A à Z",
+              "titre": "Docker : c'est quoi ? en 5 minutes",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWq0iz59-px2z-qjDdZKEvWd"
+              "url": "https://www.youtube.com/watch?v=GVogBCqrXck"
+            },
+            {
+              "type": "video",
+              "titre": "Docker : manipuler les conteneurs",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=IdMp7RhFVdA"
             },
             {
               "type": "video",
@@ -1090,15 +1264,15 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Docker",
+              "titre": "Lancer un conteneur et publier un port (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/docker"
+              "url": "https://killercoda.com/docker/scenario/publishing-ports"
             },
             {
               "type": "lab",
-              "titre": "Labs Docker gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/docker"
+              "titre": "Passer des variables d'environnement (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/docker/scenario/environment-variables"
             }
           ]
         },
@@ -1161,9 +1335,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Docker de A à Z",
+              "titre": "Le Dockerfile et ses instructions",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWq0iz59-px2z-qjDdZKEvWd"
+              "url": "https://www.youtube.com/watch?v=BUJAI1ptUu8"
+            },
+            {
+              "type": "video",
+              "titre": "Les layers Docker, c'est quoi ?",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=_iUjrWhzx9o"
+            },
+            {
+              "type": "video",
+              "titre": "Dockerfile : 25 bonnes pratiques",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=rVJMH9iuelA"
             },
             {
               "type": "cours",
@@ -1179,15 +1365,21 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Docker",
+              "titre": "Construire une image (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/docker"
+              "url": "https://killercoda.com/docker/scenario/container-build"
             },
             {
               "type": "lab",
-              "titre": "Labs Docker gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/docker"
+              "titre": "CMD ou ENTRYPOINT (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/docker/scenario/cmd-or-entrypoint"
+            },
+            {
+              "type": "lab",
+              "titre": "Bonnes pratiques Dockerfile (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/docker/scenario/dockerfile-best-practices"
             }
           ]
         },
@@ -1250,9 +1442,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Docker Compose",
+              "titre": "Docker : les volumes pour garder les données",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqaC1pdx02SrrgOaL2ZL7G0"
+              "url": "https://www.youtube.com/watch?v=lstTLSM5494"
+            },
+            {
+              "type": "video",
+              "titre": "Les réseaux Docker : bridge, exposition et publish",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=lrBlaHxhpQk"
+            },
+            {
+              "type": "video",
+              "titre": "Docker Compose : introduction et premier run",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=pMAGe6nTkws"
             },
             {
               "type": "video",
@@ -1274,9 +1478,27 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Docker",
+              "titre": "Les volumes Docker (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/docker"
+              "url": "https://killercoda.com/docker/scenario/volumes"
+            },
+            {
+              "type": "lab",
+              "titre": "Les bind mounts (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/docker/scenario/bind-mounts"
+            },
+            {
+              "type": "lab",
+              "titre": "Les réseaux Docker (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/docker/scenario/networks"
+            },
+            {
+              "type": "lab",
+              "titre": "Les bases de Docker Compose (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/docker/scenario/docker-compose-basics"
             }
           ]
         }
@@ -1360,9 +1582,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Docker de A à Z",
+              "titre": "Images : tags, pull et push",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWq0iz59-px2z-qjDdZKEvWd"
+              "url": "https://www.youtube.com/watch?v=Lu7klFVxvnY"
+            },
+            {
+              "type": "video",
+              "titre": "Docker : le build multistage",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=Cnw5BeEj1HA"
+            },
+            {
+              "type": "video",
+              "titre": "Docker : installer une registry",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=Eq5G8AdPjEE"
             },
             {
               "type": "cours",
@@ -1378,9 +1612,9 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Docker",
+              "titre": "Utiliser une image par son digest (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/docker"
+              "url": "https://killercoda.com/killer-shell-cks/scenario/image-use-digest"
             }
           ]
         },
@@ -1442,6 +1676,24 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Docker : pratiques de sécurité",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=VMzgt1434c8"
+            },
+            {
+              "type": "video",
+              "titre": "Sécuriser le user namespace",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=W6p_aiYplbM"
+            },
+            {
+              "type": "video",
+              "titre": "Pipeline : scan avec Trivy",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=RM5sWks-b2E"
+            },
+            {
               "type": "cours",
               "titre": "Trivy",
               "source": "Stéphane Robert",
@@ -1467,9 +1719,21 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Docker",
+              "titre": "Scanner les vulnérabilités d'une image avec Trivy (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/docker"
+              "url": "https://killercoda.com/killer-shell-cks/scenario/image-vulnerability-scanning-trivy"
+            },
+            {
+              "type": "lab",
+              "titre": "Ne pas lancer l'image en root (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/container-image-footprint-user"
+            },
+            {
+              "type": "lab",
+              "titre": "Durcir un conteneur (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/container-hardening"
             }
           ]
         }
@@ -1560,9 +1824,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Scripting Bash, un exemple pour apprendre",
+              "titre": "Bash : objectifs et entête de script",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWpGvmy-ddJeDxxw2-QZ-AGp"
+              "url": "https://www.youtube.com/watch?v=3CR7tS56Obo"
+            },
+            {
+              "type": "video",
+              "titre": "Bash : conditions et arguments",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=t7_7-BK66Xs"
+            },
+            {
+              "type": "video",
+              "titre": "Bash : les boucles for",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=Izn136vs5jY"
             },
             {
               "type": "video",
@@ -1584,7 +1860,7 @@
             },
             {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
+              "titre": "Terminal Ubuntu : écris et lance ton script",
               "source": "Killercoda",
               "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             }
@@ -1649,9 +1925,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Python : tutos et formation",
+              "titre": "Python : virtualenv pour gérer les dépendances",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWr7m35ZLEul4lFJQfO4PfGQ"
+              "url": "https://www.youtube.com/watch?v=heWbJW6cFIQ"
+            },
+            {
+              "type": "video",
+              "titre": "Python : pip, le gestionnaire de librairies",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=DFWMFPxZpE4"
+            },
+            {
+              "type": "video",
+              "titre": "Python : le module os",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=eSUC6pRM2qg"
             },
             {
               "type": "cours",
@@ -1667,7 +1955,7 @@
             },
             {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
+              "titre": "Terminal Ubuntu : crée un venv et lance ton script",
               "source": "Killercoda",
               "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             }
@@ -1756,9 +2044,27 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Netcat : 0 to hero",
+              "titre": "Adresse IP : calculer les masques de sous-réseaux",
+              "source": "IT-Connect",
+              "url": "https://www.youtube.com/watch?v=qJIXgl0EjtI"
+            },
+            {
+              "type": "video",
+              "titre": "Ports et protocoles en 5 minutes",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=YSl6bordSh8"
+            },
+            {
+              "type": "video",
+              "titre": "Les protocoles TCP et UDP",
+              "source": "IT-Connect",
+              "url": "https://www.youtube.com/watch?v=kiw1g6GrGJ0"
+            },
+            {
+              "type": "video",
+              "titre": "Netcat : scan de ports",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWr5BceQz8UuB8wDFxLDYoE2"
+              "url": "https://www.youtube.com/watch?v=ovVTkRp_QRo"
             },
             {
               "type": "cours",
@@ -1774,15 +2080,15 @@
             },
             {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
+              "titre": "Exercices de calcul de sous-réseaux (en anglais)",
+              "source": "subnettingpractice.com",
+              "url": "https://subnettingpractice.com/"
             },
             {
               "type": "lab",
-              "titre": "Labs réseau et conteneurs",
-              "source": "iximiuz Labs",
-              "url": "https://labs.iximiuz.com/"
+              "titre": "Bandit 14 → 15 : envoyer un message sur un port",
+              "source": "OverTheWire",
+              "url": "https://overthewire.org/wargames/bandit/bandit15.html"
             }
           ]
         },
@@ -1845,6 +2151,30 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Comprendre le DNS en 5 minutes",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=qzWdzAvfBoo"
+            },
+            {
+              "type": "video",
+              "titre": "Comprendre le chiffrement SSL/TLS (et le HTTPS)",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=7W7WPMX7arI"
+            },
+            {
+              "type": "video",
+              "titre": "Netcat : une connexion HTTP à la main",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=6EE1yB9yqMo"
+            },
+            {
+              "type": "video",
+              "titre": "iptables : principes et notions",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=ByTtN3pgnP0"
+            },
+            {
               "type": "cours",
               "titre": "DNS",
               "source": "Stéphane Robert",
@@ -1863,14 +2193,8 @@
               "url": "https://www.stephane-robert.info/docs/reseaux/fondamentaux/pare-feu/"
             },
             {
-              "type": "video",
-              "titre": "iptables pour débuter",
-              "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrI_ri_djf3R3RCyDOsyKoC"
-            },
-            {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
+              "titre": "Terminal Ubuntu : teste dig et curl",
               "source": "Killercoda",
               "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             }
@@ -1935,9 +2259,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "tcpdump pour débuter",
+              "titre": "Commandes réseau Linux pour diagnostiquer",
+              "source": "AngleFormation",
+              "url": "https://www.youtube.com/watch?v=rcWUUNhZ5io"
+            },
+            {
+              "type": "video",
+              "titre": "Au-delà de ping et traceroute : 4 outils réseau",
+              "source": "Ordirepar",
+              "url": "https://www.youtube.com/watch?v=aghsChZENr8"
+            },
+            {
+              "type": "video",
+              "titre": "tcpdump : capturer les paquets d'une IP ou d'un port",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWoZKR8XLO-ijfbcN5PSJ-PM"
+              "url": "https://www.youtube.com/watch?v=8DbpiDHsUPU"
             },
             {
               "type": "cours",
@@ -1953,15 +2289,15 @@
             },
             {
               "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
+              "titre": "Panne à réparer : DNS et découverte de service (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/07-dns-service-discovery"
             },
             {
               "type": "lab",
-              "titre": "Labs réseau et conteneurs",
-              "source": "iximiuz Labs",
-              "url": "https://labs.iximiuz.com/"
+              "titre": "Terminal Ubuntu : ping, ss, dig et curl",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             }
           ]
         },
@@ -2026,15 +2362,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "OpenSSL pour débuter",
-              "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWoyjDsm9XEAod3WpEQWYqaK"
+              "titre": "Comprendre le proxy et le reverse proxy en 5 minutes",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=MpP02aZPSNQ"
             },
             {
               "type": "video",
-              "titre": "Traefik : tutos et formation",
+              "titre": "OpenSSL : notions et introduction",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWpdJrBM_tNWzanTBAO3ZmcN"
+              "url": "https://www.youtube.com/watch?v=Nl_kQEZYLmQ"
+            },
+            {
+              "type": "video",
+              "titre": "Traefik : HTTPS avec un certificat Let's Encrypt",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=hDSqpSF5ksQ"
             },
             {
               "type": "cours",
@@ -2047,12 +2389,6 @@
               "titre": "Générer des certificats",
               "source": "Stéphane Robert",
               "url": "https://www.stephane-robert.info/docs/reseaux/fondamentaux/generer-certificats/"
-            },
-            {
-              "type": "lab",
-              "titre": "Terminal Ubuntu dans le navigateur",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/ubuntu"
             },
             {
               "type": "doc",
@@ -2071,6 +2407,18 @@
               "titre": "502 Bad Gateway",
               "source": "MDN",
               "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502"
+            },
+            {
+              "type": "lab",
+              "titre": "Bandit 15 → 16 : parler à un port en TLS avec openssl",
+              "source": "OverTheWire",
+              "url": "https://overthewire.org/wargames/bandit/bandit16.html"
+            },
+            {
+              "type": "lab",
+              "titre": "Servir un certificat TLS sur un Ingress (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/ingress-secure"
             }
           ]
         }
@@ -2160,6 +2508,18 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Le cloud computing expliqué en 7 minutes",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=RwbIMBSr8o8"
+            },
+            {
+              "type": "video",
+              "titre": "Les modèles de cloud : IaaS, PaaS, SaaS",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=Al-E4C69UmQ"
+            },
+            {
               "type": "cours",
               "titre": "Le parcours cloud",
               "source": "Stéphane Robert",
@@ -2182,6 +2542,12 @@
               "titre": "Azure Fundamentals (AZ-900)",
               "source": "Microsoft Learn",
               "url": "https://learn.microsoft.com/fr-fr/training/courses/az-900t00"
+            },
+            {
+              "type": "cours",
+              "titre": "Module : décrire l'informatique en nuage",
+              "source": "Microsoft Learn",
+              "url": "https://learn.microsoft.com/fr-fr/training/modules/describe-cloud-compute/"
             }
           ]
         },
@@ -2243,6 +2609,18 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Groupes de ressources, abonnements et groupes d’administration",
+              "source": "NdaoTech",
+              "url": "https://www.youtube.com/watch?v=tNZWjyddtpo"
+            },
+            {
+              "type": "video",
+              "titre": "Créer un VNet, un sous-réseau et un NSG sur Azure",
+              "source": "3600Nova",
+              "url": "https://www.youtube.com/watch?v=gmBkPlYAzOc"
+            },
+            {
               "type": "cours",
               "titre": "Microsoft Azure",
               "source": "Stéphane Robert",
@@ -2265,6 +2643,12 @@
               "titre": "Démarrer avec Azure CLI",
               "source": "Microsoft Learn",
               "url": "https://learn.microsoft.com/fr-fr/cli/azure/get-started-with-azure-cli"
+            },
+            {
+              "type": "cours",
+              "titre": "Module : configurer des groupes de sécurité réseau",
+              "source": "Microsoft Learn",
+              "url": "https://learn.microsoft.com/fr-fr/training/modules/configure-network-security-groups/"
             }
           ]
         }
@@ -2352,9 +2736,9 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Devenir DevOps : CI/CD",
-              "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrBPMKFniOiMyLMdxlgFhrG"
+              "titre": "CI/CD : comprendre l'essentiel en 8 minutes",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=ws1qGuFMYlc"
             },
             {
               "type": "cours",
@@ -2376,9 +2760,9 @@
             },
             {
               "type": "lab",
-              "titre": "Cours GitLab pas à pas",
+              "titre": "Construire un pipeline à plusieurs étapes (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d2-lab2-multi-stage-pipeline"
             }
           ]
         },
@@ -2441,9 +2825,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "GitLab CI/CD : tutos et formation",
+              "titre": "GitLab CI : introduction et définitions",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrRoZZXv0xf71mvT4E0QDOF"
+              "url": "https://www.youtube.com/watch?v=UkUF827CGJY"
+            },
+            {
+              "type": "video",
+              "titre": "Lancer son premier runner et son premier pipeline",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=vPrwq2h8MGk"
             },
             {
               "type": "video",
@@ -2465,9 +2855,9 @@
             },
             {
               "type": "lab",
-              "titre": "Cours GitLab pas à pas",
+              "titre": "Construire un pipeline à plusieurs étapes (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d2-lab2-multi-stage-pipeline"
             }
           ]
         },
@@ -2529,9 +2919,27 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "GitLab CI/CD : tutos et formation",
+              "titre": "Les variables dans les pipelines",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrRoZZXv0xf71mvT4E0QDOF"
+              "url": "https://www.youtube.com/watch?v=DhqJ3LwEeMY"
+            },
+            {
+              "type": "video",
+              "titre": "GitLab CI : les artifacts",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=KyqPb9WloGI"
+            },
+            {
+              "type": "video",
+              "titre": "GitLab CI : les caches",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=UWKdIleMJAU"
+            },
+            {
+              "type": "video",
+              "titre": "Choisir quand un job tourne (only, except)",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=y6zNpfoMiqk"
             },
             {
               "type": "cours",
@@ -2553,9 +2961,9 @@
             },
             {
               "type": "lab",
-              "titre": "Cours GitLab pas à pas",
+              "titre": "Construire et publier un artefact (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d3-lab2-building-releasing-artifacts"
             }
           ]
         },
@@ -2618,6 +3026,18 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Mot de passe supprimé ? Git n'oublie pas (Gitleaks et pre-commit)",
+              "source": "Kestura",
+              "url": "https://www.youtube.com/watch?v=Bn10y30Vlgs"
+            },
+            {
+              "type": "video",
+              "titre": "Les variables dans les pipelines",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=DhqJ3LwEeMY"
+            },
+            {
               "type": "cours",
               "titre": "Les secrets en CI/CD",
               "source": "Stéphane Robert",
@@ -2642,12 +3062,6 @@
               "url": "https://www.stephane-robert.info/docs/securiser/secrets/identite-machine-workload-identity/"
             },
             {
-              "type": "lab",
-              "titre": "Cours GitLab pas à pas",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
-            },
-            {
               "type": "doc",
               "titre": "GitLab CI/CD variables",
               "source": "docs.gitlab.com",
@@ -2667,7 +3081,7 @@
             },
             {
               "type": "lab",
-              "titre": "gitleaks",
+              "titre": "gitleaks : scanne ton propre dépôt",
               "source": "GitHub",
               "url": "https://github.com/gitleaks/gitleaks"
             }
@@ -2757,9 +3171,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Terraform : tutos et formation",
+              "titre": "Terraform : introduction, c'est quoi ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrpWnv05paAdqbFbV6gApHx"
+              "url": "https://www.youtube.com/watch?v=_6AITxe5iVc"
+            },
+            {
+              "type": "video",
+              "titre": "Terraform : notions et définitions",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=MHKVkNSAJWc"
             },
             {
               "type": "video",
@@ -2775,9 +3195,9 @@
             },
             {
               "type": "lab",
-              "titre": "Labs Terraform gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/terraform"
+              "titre": "Qu'est-ce que l'IaC avec Terraform ? (en anglais)",
+              "source": "HashiCorp",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/docker-get-started/infrastructure-as-code"
             }
           ]
         },
@@ -2840,9 +3260,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Terraform : tutos et formation",
+              "titre": "Terraform : installation et hello world",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrpWnv05paAdqbFbV6gApHx"
+              "url": "https://www.youtube.com/watch?v=7gtzumVHZtE"
+            },
+            {
+              "type": "video",
+              "titre": "Terraform pour débutant : init, plan, apply",
+              "source": "ItSkillsMaker",
+              "url": "https://www.youtube.com/watch?v=GR_7u0jzWFY"
             },
             {
               "type": "cours",
@@ -2858,9 +3284,9 @@
             },
             {
               "type": "lab",
-              "titre": "Labs Terraform gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/terraform"
+              "titre": "Créer un conteneur Docker avec Terraform (en anglais)",
+              "source": "HashiCorp",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/docker-get-started/docker-build"
             }
           ]
         },
@@ -2922,9 +3348,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Terraform : tutos et formation",
+              "titre": "Terraform : variables (strings, listes et maps)",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrpWnv05paAdqbFbV6gApHx"
+              "url": "https://www.youtube.com/watch?v=LmHKEiZ1SeA"
+            },
+            {
+              "type": "video",
+              "titre": "Terraform : la précédence des variables et tfvars",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=4l_y3D58_iE"
+            },
+            {
+              "type": "video",
+              "titre": "Terraform : locals et lookup",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=njsMzRfqs2Q"
             },
             {
               "type": "cours",
@@ -2940,9 +3378,15 @@
             },
             {
               "type": "lab",
-              "titre": "Labs Terraform gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/terraform"
+              "titre": "Personnaliser une configuration avec des variables (en anglais)",
+              "source": "HashiCorp",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/configuration-language/variables"
+            },
+            {
+              "type": "lab",
+              "titre": "Exposer des valeurs avec des outputs (en anglais)",
+              "source": "HashiCorp",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/configuration-language/outputs"
             }
           ]
         },
@@ -3005,9 +3449,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Terraform : tutos et formation",
+              "titre": "Terraform : stocker le state dans GitLab",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrpWnv05paAdqbFbV6gApHx"
+              "url": "https://www.youtube.com/watch?v=wOfvwDBxfs8"
+            },
+            {
+              "type": "video",
+              "titre": "Terraform : les modules, c'est quoi ?",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=ahdsbN5-UYg"
+            },
+            {
+              "type": "video",
+              "titre": "Terraform : premiers pas avec les modules",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=WNxRZN-toCs"
             },
             {
               "type": "cours",
@@ -3029,9 +3485,15 @@
             },
             {
               "type": "lab",
-              "titre": "Labs Terraform gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/terraform"
+              "titre": "Manipuler le state Terraform (en anglais)",
+              "source": "HashiCorp",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/state/state-cli"
+            },
+            {
+              "type": "lab",
+              "titre": "Découvrir les modules (en anglais)",
+              "source": "HashiCorp",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/modules/module"
             }
           ]
         }
@@ -3124,9 +3586,27 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Formation Kubernetes",
+              "titre": "Le Pod : c'est quoi ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqfzaosSgX2XEKpse5VY2v5"
+              "url": "https://www.youtube.com/watch?v=maD16sgsFTY"
+            },
+            {
+              "type": "video",
+              "titre": "Premiers pods : kubectl run, describe, delete",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=ElVwAByDkf4"
+            },
+            {
+              "type": "video",
+              "titre": "Un Deployment, c'est quoi ?",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=AFEU_mBbzr0"
+            },
+            {
+              "type": "video",
+              "titre": "ConfigMap et Secrets",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=cMzEl3I9qsc"
             },
             {
               "type": "video",
@@ -3147,18 +3627,6 @@
               "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/deployments/"
             },
             {
-              "type": "lab",
-              "titre": "Bac à sable Kubernetes",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
-            },
-            {
-              "type": "lab",
-              "titre": "Labs Kubernetes gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/kubernetes"
-            },
-            {
               "type": "doc",
               "titre": "Pods",
               "source": "kubernetes.io",
@@ -3169,6 +3637,18 @@
               "titre": "Deployments",
               "source": "kubernetes.io",
               "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+            },
+            {
+              "type": "lab",
+              "titre": "Créer ton premier pod (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/kubernetes-scenarios/scenario/pod-intro"
+            },
+            {
+              "type": "lab",
+              "titre": "Les bases du Deployment (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/kubernetes-scenarios/scenario/deployment-basics"
             }
           ]
         },
@@ -3233,9 +3713,33 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Formation Kubernetes",
+              "titre": "Les Jobs",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqfzaosSgX2XEKpse5VY2v5"
+              "url": "https://www.youtube.com/watch?v=quvkAK9Ui_M"
+            },
+            {
+              "type": "video",
+              "titre": "Les CronJobs",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=31zmixfHqyY"
+            },
+            {
+              "type": "video",
+              "titre": "Volumes : PV, PVC et StorageClass",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=cfKwoAkY3F8"
+            },
+            {
+              "type": "video",
+              "titre": "StatefulSets : c'est quoi, comment ça marche ?",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=q7qEDZYxHzg"
+            },
+            {
+              "type": "video",
+              "titre": "Pods multi-conteneurs : sidecars, adapters, ambassadors",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=33HwfEGifyc"
             },
             {
               "type": "video",
@@ -3269,21 +3773,9 @@
             },
             {
               "type": "lab",
-              "titre": "Bac à sable Kubernetes",
+              "titre": "Panne à réparer : stockage et montage de volume (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
-            },
-            {
-              "type": "lab",
-              "titre": "Killer Shell CKAD : exercices guidés",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/killer-shell-ckad"
-            },
-            {
-              "type": "lab",
-              "titre": "Labs Kubernetes gratuits",
-              "source": "KodeKloud",
-              "url": "https://kodekloud.com/free-labs/kubernetes"
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/10-storage-mount-issue"
             }
           ]
         },
@@ -3346,9 +3838,33 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Formation Kubernetes",
+              "titre": "Un Service, c'est quoi ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqfzaosSgX2XEKpse5VY2v5"
+              "url": "https://www.youtube.com/watch?v=Z62WCbIIWyg"
+            },
+            {
+              "type": "video",
+              "titre": "Services : le ClusterIP",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=ZGIfWYnodJQ"
+            },
+            {
+              "type": "video",
+              "titre": "Services : NodePort, LoadBalancer et ExternalName",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=tF28iwTco9A"
+            },
+            {
+              "type": "video",
+              "titre": "Ingress Controller : introduction, c'est quoi ?",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=FPTGQQ0naHY"
+            },
+            {
+              "type": "video",
+              "titre": "Ingress : débuts avec host et path",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=s--UYSEc5Pk"
             },
             {
               "type": "video",
@@ -3375,18 +3891,6 @@
               "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/ingress/"
             },
             {
-              "type": "lab",
-              "titre": "Bac à sable Kubernetes",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
-            },
-            {
-              "type": "lab",
-              "titre": "Premiers pas avec Cilium",
-              "source": "Isovalent",
-              "url": "https://isovalent.com/labs/cilium-getting-started/"
-            },
-            {
               "type": "doc",
               "titre": "Service",
               "source": "kubernetes.io",
@@ -3397,6 +3901,24 @@
               "titre": "Ingress",
               "source": "kubernetes.io",
               "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+            },
+            {
+              "type": "lab",
+              "titre": "Créer un Ingress (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/ingress-create"
+            },
+            {
+              "type": "lab",
+              "titre": "Panne à réparer : DNS et découverte de service (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/07-dns-service-discovery"
+            },
+            {
+              "type": "lab",
+              "titre": "Premiers pas avec Cilium (en anglais)",
+              "source": "Isovalent",
+              "url": "https://isovalent.com/labs/cilium-getting-started/"
             }
           ]
         },
@@ -3459,9 +3981,27 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Kubernetes v2 pour débuter",
+              "titre": "Pods : les status (CrashLoop, Running, Completed)",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWo6wiy2G3SjBubF6zXjksap"
+              "url": "https://www.youtube.com/watch?v=3iyMOfgZqAo"
+            },
+            {
+              "type": "video",
+              "titre": "Debug : kubectl exec et run",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=naLtWR6uEWY"
+            },
+            {
+              "type": "video",
+              "titre": "Probes : le principe et les paramètres",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=9NVF-vUVYrw"
+            },
+            {
+              "type": "video",
+              "titre": "Ressources : les requests et les limits",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=tt09ZyoHlvI"
             },
             {
               "type": "cours",
@@ -3482,18 +4022,6 @@
               "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/outils/kubectl-get-describe-logs-top/"
             },
             {
-              "type": "lab",
-              "titre": "What could possibly have gone wrong? Pannes à réparer",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong"
-            },
-            {
-              "type": "lab",
-              "titre": "Killer Shell CKAD : exercices guidés",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/killer-shell-ckad"
-            },
-            {
               "type": "doc",
               "titre": "Déboguer des pods",
               "source": "kubernetes.io",
@@ -3507,9 +4035,27 @@
             },
             {
               "type": "lab",
-              "titre": "Bac à sable Kubernetes",
+              "titre": "Panne à réparer : ErrImagePull et ImagePullBackOff (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/playgrounds/scenario/kubernetes"
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/01-err-image-pull"
+            },
+            {
+              "type": "lab",
+              "titre": "Panne à réparer : CrashLoopBackOff (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/02-crash-loop-backoff"
+            },
+            {
+              "type": "lab",
+              "titre": "Panne à réparer : OOMKilled (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/03-oom-killed"
+            },
+            {
+              "type": "lab",
+              "titre": "Panne à réparer : probes en échec (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/06-failed-probes"
             }
           ]
         },
@@ -3572,9 +4118,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Helm : tutos et formation",
+              "titre": "Helm : introduction, c'est quoi ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqIeLqU1194K-LS1O5m2lDd"
+              "url": "https://www.youtube.com/watch?v=DuVxSs6ZoRA"
+            },
+            {
+              "type": "video",
+              "titre": "Helm : premier déploiement (values.yaml et --set)",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=gh5RclnIrrA"
+            },
+            {
+              "type": "video",
+              "titre": "Le GitOps avec Argo CD, expliqué simplement",
+              "source": "joff",
+              "url": "https://www.youtube.com/watch?v=O-0E0qnTkGc"
             },
             {
               "type": "video",
@@ -3601,18 +4159,6 @@
               "url": "https://www.stephane-robert.info/docs/pipeline-cicd/argocd/"
             },
             {
-              "type": "lab",
-              "titre": "Scénarios Helm",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/helm"
-            },
-            {
-              "type": "lab",
-              "titre": "Scénarios Argo",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/argo"
-            },
-            {
               "type": "doc",
               "titre": "Démarrer avec Helm",
               "source": "helm.sh",
@@ -3623,6 +4169,30 @@
               "titre": "Démarrer avec Argo CD",
               "source": "argo-cd.readthedocs.io",
               "url": "https://argo-cd.readthedocs.io/en/stable/getting_started/"
+            },
+            {
+              "type": "lab",
+              "titre": "Helm : lister, installer et supprimer un chart (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/helm-scenarios/scenario/use"
+            },
+            {
+              "type": "lab",
+              "titre": "Helm : modifier les values d'un chart (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/helm-scenarios/scenario/override-values"
+            },
+            {
+              "type": "lab",
+              "titre": "Argo CD : créer une application en YAML (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/mabusaa/course/argocd-endusers-scenarios/03-create-app-declarativly"
+            },
+            {
+              "type": "lab",
+              "titre": "Argo CD : synchronisation automatique (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/mabusaa/course/argocd-endusers-scenarios/14-sync-options-auto-sync"
             }
           ]
         },
@@ -3688,6 +4258,30 @@
           "ressources": [
             {
               "type": "video",
+              "titre": "Kubernetes : les RBAC",
+              "source": "khgcode",
+              "url": "https://www.youtube.com/watch?v=WtkwSinJXeM"
+            },
+            {
+              "type": "video",
+              "titre": "Les Network Policies dans Kubernetes",
+              "source": "BlueTrusty",
+              "url": "https://www.youtube.com/watch?v=IO3JYw6dHww"
+            },
+            {
+              "type": "video",
+              "titre": "Introduction à Kyverno",
+              "source": "khgcode",
+              "url": "https://www.youtube.com/watch?v=EonUkbDYoss"
+            },
+            {
+              "type": "video",
+              "titre": "Détecter les menaces sur un cluster avec Falco",
+              "source": "Open Source Experience",
+              "url": "https://www.youtube.com/watch?v=5VSjIrSM3Tw"
+            },
+            {
+              "type": "video",
               "titre": "Kubernetes Security Best Practices (en anglais)",
               "source": "TechWorld with Nana",
               "url": "https://www.youtube.com/watch?v=oBf5lrmquYI"
@@ -3735,28 +4329,34 @@
               "url": "https://www.stephane-robert.info/docs/conteneurs/orchestrateurs/kubernetes/securiser/cis-benchmark/"
             },
             {
-              "type": "video",
-              "titre": "Conférences KubeCon et retours d’expérience (en anglais)",
-              "source": "CNCF",
-              "url": "https://www.youtube.com/@cncf/videos"
-            },
-            {
               "type": "lab",
-              "titre": "Killer Shell CKS : sécurité Kubernetes",
+              "titre": "RBAC : les droits d'un ServiceAccount (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/killer-shell-cks"
+              "url": "https://killercoda.com/killer-shell-cks/scenario/rbac-serviceaccount-permissions"
             },
             {
               "type": "lab",
-              "titre": "Network Policies avec Cilium",
+              "titre": "NetworkPolicy : tout interdire par défaut (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/networkpolicy-create-default-deny"
+            },
+            {
+              "type": "lab",
+              "titre": "kube-bench : corriger le plan de contrôle (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/cis-benchmarks-kube-bench-fix-controlplane"
+            },
+            {
+              "type": "lab",
+              "titre": "Falco : modifier une règle (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/falco-change-rule"
+            },
+            {
+              "type": "lab",
+              "titre": "Network Policies avec Cilium (en anglais)",
               "source": "Isovalent",
               "url": "https://isovalent.com/labs/cilium-network-policies/"
-            },
-            {
-              "type": "lab",
-              "titre": "Scénarios Falco",
-              "source": "Killercoda",
-              "url": "https://killercoda.com/falco"
             }
           ]
         }
@@ -3844,9 +4444,9 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Devenir DevOps : CI/CD",
+              "titre": "Qu'est-ce que le DevOps ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrBPMKFniOiMyLMdxlgFhrG"
+              "url": "https://www.youtube.com/watch?v=yNI4-1HfiGE"
             },
             {
               "type": "video",
@@ -3927,9 +4527,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "What is DevOps? DevOps vs SRE (en anglais)",
-              "source": "TechWorld with Nana",
-              "url": "https://www.youtube.com/watch?v=0yWAtQ6wYNM"
+              "titre": "Vitesse ou qualité ? Découvre les métriques DORA",
+              "source": "Scrum Life",
+              "url": "https://www.youtube.com/watch?v=cAsZL-CqcU4"
+            },
+            {
+              "type": "video",
+              "titre": "Surveiller ses pipelines avec les métriques DORA",
+              "source": "eazytraining",
+              "url": "https://www.youtube.com/watch?v=NWHHUrKf7EM"
             },
             {
               "type": "cours",
@@ -4031,9 +4637,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "GitLab CI/CD : tutos et formation",
+              "titre": "GitLab CI : factoriser ses pipelines avec include",
+              "source": "KrustyHack",
+              "url": "https://www.youtube.com/watch?v=-vp_WoUouBM"
+            },
+            {
+              "type": "video",
+              "titre": "Pipelines : les ancres",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrRoZZXv0xf71mvT4E0QDOF"
+              "url": "https://www.youtube.com/watch?v=phIBoQUzBQg"
             },
             {
               "type": "cours",
@@ -4055,9 +4667,9 @@
             },
             {
               "type": "lab",
-              "titre": "Cours GitLab pas à pas",
+              "titre": "Déploiements manuels et environnements (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d3-lab3-manual-jobs-and-environments"
             }
           ]
         },
@@ -4121,9 +4733,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "GitLab CI/CD : tutos et formation",
+              "titre": "Les scans de sécurité dans un pipeline GitLab",
+              "source": "Alphorm",
+              "url": "https://www.youtube.com/watch?v=1sFRs3lODAU"
+            },
+            {
+              "type": "video",
+              "titre": "Les fonctions de sécurité de GitLab, en français",
+              "source": "GitLab Unfiltered",
+              "url": "https://www.youtube.com/watch?v=rzKyX7xjpxk"
+            },
+            {
+              "type": "video",
+              "titre": "Pipeline : scan avec Trivy",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWrRoZZXv0xf71mvT4E0QDOF"
+              "url": "https://www.youtube.com/watch?v=RM5sWks-b2E"
             },
             {
               "type": "cours",
@@ -4145,9 +4769,9 @@
             },
             {
               "type": "lab",
-              "titre": "Cours GitLab pas à pas",
+              "titre": "Ajouter des contrôles de test et de sécurité (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/parker-smits/course/gitlab"
+              "url": "https://killercoda.com/parker-smits/course/gitlab/d2-lab3-test-and-security-gates"
             }
           ]
         }
@@ -4233,9 +4857,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Ansible : débutant et plus",
+              "titre": "Ansible : débuter avec inventory, ping et copie de fichiers",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqddRFKoOkPpGTim56pj5H6"
+              "url": "https://www.youtube.com/watch?v=FUObYiI8eIM"
+            },
+            {
+              "type": "video",
+              "titre": "Ansible en moins de 10 minutes",
+              "source": "toutsurledevops",
+              "url": "https://www.youtube.com/watch?v=wKXdDCDqrTs"
             },
             {
               "type": "video",
@@ -4251,9 +4881,9 @@
             },
             {
               "type": "lab",
-              "titre": "Ansible en pratique",
+              "titre": "Ansible 101 : inventaire, modules et premier playbook (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/ansible"
+              "url": "https://killercoda.com/ansible/scenario/ansible-en-101"
             }
           ]
         },
@@ -4316,9 +4946,33 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Ansible : débutant et plus",
+              "titre": "Ansible : les variables et leur hiérarchie",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWqddRFKoOkPpGTim56pj5H6"
+              "url": "https://www.youtube.com/watch?v=_8Az2egUKwY"
+            },
+            {
+              "type": "video",
+              "titre": "Ansible : modules files et templates",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=mWWKJu79xpg"
+            },
+            {
+              "type": "video",
+              "titre": "Ansible : les handlers",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=4JWiTCxCBUc"
+            },
+            {
+              "type": "video",
+              "titre": "Les rôles Ansible pour organiser ses playbooks",
+              "source": "CultureLinux",
+              "url": "https://www.youtube.com/watch?v=tqFASG4jDGM"
+            },
+            {
+              "type": "video",
+              "titre": "Ansible Vault : chiffrer ses mots de passe",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=EQgW4n2-goA"
             },
             {
               "type": "cours",
@@ -4328,9 +4982,15 @@
             },
             {
               "type": "lab",
-              "titre": "Ansible en pratique",
+              "titre": "Ansible 102 : variables, boucles, handlers et templates (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/ansible"
+              "url": "https://killercoda.com/ansible/scenario/ansible-en-102"
+            },
+            {
+              "type": "lab",
+              "titre": "Ansible 103 : les rôles (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/ansible/scenario/ansible-en-103"
             }
           ]
         }
@@ -4417,9 +5077,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Prometheus et Grafana",
-              "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWo3_2pj5Jflqwla62P5OI8n"
+              "titre": "Observabilité : comprendre l'essentiel en 6 minutes",
+              "source": "Cookie connecté",
+              "url": "https://www.youtube.com/watch?v=gB4C0L3u3cA"
+            },
+            {
+              "type": "video",
+              "titre": "L'observabilité et ses trois piliers : logs, métriques, traces",
+              "source": "inpulse tv",
+              "url": "https://www.youtube.com/watch?v=xtSQ6nPruuI"
             },
             {
               "type": "cours",
@@ -4435,9 +5101,9 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Grafana Labs",
+              "titre": "Grafana Fundamentals (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/grafana-labs"
+              "url": "https://killercoda.com/grafana-labs/course/grafana/grafana-fundamentals"
             }
           ]
         },
@@ -4501,9 +5167,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Prometheus et Grafana",
+              "titre": "Prometheus : introduction, c'est quoi ?",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWo3_2pj5Jflqwla62P5OI8n"
+              "url": "https://www.youtube.com/watch?v=ti0YEPZAxMk"
+            },
+            {
+              "type": "video",
+              "titre": "PromQL : labels et filtres",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=E9K0RWt1zLw"
+            },
+            {
+              "type": "video",
+              "titre": "PromQL : rate ou increase",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=2kahqh28exs"
             },
             {
               "type": "video",
@@ -4525,9 +5203,9 @@
             },
             {
               "type": "lab",
-              "titre": "Prometheus pas à pas",
+              "titre": "Prometheus : bac à sable pour tes requêtes PromQL (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/dineshppatil/course/prometheus"
+              "url": "https://killercoda.com/dineshppatil/course/prometheus/01-playground"
             }
           ]
         },
@@ -4590,15 +5268,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Prometheus et Grafana",
+              "titre": "Grafana : premier graphique",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWo3_2pj5Jflqwla62P5OI8n"
+              "url": "https://www.youtube.com/watch?v=ucuV_CIJZ7Q"
             },
             {
               "type": "video",
-              "titre": "Kubernetes monitoring",
+              "titre": "Grafana : les variables de tableau de bord",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWone1P0HsKd_nXZbQe2U1lS"
+              "url": "https://www.youtube.com/watch?v=N4eK3FtiRRs"
+            },
+            {
+              "type": "video",
+              "titre": "Grafana : débuter avec l'alerting",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=xMc1F9Uc8L0"
             },
             {
               "type": "cours",
@@ -4614,9 +5298,15 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Grafana Labs",
+              "titre": "Grafana Basics (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/grafana-labs"
+              "url": "https://killercoda.com/grafana-labs/course/grafana/grafana-basics"
+            },
+            {
+              "type": "lab",
+              "titre": "Premiers pas avec l'alerting Grafana (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/grafana-labs/course/grafana/alerting-get-started"
             }
           ]
         },
@@ -4679,9 +5369,21 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "Loki pour débuter",
+              "titre": "Loki : introduction et présentation",
               "source": "Xavki",
-              "url": "https://www.youtube.com/playlist?list=PLn6POgpklwWoZQU_R_BfH8n8JsSPBqqN5"
+              "url": "https://www.youtube.com/watch?v=Tjwe1KfTYT8"
+            },
+            {
+              "type": "video",
+              "titre": "Loki : installer Promtail et la source Grafana",
+              "source": "Xavki",
+              "url": "https://www.youtube.com/watch?v=9YYBEfhHYN8"
+            },
+            {
+              "type": "video",
+              "titre": "Introduction à OpenTelemetry",
+              "source": "chillotech",
+              "url": "https://www.youtube.com/watch?v=EktkM5d_izg"
             },
             {
               "type": "cours",
@@ -4697,9 +5399,15 @@
             },
             {
               "type": "lab",
-              "titre": "Scénarios Grafana Labs",
+              "titre": "Premiers pas avec Loki (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/grafana-labs"
+              "url": "https://killercoda.com/grafana-labs/course/loki/loki-getting-started-tutorial"
+            },
+            {
+              "type": "lab",
+              "titre": "Instrumenter une application avec OpenTelemetry (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/grafana-labs/course/otel/otel-instrumentation"
             }
           ]
         }
@@ -4785,9 +5493,15 @@
           "ressources": [
             {
               "type": "video",
-              "titre": "What is DevOps? DevOps vs SRE (en anglais)",
-              "source": "TechWorld with Nana",
-              "url": "https://www.youtube.com/watch?v=0yWAtQ6wYNM"
+              "titre": "Google SRE : pourquoi la fiabilité à 100 % est un piège",
+              "source": "Silvio Fossati",
+              "url": "https://www.youtube.com/watch?v=d6hAeDa4oCw"
+            },
+            {
+              "type": "video",
+              "titre": "SLO, SLI, SLA et SRE : les fondamentaux",
+              "source": "Du concept à l'expertise",
+              "url": "https://www.youtube.com/watch?v=TEn_67KbC9E"
             },
             {
               "type": "cours",
@@ -4867,6 +5581,18 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Le DevOps est mort, vive le Platform Engineering !",
+              "source": "Devoxx France",
+              "url": "https://www.youtube.com/watch?v=YZ0KJnZ2fIU"
+            },
+            {
+              "type": "video",
+              "titre": "Le platform engineering : qu'est-ce que c'est ?",
+              "source": "Eleven Labs",
+              "url": "https://www.youtube.com/watch?v=wbjn-6qL_J0"
+            },
+            {
               "type": "cours",
               "titre": "Le SRE",
               "source": "Stéphane Robert",
@@ -4883,12 +5609,6 @@
               "titre": "Shift left",
               "source": "Stéphane Robert",
               "url": "https://www.stephane-robert.info/docs/devops/fondamentaux/shift-left/"
-            },
-            {
-              "type": "video",
-              "titre": "Conférences KubeCon et retours d’expérience (en anglais)",
-              "source": "CNCF",
-              "url": "https://www.youtube.com/@cncf/videos"
             }
           ]
         },
@@ -4951,6 +5671,12 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Gestion d'incidents : bonnes pratiques",
+              "source": "Dans La Tech",
+              "url": "https://www.youtube.com/watch?v=GaXr1J0npXI"
+            },
+            {
               "type": "cours",
               "titre": "Méthode de diagnostic",
               "source": "Stéphane Robert",
@@ -4970,9 +5696,15 @@
             },
             {
               "type": "lab",
-              "titre": "What could possibly have gone wrong? Pannes à réparer",
+              "titre": "Panne à réparer : pods bloqués en Pending (en anglais)",
               "source": "Killercoda",
-              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong"
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/04-pending-scheduling"
+            },
+            {
+              "type": "lab",
+              "titre": "Panne à réparer : CreateContainerConfigError (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/k8s-what-could-possibly-have-gone-wrong/scenario/05-create-container-config-error"
             }
           ]
         }
@@ -5069,6 +5801,30 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "La triade CIA (disponibilité, intégrité, confidentialité)",
+              "source": "Mr REWINDE JEAN",
+              "url": "https://www.youtube.com/watch?v=PRKZjUPExq0"
+            },
+            {
+              "type": "video",
+              "titre": "La défense en profondeur",
+              "source": "La cyber sécurité pour les nuls",
+              "url": "https://www.youtube.com/watch?v=r7Auj2ul4x4"
+            },
+            {
+              "type": "video",
+              "titre": "Zero Trust en 3 minutes",
+              "source": "Blue Soft Empower",
+              "url": "https://www.youtube.com/watch?v=UW47F-sMjTs"
+            },
+            {
+              "type": "video",
+              "titre": "La matrice MITRE ATT&CK",
+              "source": "Over Shell",
+              "url": "https://www.youtube.com/watch?v=npTPEuImRp4"
+            },
+            {
               "type": "cours",
               "titre": "Menace, risque, vulnérabilité, attaque",
               "source": "Stéphane Robert",
@@ -5111,10 +5867,10 @@
               "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
             },
             {
-              "type": "lab",
-              "titre": "MOOC SecNumacadémie (gratuit, en français)",
+              "type": "cours",
+              "titre": "MOOC SecNumacadémie : 4 modules gratuits, en français",
               "source": "ANSSI",
-              "url": "https://secnumacademie.gouv.fr/"
+              "url": "https://www.secnumacademie.gouv.fr/"
             }
           ]
         },
@@ -5179,6 +5935,24 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "OWASP Top 10 : les 10 vulnérabilités web les plus critiques",
+              "source": "Techno",
+              "url": "https://www.youtube.com/watch?v=xe9LN2w7hfE"
+            },
+            {
+              "type": "video",
+              "titre": "Les injections SQL",
+              "source": "Grafikart",
+              "url": "https://www.youtube.com/watch?v=bHmiPghYZtA"
+            },
+            {
+              "type": "video",
+              "titre": "Les failles XSS",
+              "source": "Grafikart",
+              "url": "https://www.youtube.com/watch?v=fbw_nkSlNco"
+            },
+            {
               "type": "cours",
               "titre": "OWASP Top 10 2025 appliqué au DevSecOps",
               "source": "Stéphane Robert",
@@ -5204,15 +5978,33 @@
             },
             {
               "type": "lab",
-              "titre": "Web Security Academy : labs gratuits (en anglais)",
+              "titre": "IDOR : accéder aux données d’un autre (en anglais)",
               "source": "PortSwigger",
-              "url": "https://portswigger.net/web-security/all-labs"
+              "url": "https://portswigger.net/web-security/access-control/idor"
             },
             {
               "type": "lab",
-              "titre": "OWASP Juice Shop : une appli volontairement vulnérable",
+              "titre": "Injection SQL : cours et labs (en anglais)",
+              "source": "PortSwigger",
+              "url": "https://portswigger.net/web-security/sql-injection"
+            },
+            {
+              "type": "lab",
+              "titre": "XSS : cours et labs (en anglais)",
+              "source": "PortSwigger",
+              "url": "https://portswigger.net/web-security/cross-site-scripting"
+            },
+            {
+              "type": "lab",
+              "titre": "SSRF : cours et labs (en anglais)",
+              "source": "PortSwigger",
+              "url": "https://portswigger.net/web-security/ssrf"
+            },
+            {
+              "type": "lab",
+              "titre": "OWASP Juice Shop : lancer l’appli vulnérable (en anglais)",
               "source": "OWASP",
-              "url": "https://owasp.org/www-project-juice-shop/"
+              "url": "https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html"
             }
           ]
         },
@@ -5277,6 +6069,30 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Cryptographie, chiffrement et hachage",
+              "source": "Techno",
+              "url": "https://www.youtube.com/watch?v=NJT4g5gu50c"
+            },
+            {
+              "type": "video",
+              "titre": "Le MFA, c'est quoi ?",
+              "source": "Docteur Internet",
+              "url": "https://www.youtube.com/watch?v=J4qcRjmUgKE"
+            },
+            {
+              "type": "video",
+              "titre": "OAuth et OpenID Connect",
+              "source": "Gestion des Identités et des Accès",
+              "url": "https://www.youtube.com/watch?v=3lizdWCagxc"
+            },
+            {
+              "type": "video",
+              "titre": "C'est quoi un JWT ?",
+              "source": "Kodaps",
+              "url": "https://www.youtube.com/watch?v=5qNfPBcogCs"
+            },
+            {
               "type": "cours",
               "titre": "Chiffrement : au repos, en transit et gestion des clés",
               "source": "Stéphane Robert",
@@ -5308,9 +6124,15 @@
             },
             {
               "type": "lab",
-              "titre": "Web Security Academy : labs gratuits (en anglais)",
+              "titre": "Failles des connexions par mot de passe (en anglais)",
               "source": "PortSwigger",
-              "url": "https://portswigger.net/web-security/all-labs"
+              "url": "https://portswigger.net/web-security/authentication/password-based"
+            },
+            {
+              "type": "lab",
+              "titre": "Attaques sur les JWT (en anglais)",
+              "source": "PortSwigger",
+              "url": "https://portswigger.net/web-security/jwt"
             }
           ]
         },
@@ -5375,6 +6197,24 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Modéliser les menaces avec STRIDE",
+              "source": "EOCON",
+              "url": "https://www.youtube.com/watch?v=iLhScgJ0Tj4"
+            },
+            {
+              "type": "video",
+              "titre": "SAST, DAST et IAST",
+              "source": "Atomrace",
+              "url": "https://www.youtube.com/watch?v=ggfADa_-Wak"
+            },
+            {
+              "type": "video",
+              "titre": "Mot de passe supprimé ? Git n'oublie pas (Gitleaks et pre-commit)",
+              "source": "Kestura",
+              "url": "https://www.youtube.com/watch?v=Bn10y30Vlgs"
+            },
+            {
               "type": "cours",
               "titre": "Shift-Left : détecter au plus tôt",
               "source": "Stéphane Robert",
@@ -5424,15 +6264,15 @@
             },
             {
               "type": "lab",
-              "titre": "OWASP Juice Shop : une appli volontairement vulnérable",
-              "source": "OWASP",
-              "url": "https://owasp.org/www-project-juice-shop/"
-            },
-            {
-              "type": "lab",
               "titre": "Fil rouge DevSecOps : notes-api de V0 à V11",
               "source": "Stéphane Robert",
               "url": "https://www.stephane-robert.info/docs/devops/implementation/projets-fil-rouge-devsecops/"
+            },
+            {
+              "type": "lab",
+              "titre": "OWASP Juice Shop : une cible pour tester ZAP (en anglais)",
+              "source": "OWASP",
+              "url": "https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html"
             }
           ]
         },
@@ -5497,6 +6337,18 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Sécuriser ses projets avec le SBOM",
+              "source": "Open Source Experience",
+              "url": "https://www.youtube.com/watch?v=DPcu2XvDgoM"
+            },
+            {
+              "type": "video",
+              "titre": "Sécuriser sa supply chain avec SLSA, Sigstore et Kyverno",
+              "source": "CND France",
+              "url": "https://www.youtube.com/watch?v=cWpC96J05gI"
+            },
+            {
               "type": "cours",
               "titre": "Supply chain logicielle : SBOM, SLSA, Sigstore",
               "source": "Stéphane Robert",
@@ -5543,6 +6395,18 @@
               "titre": "SLSA (en anglais)",
               "source": "OpenSSF",
               "url": "https://slsa.dev/"
+            },
+            {
+              "type": "lab",
+              "titre": "Scanner les vulnérabilités d'une image avec Trivy (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/image-vulnerability-scanning-trivy"
+            },
+            {
+              "type": "lab",
+              "titre": "Utiliser une image par son digest (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/image-use-digest"
             },
             {
               "type": "lab",
@@ -5614,6 +6478,24 @@
           },
           "ressources": [
             {
+              "type": "video",
+              "titre": "Audit de sécurité Linux avec Lynis",
+              "source": "IT-Connect",
+              "url": "https://www.youtube.com/watch?v=auVVbr8L9fA"
+            },
+            {
+              "type": "video",
+              "titre": "Qu'est-ce qu'un SIEM ?",
+              "source": "ROVERBA CGS",
+              "url": "https://www.youtube.com/watch?v=-Wopp_BfPuY"
+            },
+            {
+              "type": "video",
+              "titre": "Se préparer à une cyberattaque : la réponse à incident",
+              "source": "Safeonweb.be",
+              "url": "https://www.youtube.com/watch?v=ETtBwTZWsm4"
+            },
+            {
               "type": "cours",
               "titre": "Lynis : auditer un serveur",
               "source": "Stéphane Robert",
@@ -5651,9 +6533,21 @@
             },
             {
               "type": "lab",
-              "titre": "MOOC SecNumacadémie (gratuit, en français)",
-              "source": "ANSSI",
-              "url": "https://secnumacademie.gouv.fr/"
+              "titre": "Durcir un serveur : fermer les ports ouverts (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/system-hardening-close-open-ports"
+            },
+            {
+              "type": "lab",
+              "titre": "Activer les journaux d'audit (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/killer-shell-cks/scenario/auditing-enable-audit-logs"
+            },
+            {
+              "type": "lab",
+              "titre": "Falco : détecter un processus suspect (en anglais)",
+              "source": "Killercoda",
+              "url": "https://killercoda.com/falco/scenario/check-process-rule"
             }
           ]
         }
