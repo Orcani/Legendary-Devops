@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.5.1 — 2026-12-15
+
+- Écran « Par où commencer ? » mis à jour : méthode en cinq temps, DevSecOps, choix de l'objectif, téléphone et rappels.
+
 ## 1.5.0 — 2026-12-15
 
 - Nouveau module « Cybersécurité — DevSecOps » : 6 étapes (penser comme un défenseur, OWASP Top 10, chiffrement et identité, sécurité dès la conception, chaîne logicielle, détection et réponse aux incidents), 108 questions et 23 fiches Codex.
