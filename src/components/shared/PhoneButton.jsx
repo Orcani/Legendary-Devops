@@ -151,41 +151,12 @@ function Fenetre({ etat, erreur, occupe, onFermer, onArreter, onDemarrer, onNouv
               <span className="text-xs muted font-mono">{etat.origine}</span>
             </div>
             <div className="text-sm leading-relaxed space-y-3">
-              <ol className="list-decimal pl-5 space-y-1.5">
-                <li>Mets ton téléphone sur le même Wi-Fi que ce PC.</li>
-                <li>Scanne le QR code avec l'appareil photo : l'appli s'ouvre dans le navigateur.</li>
-                <li>Ajoute-la à l'écran d'accueil (menu du navigateur, « Ajouter à l'écran d'accueil »).</li>
-              </ol>
-              <p>
-                Ta progression se synchronise dès que le téléphone et l'appli PC sont sur le même Wi-Fi.
-                {etat.derniereActivite && (
-                  <strong className="block mt-1 text-emerald-700 dark:text-emerald-300">
-                    Dernière synchronisation à {heure(etat.derniereActivite)}.
-                  </strong>
-                )}
-              </p>
-              <details className="rounded-xl bg-slate-100 dark:bg-slate-800/60 p-3">
-                <summary className="font-semibold cursor-pointer">Android : utiliser l'appli sans Wi-Fi</summary>
-                <p className="mt-2">
-                  Chrome n'installe une appli hors ligne que depuis une adresse sécurisée. Pour autoriser ton PC, une
-                  seule fois :
+              <Tuto origine={etat.origine} />
+              {etat.derniereActivite && (
+                <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                  Dernière synchronisation à {heure(etat.derniereActivite)}.
                 </p>
-                <ol className="list-decimal pl-5 mt-1 space-y-1">
-                  <li>
-                    Dans Chrome, ouvre{' '}
-                    <code className="font-mono">chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>
-                  </li>
-                  <li>
-                    Colle <code className="font-mono select-all">{etat.origine}</code> dans le champ, choisis « Enabled
-                    » puis « Relaunch ».
-                  </li>
-                  <li>Rescanne le QR code, puis ajoute l'appli à l'écran d'accueil.</li>
-                </ol>
-                <p className="mt-2 muted">
-                  Sur iPhone, l'appli marche tant que tu es sur le Wi-Fi avec le PC allumé. Une session coupée en route
-                  est gardée et envoyée au retour du Wi-Fi.
-                </p>
-              </details>
+              )}
               <p className="muted text-xs">
                 Le partage ne sort pas de ton réseau et n'accepte que les appareils qui ont scanné ce QR code. Si
                 Windows te demande l'accès au réseau, autorise les réseaux privés.
@@ -211,6 +182,80 @@ function Fenetre({ etat, erreur, occupe, onFermer, onArreter, onDemarrer, onNouv
           </div>
         )}
       </section>
+    </div>
+  )
+}
+
+/** Tuto pas à pas (D-63), pour ne pas avoir à chercher ailleurs. Android d'abord : hors ligne possible. */
+function Tuto({ origine }) {
+  const [systeme, setSysteme] = useState('android')
+  const onglet = (id, libelle) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={systeme === id}
+      onClick={() => setSysteme(id)}
+      className={
+        'px-3 py-1.5 rounded-lg text-sm font-semibold ' +
+        (systeme === id
+          ? 'bg-blue-600 text-white dark:bg-blue-500'
+          : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800')
+      }
+    >
+      {libelle}
+    </button>
+  )
+  const adresse = <strong className="font-mono text-base select-all whitespace-nowrap">{origine}</strong>
+  return (
+    <div data-testid="telephone-tuto">
+      <div role="tablist" aria-label="Ton téléphone" className="flex gap-2">
+        {onglet('android', 'Android')}
+        {onglet('iphone', 'iPhone')}
+      </div>
+      {systeme === 'android' ? (
+        <>
+          <p className="mt-3 font-semibold">Une seule fois, pour que l'appli marche aussi sans Wi-Fi :</p>
+          <ol className="list-decimal pl-5 mt-1 space-y-1.5">
+            <li>Mets ton téléphone sur le même Wi-Fi que ce PC.</li>
+            <li>
+              Dans Chrome, tape <code className="font-mono">chrome://flags</code> dans la barre d'adresse, puis cherche{' '}
+              <code className="font-mono">insecure origins</code>.
+            </li>
+            <li>
+              Dans le réglage « Insecure origins treated as secure », écris l'adresse {adresse}, passe le menu à côté
+              sur « Enabled », puis touche « Relaunch » en bas de l'écran.
+            </li>
+            <li>Scanne le QR code avec l'appareil photo et ouvre le lien dans Chrome.</li>
+            <li>
+              Menu <strong>⋮</strong> en haut à droite, puis « Ajouter à l'écran d'accueil » et « Installer ».
+            </li>
+          </ol>
+          <p className="mt-3 font-semibold">Ensuite, au quotidien :</p>
+          <ul className="list-disc pl-5 mt-1 space-y-1">
+            <li>Ouvre Legendary DevOps depuis son icône, avec ou sans Wi-Fi.</li>
+            <li>
+              Le badge en haut indique « Synchronisé ». Sans Wi-Fi, tes sessions attendent sur le téléphone et partent
+              dès que tu reviens sur ton Wi-Fi avec l'appli PC ouverte. Le partage se rallume tout seul à chaque
+              lancement, jusqu'à ce que tu l'arrêtes.
+            </li>
+            <li>
+              Si l'adresse affichée sous le QR code change un jour (box redémarrée), refais l'étape 3 avec la nouvelle.
+            </li>
+          </ul>
+        </>
+      ) : (
+        <>
+          <ol className="list-decimal pl-5 mt-3 space-y-1.5">
+            <li>Mets ton iPhone sur le même Wi-Fi que ce PC.</li>
+            <li>Scanne le QR code avec l'appareil photo : l'appli s'ouvre dans Safari.</li>
+            <li>Touche le bouton Partager, puis « Sur l'écran d'accueil ».</li>
+          </ol>
+          <p className="mt-3 muted">
+            Sur iPhone, l'appli a besoin du Wi-Fi et de ce partage allumé. Une session coupée en route est gardée et
+            envoyée au retour du Wi-Fi.
+          </p>
+        </>
+      )}
     </div>
   )
 }

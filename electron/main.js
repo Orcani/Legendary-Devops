@@ -46,7 +46,8 @@ function readData() {
 }
 
 // Version téléphone (D-63) : serveur éteint par défaut, allumé depuis l'interface.
-const reglagesTelephone = new Store({ name: 'telephone', defaults: { cle: '' } })
+// Le choix est mémorisé : un partage allumé se rallume au prochain lancement, jusqu'à « Arrêter le partage ».
+const reglagesTelephone = new Store({ name: 'telephone', defaults: { cle: '', actif: false } })
 const telephone = creerServeurTelephone({
   dossierApp: path.join(dirname, '../dist'),
   lireContenu: readData,
@@ -57,6 +58,8 @@ const telephone = creerServeurTelephone({
     return { ...r, progression: normaliserProgression(store.store) }
   },
   reglages: reglagesTelephone,
+  // Test Electron : autre port, pour ne pas gêner l'appli installée si elle partage déjà.
+  ...(process.env.DEVOPS_QUIZ_SMOKE === '1' ? { port: 47690 } : {}),
   surActivite: evt => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send('telephone-activite', evt)
   },
@@ -131,11 +134,24 @@ const resultat = async action => {
   }
 }
 ipcMain.handle('telephone-etat', () => resultat(() => telephone.etat()))
-ipcMain.handle('telephone-demarrer', () => resultat(() => telephone.demarrer()))
-ipcMain.handle('telephone-arreter', () => resultat(() => telephone.arreter()))
+ipcMain.handle('telephone-demarrer', () =>
+  resultat(async () => {
+    const etat = await telephone.demarrer()
+    reglagesTelephone.set('actif', true)
+    return etat
+  }),
+)
+ipcMain.handle('telephone-arreter', () =>
+  resultat(() => {
+    reglagesTelephone.set('actif', false)
+    return telephone.arreter()
+  }),
+)
 ipcMain.handle('telephone-nouveau-code', () => resultat(() => telephone.nouveauCode()))
 app.on('before-quit', () => void telephone.arreter())
 app.whenReady().then(() => {
+  if (reglagesTelephone.get('actif') && process.env.DEVOPS_QUIZ_SMOKE !== '1')
+    telephone.demarrer().catch(e => console.error('Partage téléphone impossible :', e.message))
   createWindow()
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) createWindow()
