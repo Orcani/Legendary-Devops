@@ -3,6 +3,11 @@ import { tirerQuestions } from '../lib/selection'
 import { tirerQuestionsAdaptees } from '../lib/difficulte'
 import { PREFIXE_BROUILLON } from '../lib/brouillons'
 
+// crypto.randomUUID n'existe qu'en contexte sécurisé (https) : le téléphone ouvre l'appli en http sur le Wi-Fi.
+const nouvelIdentifiant = () =>
+  crypto.randomUUID?.() ||
+  [...crypto.getRandomValues(new Uint8Array(16))].map(o => o.toString(16).padStart(2, '0')).join('')
+
 /**
  * Machine à états d'une session de QCM.
  * - Le tirage des questions ET l'ordre des choix sont figés dans le brouillon.
@@ -30,7 +35,7 @@ export default function useQuiz({
       }),
     )
     return {
-      id: crypto.randomUUID(),
+      id: nouvelIdentifiant(),
       ids: tirage,
       ordres,
       index: 0,

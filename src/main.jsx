@@ -6,6 +6,11 @@ import App from './App'
 import '@fontsource-variable/lexend'
 import '@fontsource/jetbrains-mono/400.css'
 import './index.css'
+import { estTelephone } from './lib/synchro'
+// Téléphone : service worker pour l'usage sans Wi-Fi. Il n'existe qu'en contexte sécurisé
+// (Android avec l'adresse du PC autorisée dans Chrome) ; ailleurs l'appli marche sans.
+if (estTelephone() && 'serviceWorker' in navigator && window.isSecureContext)
+  void navigator.serviceWorker.register('./sw.js').catch(() => {})
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HashRouter>

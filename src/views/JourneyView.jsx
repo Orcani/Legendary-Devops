@@ -39,6 +39,7 @@ export default function JourneyView() {
       xpSuivant: st.xp_pour_niveau_suivant,
       comprendreVus: st.comprendre_vus,
       introVue: st.intro_vue,
+      surTelephone: !!st.synchro,
     })),
   )
   // Premier lancement : l'écran « Par où commencer ? » d'abord.
@@ -93,15 +94,18 @@ export default function JourneyView() {
           <Link className="text-blue-600 dark:text-blue-400 hover:underline" to="/bienvenue">
             Relire « Par où commencer ? »
           </Link>
-          <button
-            type="button"
-            className="inline-flex items-center gap-1.5 muted hover:underline"
-            onClick={() => setConfirmation(true)}
-            data-testid="reset-progress"
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            Repartir de zéro
-          </button>
+          {/* Sur le téléphone, la progression vient du PC : on repart de zéro depuis le PC. */}
+          {!s.surTelephone && (
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 muted hover:underline"
+              onClick={() => setConfirmation(true)}
+              data-testid="reset-progress"
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              Repartir de zéro
+            </button>
+          )}
         </div>
         {confirmation && (
           <ConfirmDialog

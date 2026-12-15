@@ -116,7 +116,7 @@ export default function QuizView() {
     )
 
   return (
-    <div className="flex-1 flex min-h-0 overflow-hidden">
+    <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
       <SidebarQuiz
         moduleLabel={label}
         moduleId={melangee ? null : moduleId}
@@ -133,7 +133,7 @@ export default function QuizView() {
       />
       {/* Colonne : zone de question défilante + barre d'action fixe en bas, toujours visible. */}
       <main className="flex-1 flex flex-col min-h-0">
-        <div className="flex-1 overflow-y-auto p-6 md:p-10">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10">
           <div className="max-w-3xl mx-auto">
             {quiz.draftError && (
               <p role="alert" className="mb-4">
@@ -157,7 +157,7 @@ export default function QuizView() {
             )}
           </div>
         </div>
-        <footer className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-6 md:px-10 py-4">
+        <footer className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-4 sm:px-6 md:px-10 py-3 md:py-4">
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
             <p className="muted text-sm">{quiz.isAnswered ? '' : 'Choisis une réponse pour continuer.'}</p>
             <button className="button-primary" disabled={!quiz.isAnswered || quiz.isSaving} onClick={quiz.nextQuestion}>

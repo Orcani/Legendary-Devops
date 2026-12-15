@@ -8,6 +8,7 @@ import {
   NIVEAU_MAX,
   xpRequis,
 } from '../../shared/progression'
+import { apresReponsePC, ecrireFile, echangerAvecPC, estTelephone, lireFile, sessionAEnvoyer } from '../lib/synchro'
 
 export { calculerNiveauDepuisXP, NIVEAU_MAX, xpRequis }
 
@@ -55,6 +56,9 @@ function themeInitial() {
 }
 
 let loading
+let synchroEnCours
+const TELEPHONE = estTelephone()
+const lireLocale = () => JSON.parse(localStorage.getItem(CLE_PROGRESSION_NAVIGATEUR) || '{}')
 
 const useStatsStore = create((set, get) => ({
   ...normaliserProgression(),
@@ -70,6 +74,8 @@ const useStatsStore = create((set, get) => ({
   // Étapes « Comprendre » déjà ouvertes (ids de sous-modules) et introduction déjà vue.
   comprendre_vus: Array.isArray(lire(CLE_COMPRENDRE, [])) ? lire(CLE_COMPRENDRE, []) : [],
   intro_vue: lire(CLE_INTRO, false) === true,
+  // Version téléphone (D-63) : null sur le PC. etat : 'en-cours' | 'ok' | 'hors-ligne'.
+  synchro: TELEPHONE ? { etat: 'en-cours', enAttente: lireFile().length, derniere: null, erreur: null } : null,
 
   loadData: async () => {
     if (get().dataLoaded) return
@@ -105,6 +111,7 @@ const useStatsStore = create((set, get) => ({
         ? await window.electronAPI.getProgression()
         : JSON.parse(localStorage.getItem(CLE_PROGRESSION_NAVIGATEUR) || '{}')
       set({ ...normaliserProgression(prog), ready: true, progressionError: null })
+      if (TELEPHONE) void get().synchroniser()
     } catch (e) {
       set({ ready: false, progressionError: 'Lecture de la progression impossible : ' + e.message })
     }
@@ -120,15 +127,53 @@ const useStatsStore = create((set, get) => ({
         result = await window.electronAPI.saveSession(session)
         if (!result.success) throw new Error(result.error)
       } else {
-        const previous = JSON.parse(localStorage.getItem(CLE_PROGRESSION_NAVIGATEUR) || '{}')
+        const previous = lireLocale()
         result = { success: true, ...enregistrerSession(previous, session, get().questions) }
         localStorage.setItem(CLE_PROGRESSION_NAVIGATEUR, JSON.stringify(result.progression))
+        if (TELEPHONE && !lireFile().some(s => s.id === result.session.id))
+          ecrireFile([...lireFile(), sessionAEnvoyer(result.session)])
       }
       set(result.progression)
+      if (TELEPHONE) void get().synchroniser()
       return { ...result, niveauAvant, rangAvant, rangApres: rangDe(get()) }
     } catch (e) {
       return { success: false, error: e.message }
     }
+  },
+
+  // Téléphone : envoie les sessions en attente au PC et reprend sa progression. Sans Wi-Fi, rien n'est perdu.
+  synchroniser: async () => {
+    if (!TELEPHONE) return
+    if (synchroEnCours) return synchroEnCours
+    synchroEnCours = (async () => {
+      // Le contenu sert à rejouer les sessions : on l'attend.
+      if (!get().dataLoaded) await get().loadData()
+      set({ synchro: { ...get().synchro, etat: 'en-cours', erreur: null } })
+      try {
+        const file = lireFile()
+        const r = await echangerAvecPC(file)
+        // Une session terminée pendant l'échange reste dans la file.
+        const suite = apresReponsePC(r.progression, lireFile(), r.traitees, get().questions)
+        ecrireFile(suite.file)
+        localStorage.setItem(CLE_PROGRESSION_NAVIGATEUR, JSON.stringify(suite.progression))
+        set({
+          ...suite.progression,
+          synchro: { etat: 'ok', enAttente: suite.file.length, derniere: new Date().toISOString(), erreur: null },
+        })
+      } catch (e) {
+        set({
+          synchro: {
+            ...get().synchro,
+            etat: 'hors-ligne',
+            enAttente: lireFile().length,
+            erreur: e.name === 'AbortError' || e instanceof TypeError ? null : e.message,
+          },
+        })
+      } finally {
+        synchroEnCours = null
+      }
+    })()
+    return synchroEnCours
   },
 
   toggleTheme: () => {
@@ -152,6 +197,8 @@ const useStatsStore = create((set, get) => ({
   // Repartir de zéro : progression, étapes lues, introduction et sessions en cours. Le thème est conservé.
   resetProgress: async () => {
     try {
+      // Sur le téléphone, la progression vient du PC : l'effacer ici la ferait revenir à la synchronisation.
+      if (TELEPHONE) throw new Error('Pour repartir de zéro, fais-le depuis l’appli sur ton PC.')
       let progression
       if (window.electronAPI) {
         const result = await window.electronAPI.resetProgression()
@@ -181,5 +228,19 @@ const useStatsStore = create((set, get) => ({
     set({ intro_vue: true })
   },
 }))
+
+// Téléphone : nouvelle tentative au retour du réseau, au retour sur l'appli et chaque minute.
+if (TELEPHONE && typeof window !== 'undefined') {
+  const relancer = () => {
+    if (document.visibilityState === 'visible' && useStatsStore.getState().ready)
+      void useStatsStore.getState().synchroniser()
+  }
+  window.addEventListener('online', relancer)
+  document.addEventListener('visibilitychange', relancer)
+  setInterval(relancer, 60_000)
+}
+// PC : le téléphone vient d'envoyer des sessions, on relit la progression.
+if (typeof window !== 'undefined' && window.electronAPI?.telephone)
+  window.electronAPI.telephone.surActivite(() => void useStatsStore.getState().loadProgression())
 
 export default useStatsStore

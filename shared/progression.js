@@ -87,7 +87,15 @@ export function enregistrerSession(previous, session, questions, date = new Date
       xpReponses += xpBonneReponse(q.difficulte, old.tentatives > 0)
     }
     // derniere : la dernière réponse était-elle juste ? Sert à reproposer en priorité ce qui a été raté.
-    resultats[q.id] = { tentatives: old.tentatives + 1, reussites: old.reussites + Number(correct), derniere: correct }
+    // date : quand elle a été donnée. Une session plus ancienne arrivée d'un autre appareil (synchronisation,
+    // D-63) compte dans les tentatives mais ne remplace pas une réponse plus récente.
+    const plusRecente = !old.date || date >= old.date
+    resultats[q.id] = {
+      tentatives: old.tentatives + 1,
+      reussites: old.reussites + Number(correct),
+      derniere: plusRecente ? correct : old.derniere,
+      date: plusRecente ? date : old.date,
+    }
   }
   const successRate = Math.round((score / answers.length) * 100)
   const bonusReussite = bonusSession(score, answers.length)
@@ -104,6 +112,8 @@ export function enregistrerSession(previous, session, questions, date = new Date
     bonus_reussite: bonusReussite,
     bonus_decouverte: bonusDecouverte,
     successRate,
+    // Réponses brutes : permettent de rejouer la session sur un autre appareil.
+    answers: answers.map(a => ({ questionId: a.questionId, selectedChoice: a.selectedChoice })),
   }
   const stats = structuredClone(prog.stats_par_sous_module)
   const touched = new Set(answers.map(a => questions.find(q => q.id === a.questionId).sous_module_id))
@@ -117,16 +127,54 @@ export function enregistrerSession(previous, session, questions, date = new Date
         },
         { tentatives: 0, reussites: 0 },
       )
-    stats[id] = { ...totals, taux_reussite: totals.reussites / totals.tentatives, dernier_passage: date }
+    const avant = stats[id]?.dernier_passage
+    stats[id] = {
+      ...totals,
+      taux_reussite: totals.reussites / totals.tentatives,
+      dernier_passage: avant && avant > date ? avant : date,
+    }
   }
   return {
     session: saved,
     progression: normaliserProgression({
       ...prog,
       xp_total: prog.xp_total + saved.xp_gagne,
-      sessions: [...prog.sessions, saved],
+      sessions: [...prog.sessions, saved].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
       resultats_par_question: resultats,
       stats_par_sous_module: stats,
     }),
   }
+}
+
+// --- Synchronisation avec le téléphone (D-63) ---
+// Le PC fait référence. Le téléphone garde ses sessions en attente et les envoie ; le PC les rejoue
+// avec leur date d'origine. Rejouer deux fois la même session ne change rien (identifiant).
+
+/** Date ISO valide et pas dans le futur (horloge du téléphone décalée), sinon maintenant. */
+export function dateDeSession(valeur, maintenant = new Date()) {
+  const d = new Date(valeur)
+  if (Number.isNaN(d.getTime()) || d.getTime() > maintenant.getTime() + 5 * 60 * 1000) return maintenant.toISOString()
+  return d.toISOString()
+}
+
+/**
+ * Intègre des sessions venues d'un autre appareil, de la plus ancienne à la plus récente.
+ * @returns {{ progression: object, acceptees: string[], refusees: { id: string, erreur: string }[] }}
+ */
+export function integrerSessions(progression, sessions, questions, maintenant = new Date()) {
+  let prog = normaliserProgression(progression)
+  const acceptees = []
+  const refusees = []
+  const triees = [...(Array.isArray(sessions) ? sessions : [])].sort((a, b) =>
+    dateDeSession(a?.date, maintenant) < dateDeSession(b?.date, maintenant) ? -1 : 1,
+  )
+  for (const s of triees) {
+    try {
+      prog = enregistrerSession(prog, s, questions, dateDeSession(s?.date, maintenant)).progression
+      acceptees.push(s.id)
+    } catch (e) {
+      refusees.push({ id: s?.id, erreur: e.message })
+    }
+  }
+  return { progression: prog, acceptees, refusees }
 }

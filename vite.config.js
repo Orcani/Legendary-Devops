@@ -41,7 +41,7 @@ export default defineConfig({
             outDir: 'dist-electron',
             sourcemap: true,
             rollupOptions: {
-              external: ['electron', 'electron-store'],
+              external: ['electron', 'electron-store', 'qrcode'],
               output: { format: 'es', entryFileNames: 'main.js' },
             },
           },

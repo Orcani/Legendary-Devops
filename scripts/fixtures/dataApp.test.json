@@ -9,17 +9,7 @@
       "couleur": "#FCC624",
       "priorite": "P1",
       "lien_cours": "https://www.stephane-robert.info/docs/admin-serveurs/linux/",
-      "concepts_cles": [
-        "FHS",
-        "permissions",
-        "sudo",
-        "processus",
-        "signaux",
-        "systemd",
-        "journalctl",
-        "SSH",
-        "Bash"
-      ],
+      "concepts_cles": ["FHS", "permissions", "sudo", "processus", "signaux", "systemd", "journalctl", "SSH", "Bash"],
       "sous_modules": [
         {
           "id": "linux-arborescence",
@@ -89,16 +79,7 @@
       "couleur": "#F05032",
       "priorite": "P1",
       "lien_cours": "https://www.stephane-robert.info/docs/developper/version/git/",
-      "concepts_cles": [
-        "staging",
-        "commits",
-        "branches",
-        "merge",
-        "rebase",
-        "cherry-pick",
-        "hooks",
-        "conflits"
-      ],
+      "concepts_cles": ["staging", "commits", "branches", "merge", "rebase", "cherry-pick", "hooks", "conflits"],
       "sous_modules": [
         {
           "id": "git-bases",
@@ -123,14 +104,7 @@
       "couleur": "#2496ED",
       "priorite": "P1",
       "lien_cours": "https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/docker/",
-      "concepts_cles": [
-        "images",
-        "conteneurs",
-        "Dockerfile",
-        "volumes",
-        "réseaux",
-        "Docker Compose"
-      ],
+      "concepts_cles": ["images", "conteneurs", "Dockerfile", "volumes", "réseaux", "Docker Compose"],
       "sous_modules": [
         {
           "id": "conteneurs-bases",
@@ -176,10 +150,7 @@
       "reponse_correcte": "c",
       "explication_correcte": "C'est un raccourci très pratique qui pointe toujours vers ton dossier d'utilisateur (ex: /home/thomas ou /root pour root).",
       "explication_erreur": "La racine du système est '/', le dossier parent est '..' et le dossier temporaire est '/tmp'. Le tilde ~ pointe vers votre dossier personnel.",
-      "termes_lexique": [
-        "fhs",
-        "bash"
-      ]
+      "termes_lexique": ["fhs", "bash"]
     },
     {
       "id": "q-linux-002",
@@ -209,9 +180,7 @@
       "reponse_correcte": "b",
       "explication_correcte": "Un chemin absolu part TOUJOURS de la racine du système, donc du premier '/'.",
       "explication_erreur": "Un chemin absolu commence obligatoirement par la racine du système '/'. S'il ne commence pas par '/', il s'agit d'un chemin relatif.",
-      "termes_lexique": [
-        "fhs"
-      ]
+      "termes_lexique": ["fhs"]
     },
     {
       "id": "q-docker-001",
@@ -241,10 +210,7 @@
       "reponse_correcte": "b",
       "explication_correcte": "docker ps -a affiche tous les conteneurs, quel que soit leur état (running, exited, created…).",
       "explication_erreur": "docker ps sans flag n'affiche que les conteneurs actifs. Les commandes 'list' et 'show' n'existent pas dans Docker.",
-      "termes_lexique": [
-        "conteneur",
-        "docker-ps"
-      ]
+      "termes_lexique": ["conteneur", "docker-ps"]
     }
   ],
   "lexique": [
@@ -256,10 +222,7 @@
       "definition": "Instance en cours d'exécution d'une image Docker. Un conteneur est un processus isolé partageant le noyau de l'hôte avec son propre système de fichiers et espace réseau.",
       "role_cicd": "Dans un pipeline CI/CD, chaque étape (build, test, deploy) peut s'exécuter dans un conteneur éphémère et reproductible, garantissant l'isolation totale.",
       "exemple": "docker run -d -p 8080:80 nginx",
-      "voir_aussi": [
-        "image-docker",
-        "dockerfile"
-      ]
+      "voir_aussi": ["image-docker", "dockerfile"]
     },
     {
       "id": "fhs",
@@ -269,10 +232,7 @@
       "definition": "Norme qui définit la structure des répertoires et le contenu attendu dans les systèmes d'exploitation de type UNIX et Linux.",
       "role_cicd": "Permet de savoir exactement où sont stockés les binaires d'outils (/usr/bin), les configurations (/etc), les logs (/var/log) et les données persistantes (/var/data) sur les runners.",
       "exemple": "ls -l /etc /var/log /opt",
-      "voir_aussi": [
-        "chemin-absolu-relatif",
-        "bash"
-      ]
+      "voir_aussi": ["chemin-absolu-relatif", "bash"]
     },
     {
       "id": "bash",
@@ -282,10 +242,7 @@
       "definition": "Interpréteur de commandes qui permet d’exécuter des programmes et d’automatiser des tâches sous Linux. Le symbole ~ désigne le répertoire personnel de l’utilisateur courant.",
       "role_cicd": "Exécute des scripts de construction, de test et de déploiement sur les runners.",
       "exemple": "printf '%s\\n' \"$HOME\"",
-      "voir_aussi": [
-        "fhs",
-        "chemin-absolu-relatif"
-      ]
+      "voir_aussi": ["fhs", "chemin-absolu-relatif"]
     },
     {
       "id": "docker-ps",
@@ -295,9 +252,7 @@
       "definition": "Commande qui liste les conteneurs actifs. L’option -a inclut aussi les conteneurs arrêtés.",
       "role_cicd": "Vérifie l’état des conteneurs lancés pendant les tests et facilite le diagnostic des services.",
       "exemple": "docker ps -a",
-      "voir_aussi": [
-        "conteneur"
-      ]
+      "voir_aussi": ["conteneur"]
     },
     {
       "id": "image-docker",
@@ -307,10 +262,7 @@
       "definition": "Modèle composé de couches de système de fichiers et de métadonnées, utilisé pour créer un conteneur.",
       "role_cicd": "Artefact construit puis publié dans un registre pour déployer une version reproductible de l’application.",
       "exemple": "docker build -t mon-app:1.0 .",
-      "voir_aussi": [
-        "dockerfile",
-        "conteneur"
-      ]
+      "voir_aussi": ["dockerfile", "conteneur"]
     },
     {
       "id": "dockerfile",
@@ -320,9 +272,7 @@
       "definition": "Fichier texte décrivant les instructions de construction d’une image Docker.",
       "role_cicd": "Versionne la recette de construction de l’image utilisée dans le pipeline.",
       "exemple": "FROM nginx:alpine\nCOPY ./public /usr/share/nginx/html",
-      "voir_aussi": [
-        "image-docker"
-      ]
+      "voir_aussi": ["image-docker"]
     },
     {
       "id": "chemin-absolu-relatif",
@@ -332,45 +282,25 @@
       "definition": "Un chemin absolu décrit l'emplacement d'un fichier depuis la racine / (par exemple /etc/hosts) et reste valable quel que soit le dossier courant. Un chemin relatif part du dossier courant (logs/app.log) ; . désigne ce dossier et .. son parent.",
       "role_cicd": "Dans un pipeline, le dossier courant dépend du job et de l'image utilisée : les chemins absolus ou basés sur une variable (comme $CI_PROJECT_DIR) évitent les scripts qui ne fonctionnent que sur un poste.",
       "exemple": "cd /var/log      # absolu\ncd ../lib        # relatif : /var/lib",
-      "voir_aussi": [
-        "fhs",
-        "bash"
-      ]
+      "voir_aussi": ["fhs", "bash"]
     }
   ],
   "objectifs": {
-    "socle": [
-      "linux-arborescence",
-      "linux-droits",
-      "git-bases",
-      "conteneurs-bases"
-    ],
+    "socle": ["linux-arborescence", "linux-droits", "git-bases", "conteneurs-bases"],
     "postes": [
       {
         "id": "stage-devops",
         "intitule": "Stage DevOps",
         "resume": "Linux, Git et Docker au quotidien.",
-        "indispensable": [
-          "linux-arborescence",
-          "linux-droits",
-          "git-bases",
-          "conteneurs-bases"
-        ],
-        "apprecie": [
-          "conteneurs-dockerfile"
-        ]
+        "indispensable": ["linux-arborescence", "linux-droits", "git-bases", "conteneurs-bases"],
+        "apprecie": ["conteneurs-dockerfile"]
       },
       {
         "id": "stage-sre",
         "intitule": "Stage SRE · Exploitation",
         "resume": "Faire tourner la production : services, journaux et supervision avec Prometheus.",
-        "indispensable": [
-          "linux-services",
-          "linux-droits"
-        ],
-        "apprecie": [
-          "git-branches"
-        ]
+        "indispensable": ["linux-services", "linux-droits"],
+        "apprecie": ["git-branches"]
       }
     ]
   }

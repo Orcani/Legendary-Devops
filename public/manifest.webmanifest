@@ -1,0 +1,16 @@
+{
+  "name": "Legendary DevOps",
+  "short_name": "Legendary DevOps",
+  "description": "Révision active des fondamentaux DevOps, synchronisée avec l'appli sur ton PC.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121633",
+  "theme_color": "#121633",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

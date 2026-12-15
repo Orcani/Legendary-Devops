@@ -42,4 +42,21 @@ contextBridge.exposeInMainWorld('electronAPI', {
    * @returns {Promise<{ success: boolean, progression?: object, error?: string }>}
    */
   resetProgression: () => ipcRenderer.invoke('reset-progression'),
+
+  /**
+   * Version téléphone (D-63) : serveur local sur le Wi-Fi, éteint par défaut.
+   * Chaque appel renvoie { success, etat: { actif, adresse, lien, qr, origine, derniereActivite } }.
+   */
+  telephone: {
+    etat: () => ipcRenderer.invoke('telephone-etat'),
+    demarrer: () => ipcRenderer.invoke('telephone-demarrer'),
+    arreter: () => ipcRenderer.invoke('telephone-arreter'),
+    nouveauCode: () => ipcRenderer.invoke('telephone-nouveau-code'),
+    /** Prévient quand le téléphone a envoyé des sessions ; renvoie une fonction pour se désabonner. */
+    surActivite: rappel => {
+      const ecouteur = (_, evt) => rappel(evt)
+      ipcRenderer.on('telephone-activite', ecouteur)
+      return () => ipcRenderer.removeListener('telephone-activite', ecouteur)
+    },
+  },
 })

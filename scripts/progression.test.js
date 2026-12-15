@@ -28,7 +28,9 @@ test('nouvelle tentative : 5 XP, compteurs et statistiques cumulés', () => {
   const next = enregistrerSession(first.progression, make('second'), questions)
   assert.equal(next.session.xp_reponses, 10)
   assert.equal(next.session.bonus_decouverte, 0)
-  assert.deepEqual(next.progression.resultats_par_question.q1, { tentatives: 2, reussites: 1, derniere: true })
+  const { date, ...q1 } = next.progression.resultats_par_question.q1
+  assert.deepEqual(q1, { tentatives: 2, reussites: 1, derniere: true })
+  assert.ok(date, 'chaque résultat est daté')
   assert.equal(next.progression.stats_par_sous_module.s1.taux_reussite, 0.75)
 })
 test('80 % donne 2 XP de bonus par question, 100 % en donne 5', () => {
@@ -483,6 +485,207 @@ test('Kubernetes : 6 étapes d’au moins 25 questions, badge intermédiaire att
     const r = Object.fromEntries(qs.filter(filtre).map(q => [q.id, juste]))
     return badgesBranches({ modules: [k8s], questions: qs, resultats: r }).map(b => b.niveau)
   }
-  assert.deepEqual(badge(() => true), ['intermediaire'])
+  assert.deepEqual(
+    badge(() => true),
+    ['intermediaire'],
+  )
   assert.ok(!badge(q => q.difficulte !== 'avance').includes('intermediaire'))
+})
+
+// --- Synchronisation téléphone ↔ PC (D-63) ---
+test('synchronisation : la réponse la plus récente gagne, les tentatives s’additionnent, aucun doublon', async () => {
+  const { integrerSessions, dateDeSession } = await import('../shared/progression.js')
+  const qs = [
+    {
+      id: 'q1',
+      module_id: 'm',
+      sous_module_id: 's1',
+      difficulte: 'debutant',
+      reponse_correcte: 'a',
+      choix: ['a', 'b', 'c', 'd'].map(id => ({ id })),
+    },
+  ]
+  const session = (id, choix, date) => ({
+    id,
+    module_id: 'm',
+    duree_secondes: 5,
+    date,
+    answers: [{ questionId: 'q1', selectedChoice: choix }],
+  })
+  // Sur le PC : réponse juste à 10 h. Sur le téléphone, hors ligne : réponse fausse à 9 h, envoyée après.
+  const midi = new Date('2026-12-15T12:00:00.000Z')
+  const pc = enregistrerSession({}, session('pc', 'a'), qs, '2026-12-15T10:00:00.000Z').progression
+  const r = integrerSessions(pc, [session('tel', 'b', '2026-12-15T09:00:00.000Z')], qs, midi)
+  assert.deepEqual(r.acceptees, ['tel'])
+  const q1 = r.progression.resultats_par_question.q1
+  assert.equal(q1.tentatives, 2)
+  assert.equal(q1.derniere, true, 'la réponse de 9 h ne remplace pas celle de 10 h')
+  assert.equal(q1.date, '2026-12-15T10:00:00.000Z')
+  assert.deepEqual(
+    r.progression.sessions.map(s => s.id),
+    ['tel', 'pc'],
+    'sessions triées par date',
+  )
+  // Une réponse plus récente du téléphone remplace celle du PC.
+  const r2 = integrerSessions(r.progression, [session('tel2', 'b', '2026-12-15T11:00:00.000Z')], qs, midi)
+  assert.equal(r2.progression.resultats_par_question.q1.derniere, false)
+  // Renvoyer les mêmes sessions (réseau coupé avant la réponse) ne change rien.
+  const r3 = integrerSessions(
+    r2.progression,
+    [session('tel', 'b', '2026-12-15T09:00:00.000Z'), session('tel2', 'b', '2026-12-15T11:00:00.000Z')],
+    qs,
+    midi,
+  )
+  assert.equal(r3.progression.xp_total, r2.progression.xp_total)
+  assert.equal(r3.progression.sessions.length, 3)
+  // Une session invalide est refusée sans bloquer les autres ; une date dans le futur est ramenée à maintenant.
+  const r4 = integrerSessions(
+    r3.progression,
+    [{ id: 'x', module_id: 'm', answers: [{ questionId: 'inconnue', selectedChoice: 'a' }] }],
+    qs,
+    midi,
+  )
+  assert.equal(r4.refusees.length, 1)
+  const maintenant = new Date('2026-12-15T12:00:00.000Z')
+  assert.equal(dateDeSession('2030-01-01T00:00:00Z', maintenant), maintenant.toISOString())
+  assert.equal(dateDeSession('pas une date', maintenant), maintenant.toISOString())
+  // Les réponses brutes sont gardées pour pouvoir rejouer une session.
+  assert.deepEqual(r3.progression.sessions[0].answers, [{ questionId: 'q1', selectedChoice: 'b' }])
+})
+
+test('téléphone : la progression du PC fait foi, les sessions pas encore reçues sont rejouées par-dessus', async () => {
+  const { apresReponsePC, sessionAEnvoyer } = await import('../src/lib/synchro.js')
+  const qs = [
+    {
+      id: 'q1',
+      module_id: 'm',
+      sous_module_id: 's1',
+      difficulte: 'debutant',
+      reponse_correcte: 'a',
+      choix: ['a', 'b', 'c', 'd'].map(id => ({ id })),
+    },
+  ]
+  const s = (id, date) => ({
+    id,
+    module_id: 'm',
+    duree_secondes: 3,
+    date,
+    answers: [{ questionId: 'q1', selectedChoice: 'a' }],
+  })
+  const pc = enregistrerSession({}, s('pc'), qs, '2026-12-01T08:00:00.000Z').progression
+  const file = [s('envoyee', '2026-12-01T09:00:00.000Z'), s('pas-encore', '2026-12-01T10:00:00.000Z')]
+  const r = apresReponsePC(pc, file, ['envoyee'], qs)
+  assert.deepEqual(
+    r.file.map(x => x.id),
+    ['pas-encore'],
+  )
+  assert.deepEqual(
+    r.progression.sessions.map(x => x.id),
+    ['pc', 'pas-encore'],
+  )
+  assert.deepEqual(Object.keys(sessionAEnvoyer({ ...s('x'), score: 1, xp_gagne: 10 })).sort(), [
+    'answers',
+    'date',
+    'duree_secondes',
+    'id',
+    'module_id',
+  ])
+})
+
+test('téléphone : serveur Wi-Fi protégé par le code, synchronisation de bout en bout', async () => {
+  const { creerServeurTelephone, adressesLocales } = await import('../electron/telephone.js')
+  const os = await import('node:os')
+  const path = await import('node:path')
+  const fs = await import('node:fs')
+  const { integrerSessions, normaliserProgression } = await import('../shared/progression.js')
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'ldo-tel-'))
+  fs.writeFileSync(path.join(dossier, 'index.html'), '<html><head><meta charset="UTF-8" /></head></html>')
+  fs.writeFileSync(path.join(dossier, 'sw.js'), '// sw')
+  const qs = [
+    {
+      id: 'q1',
+      module_id: 'm',
+      sous_module_id: 's1',
+      difficulte: 'debutant',
+      reponse_correcte: 'a',
+      choix: ['a', 'b', 'c', 'd'].map(id => ({ id })),
+    },
+  ]
+  let prog = normaliserProgression()
+  const reglages = new Map()
+  const activites = []
+  const serveur = creerServeurTelephone({
+    dossierApp: dossier,
+    lireContenu: () => ({ questions: qs }),
+    lireProgression: () => prog,
+    integrer: sessions => {
+      const r = integrerSessions(prog, sessions, qs)
+      prog = r.progression
+      return r
+    },
+    reglages: { get: k => reglages.get(k), set: (k, v) => reglages.set(k, v) },
+    surActivite: e => activites.push(e),
+    port: 47699,
+  })
+  const etat = await serveur.demarrer()
+  try {
+    const base = 'http://127.0.0.1:47699'
+    const cle = reglages.get('cle')
+    assert.ok(cle && cle.length >= 20, 'code d’accès aléatoire')
+    assert.equal((await fetch(base + '/')).status, 401, 'sans code : refusé')
+    assert.equal((await fetch(base + '/api/progression')).status, 401)
+    assert.equal((await fetch(base + '/?cle=mauvais')).status, 401)
+    assert.equal((await fetch(base + '/sw.js')).status, 200, 'le service worker reste accessible')
+    assert.equal((await fetch(base + '/../package.json')).status, 401)
+    const page = await fetch(base + '/?cle=' + cle)
+    assert.equal(page.status, 200)
+    assert.match(await page.text(), /name="ldo-mode" content="telephone"/)
+    const cookie = page.headers.get('set-cookie').split(';')[0]
+    assert.match(page.headers.get('set-cookie'), /HttpOnly/)
+    const h = { cookie, 'Content-Type': 'application/json' }
+    assert.notEqual(
+      (await fetch(base + '/%2e%2e/%2e%2e/package.json', { headers: h })).status,
+      200,
+      'pas de sortie du dossier',
+    )
+    const sync = await fetch(base + '/api/sync', {
+      method: 'POST',
+      headers: h,
+      body: JSON.stringify({
+        sessions: [
+          {
+            id: 't1',
+            module_id: 'm',
+            duree_secondes: 4,
+            date: '2026-12-15T09:00:00.000Z',
+            answers: [{ questionId: 'q1', selectedChoice: 'a' }],
+          },
+        ],
+      }),
+    })
+    const r = await sync.json()
+    assert.deepEqual(r.acceptees, ['t1'])
+    assert.equal(r.progression.sessions.length, 1)
+    assert.equal(activites.length, 1, 'la fenêtre du PC est prévenue')
+    assert.equal(
+      (await (await fetch(base + '/api/progression', { headers: h })).json()).progression.xp_total,
+      prog.xp_total,
+    )
+    // Nouveau code : l'ancien cookie ne passe plus.
+    serveur.nouveauCode()
+    assert.equal((await fetch(base + '/api/progression', { headers: h })).status, 401)
+    assert.ok(Array.isArray(adressesLocales()))
+    assert.equal(etat.actif, true)
+  } finally {
+    await serveur.arreter()
+  }
+  assert.deepEqual(
+    adressesLocales({
+      'vEthernet (WSL)': [{ family: 'IPv4', address: '172.20.0.1', internal: false }],
+      'Wi-Fi': [{ family: 'IPv4', address: '192.168.1.20', internal: false }],
+      lo: [{ family: 'IPv4', address: '127.0.0.1', internal: true }],
+    }).map(a => a.ip),
+    ['192.168.1.20', '172.20.0.1'],
+    'la carte Wi-Fi passe avant les cartes virtuelles',
+  )
 })

@@ -3,7 +3,8 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import fs from 'node:fs'
 import Store from 'electron-store'
-import { enregistrerSession, normaliserProgression } from '../shared/progression.js'
+import { enregistrerSession, integrerSessions, normaliserProgression } from '../shared/progression.js'
+import { creerServeurTelephone } from './telephone.js'
 const { app, BrowserWindow, ipcMain, shell, nativeTheme } = electron
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -43,6 +44,23 @@ function readData() {
         : path.join(dirname, '../public/data/dataApp.json')
   return JSON.parse(fs.readFileSync(dataPath, 'utf8').replace(/^\uFEFF/, ''))
 }
+
+// Version téléphone (D-63) : serveur éteint par défaut, allumé depuis l'interface.
+const reglagesTelephone = new Store({ name: 'telephone', defaults: { cle: '' } })
+const telephone = creerServeurTelephone({
+  dossierApp: path.join(dirname, '../dist'),
+  lireContenu: readData,
+  lireProgression: () => normaliserProgression(store.store),
+  integrer: sessions => {
+    const r = integrerSessions(store.store, sessions, readData().questions)
+    if (r.acceptees.length) store.store = r.progression
+    return { ...r, progression: normaliserProgression(store.store) }
+  },
+  reglages: reglagesTelephone,
+  surActivite: evt => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('telephone-activite', evt)
+  },
+})
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -105,6 +123,18 @@ ipcMain.handle('reset-progression', () => {
     return { success: false, error: e.message }
   }
 })
+const resultat = async action => {
+  try {
+    return { success: true, etat: await action() }
+  } catch (e) {
+    return { success: false, error: e.message }
+  }
+}
+ipcMain.handle('telephone-etat', () => resultat(() => telephone.etat()))
+ipcMain.handle('telephone-demarrer', () => resultat(() => telephone.demarrer()))
+ipcMain.handle('telephone-arreter', () => resultat(() => telephone.arreter()))
+ipcMain.handle('telephone-nouveau-code', () => resultat(() => telephone.nouveauCode()))
+app.on('before-quit', () => void telephone.arreter())
 app.whenReady().then(() => {
   createWindow()
   app.on('activate', () => {

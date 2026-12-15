@@ -26,7 +26,7 @@ export default function QuestionCard({
   return (
     <div className="w-full">
       {/* Énoncé de la question */}
-      <h2 className="text-2xl md:text-3xl font-extrabold leading-snug tracking-tight mb-8 text-slate-900 dark:text-white">
+      <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug tracking-tight mb-5 md:mb-8 text-slate-900 dark:text-white">
         {question.enonce}
       </h2>
       <QuestionSnippet snippet={question.extrait} />

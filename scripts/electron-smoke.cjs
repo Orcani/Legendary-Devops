@@ -196,6 +196,16 @@ async function main() {
   assert.equal(await run('typeof window.electronAPI.saveSession'), 'function')
   if (phase === 'first') {
     await capture('accueil')
+    // Version téléphone (D-63) : partage éteint par défaut, QR code à l'allumage, puis arrêt.
+    assert.equal((await run('window.electronAPI.telephone.etat()')).etat.actif, false)
+    await run("document.querySelector('[data-testid=telephone-ouvrir]').click()")
+    await until(
+      "!!document.querySelector('[data-testid=telephone-qr]') || document.querySelector('[data-testid=telephone-fenetre]')?.innerText.includes('Aucun réseau')",
+    )
+    await capture('telephone')
+    await run("document.querySelector('[data-testid=telephone-arreter]').click()")
+    await until("!document.querySelector('[data-testid=telephone-fenetre]')")
+    assert.equal((await run('window.electronAPI.telephone.etat()')).etat.actif, false)
     // Page « Mon objectif » (D-52) : jauge des bases, barre et choix du poste.
     await click('Mon objectif')
     await until(

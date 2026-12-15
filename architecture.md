@@ -904,3 +904,12 @@ Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) 
 | D-60 | 2026-12-14 | **Phase D** : « Les principes DevOps » en P1, « Tableaux de bord et alertes » en P2 ; nouvelles étapes P1 sécurité Linux, TLS et reverse proxy, secrets en CI/CD | Culture DevOps, secrets et TLS reviennent dès le premier entretien junior ; Grafana s'apprend sur le poste. Conseils DevSecOps reçus : capabilities, namespaces, cgroups |
 | D-61 | 2026-12-14 | **Leçons en cinq temps** : boutons de méthode, « À toi de reproduire », « Côté sécurité » après le quiz ; ressources vidéo (Xavki, Nana), cours (Stéphane Robert), lab (Killercoda, KodeKloud, Isovalent) | Méthode d'apprentissage recommandée par les conseils DevSecOps reçus ; liens vérifiés un par un |
 | D-62 | 2026-12-14 | **Phases E et F** : 6 étapes Kubernetes de 25 questions alignées sur les domaines CKAD plus la sécurité ; 2 questions avec extrait par étape P2 | Rendre « Kubernetes intermédiaire » crédible ; les étapes P2 n'avaient aucun extrait |
+
+## D-63 · Version téléphone synchronisée sur le Wi-Fi (branche telephone-wifi)
+
+- Le PC fait référence. « Ouvrir sur mon téléphone » allume un serveur HTTP (`electron/telephone.js`, port 47610), éteint par défaut, qui sert `dist/` et deux routes : `GET /api/progression` et `POST /api/sync`.
+- Accès : code aléatoire dans le QR code, gardé en cookie HttpOnly et dans l'adresse (raccourci iPhone). « Nouveau code » révoque les téléphones associés.
+- Le téléphone garde sa progression en local et une file de sessions à envoyer (`src/lib/synchro.js`). Le PC rejoue chaque session avec sa date d'origine (`integrerSessions`) : la réponse la plus récente fixe « derniere », les tentatives s'additionnent, un identifiant déjà vu ne compte pas deux fois.
+- Chaque résultat est daté et chaque session garde ses réponses brutes.
+- Hors ligne : service worker (`public/sw.js`) en contexte sécurisé seulement, donc Android avec l'adresse du PC autorisée dans Chrome. Sur iPhone, il faut le Wi-Fi ; une session faite hors réseau attend dans la file.
+- Mise en page téléphone : barre de quiz compacte sous `md`, onglets resserrés.
