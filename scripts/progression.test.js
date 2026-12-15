@@ -737,3 +737,36 @@ test('simulateur : temps restant par activité, étapes commencées et projets',
   assert.ok(Math.abs(s.semaines - s.heures / 10) < 1e-9)
   assert.ok(s.arrivee > base.aujourdhui)
 })
+
+test('rappels : heure, fréquence, pas de rappel si déjà révisé ce jour-là, messages adaptés', async () => {
+  const { rappelDu, messageRappel, normaliserRappels, RAPPELS_DEFAUT } = await import('../electron/rappels.js')
+  const r = { ...RAPPELS_DEFAUT, actif: true, heure: '18:30', frequence: 'quotidien' }
+  const soir = new Date(2026, 11, 15, 19, 0)
+  assert.equal(rappelDu({ reglages: { ...r, actif: false }, maintenant: soir }), false, 'éteint par défaut')
+  assert.equal(rappelDu({ reglages: r, maintenant: new Date(2026, 11, 15, 18, 0) }), false, 'avant l’heure')
+  assert.equal(rappelDu({ reglages: r, maintenant: soir }), true)
+  assert.equal(
+    rappelDu({ reglages: r, dernierEnvoi: new Date(2026, 11, 15, 18, 31), maintenant: soir }),
+    false,
+    'un seul par jour',
+  )
+  assert.equal(rappelDu({ reglages: r, dernierEnvoi: new Date(2026, 11, 14, 18, 31), maintenant: soir }), true)
+  assert.equal(
+    rappelDu({ reglages: { ...r, frequence: 'hebdo' }, dernierEnvoi: new Date(2026, 11, 10), maintenant: soir }),
+    false,
+  )
+  assert.equal(
+    rappelDu({ reglages: { ...r, frequence: 'hebdo' }, dernierEnvoi: new Date(2026, 11, 8), maintenant: soir }),
+    true,
+  )
+  const revise = new Date(2026, 11, 15, 9, 0)
+  assert.equal(rappelDu({ reglages: r, derniereSession: revise, maintenant: soir }), false, 'déjà révisé aujourd’hui')
+  assert.equal(rappelDu({ reglages: { ...r, siPause: false }, derniereSession: revise, maintenant: soir }), true)
+  assert.equal(normaliserRappels({ heure: '25:00', frequence: 'x' }).heure, '18:30')
+  assert.equal(normaliserRappels({ frequence: 'x' }).frequence, 'quotidien')
+  assert.match(messageRappel({ sessions: [] }, soir).titre, /première session/)
+  const prog = jours => ({ xp_total: 420, sessions: [{ date: new Date(2026, 11, 15 - jours, 10).toISOString() }] })
+  assert.match(messageRappel(prog(5), soir).titre, /reprend/)
+  assert.match(messageRappel(prog(2), soir).titre, /2 jours/)
+  assert.ok(messageRappel(prog(1), soir).texte.length > 10)
+})

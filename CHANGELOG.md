@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.4.0 — 2026-12-15
+
+- Page Paramètres (roue dentée en haut à droite) : rappels, tutos, apparence et « Repartir de zéro », qui quitte le bas de Mon parcours.
+- Rappels d'encouragement : notification du système chaque jour, tous les 2 jours ou chaque semaine, à l'heure choisie, seulement si tu n'as pas encore révisé ce jour-là. Le message s'adapte à ta progression.
+- L'appli peut rester en arrière-plan près de l'horloge de Windows quand on ferme la fenêtre, et se lancer avec Windows. Relancer l'appli rouvre la fenêtre existante.
+
 ## 1.3.0 — 2026-12-15
 
 - Simulateur « En combien de temps ? » sur la page Mon objectif : heures par semaine, objectif, rythme de mémorisation, temps de vidéos, de labs et de projets. Il donne le nombre de semaines, la date d'arrivée, la comparaison des postes et le temps par module, à partir de ta progression.

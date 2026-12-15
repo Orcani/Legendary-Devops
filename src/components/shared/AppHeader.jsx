@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { Settings } from 'lucide-react'
 import { BookOpen, Briefcase, LayoutGrid, Route } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import PhoneButton from './PhoneButton'
@@ -33,6 +34,15 @@ export default function AppHeader({ title, subtitle }) {
           <SyncStatus />
           <PhoneButton />
           <ThemeToggle subtle />
+          <Link
+            to="/parametres"
+            aria-label="Paramètres"
+            title="Paramètres"
+            data-testid="lien-parametres"
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+          >
+            <Settings size={18} aria-hidden="true" />
+          </Link>
         </div>
       </div>
       <nav

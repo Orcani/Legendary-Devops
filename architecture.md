@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 2026-12-14 |
-| **État** | Version 1.3.0 (simulateur de temps, D-64) · phases 0 à 5 et phases A à F de l'audit terminées · 16 modules, 972 questions (dont 292 avec extrait, au moins 30 % par étape P1), 141 fiches Codex, branche Kubernetes de 150 questions sur 6 étapes, leçons en cinq temps avec ressources, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
+| **État** | Version 1.4.0 (paramètres et rappels, D-65) · phases 0 à 5 et phases A à F de l'audit terminées · 16 modules, 972 questions (dont 292 avec extrait, au moins 30 % par étape P1), 141 fiches Codex, branche Kubernetes de 150 questions sur 6 étapes, leçons en cinq temps avec ressources, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
 | **Version précédente** | `architecture.v1.md` (archive, ne plus utiliser) |
 
 ---
@@ -918,3 +918,10 @@ Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) 
 
 - `src/lib/simulation.js` (testé) calcule, par étape d'un poste, le temps restant : leçon (180 mots/min, 6 min par exercice), vidéos et cours et lab (réglables) si l'étape n'est pas commencée, quiz (1 min par réponse × rythme × 1,15 de révisions) jusqu'au seuil de l'objectif (40, 70 ou 90 %), plus 20 h par projet perso.
 - Affiché sur Mon objectif (`TimeSimulator.jsx`), réglages gardés dans le stockage local.
+
+## D-65 · Paramètres et rappels d'encouragement (1.4.0)
+
+- Page `/parametres` (`SettingsView.jsx`) : rappels (PC), tutos, thème, remise à zéro.
+- `electron/rappels.js` (testé) : un rappel est dû après l'heure choisie, si l'intervalle (1, 2 ou 7 jours) depuis le dernier envoi est passé et, en option, si aucune session n'a eu lieu ce jour-là. Le processus principal vérifie chaque minute et envoie une `Notification`.
+- Réglages dans `rappels.json` (electron-store). Arrière-plan : icône `Tray` quand rappels ou partage téléphone sont actifs ; fermer la fenêtre la cache. Lancement avec Windows : `setLoginItemSettings` avec `--arriere-plan`. Une seule instance (`requestSingleInstanceLock`).
+- Pas de rappels sur le téléphone : la page le dit.

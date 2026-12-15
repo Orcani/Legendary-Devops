@@ -206,6 +206,17 @@ async function main() {
     await run("document.querySelector('[data-testid=telephone-arreter]').click()")
     await until("!document.querySelector('[data-testid=telephone-fenetre]')")
     assert.equal((await run('window.electronAPI.telephone.etat()')).etat.actif, false)
+    // Paramètres (D-65) : rappels éteints par défaut, réglage enregistré, remise à zéro présente.
+    await run("document.querySelector('[data-testid=lien-parametres]').click()")
+    await until(
+      "!!document.getElementById('rappels-actif') && !!document.querySelector('[data-testid=reset-progress]')",
+    )
+    assert.equal((await run('window.electronAPI.rappels.lire()')).etat.actif, false)
+    await run("document.getElementById('rappels-actif').click()")
+    await until('window.electronAPI.rappels.lire().then(r => r.etat.actif)')
+    await capture('parametres')
+    await run("document.getElementById('rappels-actif').click()")
+    await until('window.electronAPI.rappels.lire().then(r => !r.etat.actif)')
     // Page « Mon objectif » (D-52) : jauge des bases, barre et choix du poste.
     await click('Mon objectif')
     await until(

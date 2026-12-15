@@ -1,6 +1,4 @@
-import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { RotateCcw } from 'lucide-react'
+import { Link, Navigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import useStatsStore from '../store/statsStore'
 import { statsModule, statsGlobales, pointsFaibles } from '../lib/stats'
@@ -16,16 +14,11 @@ import OverviewCard from '../components/stats/OverviewCard'
 import WeakPointsPanel from '../components/stats/WeakPointsPanel'
 import ModuleProgressList from '../components/stats/ModuleProgressList'
 import RecentSessions from '../components/stats/RecentSessions'
-import ConfirmDialog from '../components/shared/ConfirmDialog'
 
 const RANG = { P1: 1, P2: 2, P3: 3 }
 
 /** Mon parcours : prochaine étape conseillée, progression, points à revoir et dernières sessions. */
 export default function JourneyView() {
-  const navigate = useNavigate()
-  const [confirmation, setConfirmation] = useState(false)
-  const [enCours, setEnCours] = useState(false)
-  const resetProgress = useStatsStore(st => st.resetProgress)
   const s = useStatsStore(
     useShallow(st => ({
       modules: st.modules,
@@ -39,7 +32,6 @@ export default function JourneyView() {
       xpSuivant: st.xp_pour_niveau_suivant,
       comprendreVus: st.comprendre_vus,
       introVue: st.intro_vue,
-      surTelephone: !!st.synchro,
     })),
   )
   // Premier lancement : l'écran « Par où commencer ? » d'abord.
@@ -90,42 +82,11 @@ export default function JourneyView() {
           <ModuleProgressList rows={rows} />
           <RecentSessions sessions={s.sessions} modules={s.modules} />
         </div>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
-          <Link className="text-blue-600 dark:text-blue-400 hover:underline" to="/bienvenue">
-            Relire « Par où commencer ? »
+        <div className="mt-8 text-sm">
+          <Link className="text-blue-600 dark:text-blue-400 hover:underline" to="/parametres">
+            Rappels, tutos et remise à zéro : voir les paramètres
           </Link>
-          {/* Sur le téléphone, la progression vient du PC : on repart de zéro depuis le PC. */}
-          {!s.surTelephone && (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 muted hover:underline"
-              onClick={() => setConfirmation(true)}
-              data-testid="reset-progress"
-            >
-              <RotateCcw size={14} aria-hidden="true" />
-              Repartir de zéro
-            </button>
-          )}
         </div>
-        {confirmation && (
-          <ConfirmDialog
-            title="Repartir de zéro ?"
-            confirmLabel="Oui, tout effacer"
-            cancelLabel="Non, je garde tout"
-            busy={enCours}
-            onCancel={() => setConfirmation(false)}
-            onConfirm={async () => {
-              setEnCours(true)
-              const r = await resetProgress()
-              setEnCours(false)
-              setConfirmation(false)
-              if (r.success) navigate('/bienvenue')
-            }}
-          >
-            Tes XP, ton niveau, tes sessions, tes résultats et les leçons déjà lues seront effacés. On ne pourra pas
-            revenir en arrière. Le thème jour ou nuit, lui, est gardé.
-          </ConfirmDialog>
-        )}
       </div>
     </main>
   )

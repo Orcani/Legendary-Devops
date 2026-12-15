@@ -9,6 +9,7 @@ import ModuleView from './views/ModuleView'
 import QuizView from './views/QuizView'
 import CodexView from './views/CodexView'
 import ObjectiveView from './views/ObjectiveView'
+import SettingsView from './views/SettingsView'
 import useStatsStore from './store/statsStore'
 import { purgerBrouillons } from './lib/brouillons'
 export default function App() {
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="/statistiques" element={<Navigate to="/" replace />} />
           <Route path="/codex" element={<CodexView />} />
           <Route path="/objectif" element={<ObjectiveView />} />
+          <Route path="/parametres" element={<SettingsView />} />
           <Route path="/lexique" element={<Navigate to="/codex" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

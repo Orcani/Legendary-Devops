@@ -5,7 +5,8 @@ import fs from 'node:fs'
 import Store from 'electron-store'
 import { enregistrerSession, integrerSessions, normaliserProgression } from '../shared/progression.js'
 import { creerServeurTelephone } from './telephone.js'
-const { app, BrowserWindow, ipcMain, shell, nativeTheme } = electron
+import { messageRappel, normaliserRappels, rappelDu, RAPPELS_DEFAUT } from './rappels.js'
+const { app, BrowserWindow, ipcMain, shell, nativeTheme, Notification, Tray, Menu } = electron
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
@@ -65,7 +66,73 @@ const telephone = creerServeurTelephone({
   },
 })
 
-function createWindow() {
+const SMOKE = process.env.DEVOPS_QUIZ_SMOKE === '1'
+// Lancement avec Windows : l'appli démarre en arrière-plan, sans fenêtre (D-65).
+const EN_ARRIERE_PLAN = process.argv.includes('--arriere-plan')
+const reglagesRappels = new Store({ name: 'rappels', defaults: { ...RAPPELS_DEFAUT, dernierEnvoi: null } })
+const lireRappels = () => normaliserRappels(reglagesRappels.store)
+let fenetre = null
+let icone = null
+let enTrainDeQuitter = false
+const cheminIcone = () =>
+  path.join(dirname, process.env.VITE_DEV_SERVER_URL ? '../public/icon.png' : '../dist/icon.png')
+
+function montrerFenetre() {
+  if (!fenetre || fenetre.isDestroyed()) fenetre = createWindow(true)
+  else {
+    if (fenetre.isMinimized()) fenetre.restore()
+    fenetre.show()
+    fenetre.focus()
+  }
+}
+
+// Icône près de l'horloge : l'appli continue de tourner fenêtre fermée (rappels, partage téléphone).
+function majIcone() {
+  const garder = !SMOKE && lireRappels().arrierePlan && (lireRappels().actif || reglagesTelephone.get('actif'))
+  if (garder && !icone) {
+    icone = new Tray(cheminIcone())
+    icone.setToolTip('Legendary DevOps')
+    icone.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: 'Ouvrir Legendary DevOps', click: montrerFenetre },
+        { type: 'separator' },
+        {
+          label: 'Quitter',
+          click: () => {
+            enTrainDeQuitter = true
+            app.quit()
+          },
+        },
+      ]),
+    )
+    icone.on('click', montrerFenetre)
+  } else if (!garder && icone) {
+    icone.destroy()
+    icone = null
+  }
+}
+
+function appliquerDemarrage() {
+  if (SMOKE || !app.isPackaged) return
+  app.setLoginItemSettings({ openAtLogin: lireRappels().demarrage, args: ['--arriere-plan'] })
+}
+
+function envoyerRappel(force = false) {
+  const reglages = lireRappels()
+  const prog = normaliserProgression(store.store)
+  const derniereSession = prog.sessions.reduce((a, s) => (!a || s.date > a ? s.date : a), null)
+  if (!force && !rappelDu({ reglages, dernierEnvoi: reglagesRappels.get('dernierEnvoi'), derniereSession }))
+    return false
+  if (!Notification.isSupported()) throw new Error('Les notifications ne sont pas disponibles sur ce système.')
+  const { titre, texte } = messageRappel(prog)
+  const n = new Notification({ title: titre, body: texte, icon: cheminIcone() })
+  n.on('click', montrerFenetre)
+  n.show()
+  if (!force) reglagesRappels.set('dernierEnvoi', new Date().toISOString())
+  return true
+}
+
+function createWindow(visible = !EN_ARRIERE_PLAN) {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -74,7 +141,7 @@ function createWindow() {
     title: 'Legendary DevOps',
     // Logo de la fenêtre et de la barre des tâches (l'exécutable packagé a déjà le sien via electron-builder).
     icon: path.join(dirname, process.env.VITE_DEV_SERVER_URL ? '../public/icon.png' : '../dist/icon.png'),
-    show: process.env.DEVOPS_QUIZ_SMOKE !== '1',
+    show: !SMOKE && visible,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#121633' : '#FAFAFD',
     webPreferences: {
       preload: path.join(dirname, 'preload.cjs'),
@@ -95,8 +162,16 @@ function createWindow() {
     event.preventDefault()
     if (/^https?:\/\//.test(url)) void shell.openExternal(url)
   })
+  // Fermer la fenêtre la cache si l'appli doit continuer en arrière-plan.
+  win.on('close', event => {
+    if (!enTrainDeQuitter && icone) {
+      event.preventDefault()
+      win.hide()
+    }
+  })
   if (process.env.VITE_DEV_SERVER_URL) win.loadURL(process.env.VITE_DEV_SERVER_URL)
   else win.loadFile(path.join(dirname, '../dist/index.html'))
+  return win
 }
 
 ipcMain.handle('load-data', () => {
@@ -138,25 +213,63 @@ ipcMain.handle('telephone-demarrer', () =>
   resultat(async () => {
     const etat = await telephone.demarrer()
     reglagesTelephone.set('actif', true)
+    majIcone()
     return etat
   }),
 )
 ipcMain.handle('telephone-arreter', () =>
   resultat(() => {
     reglagesTelephone.set('actif', false)
+    majIcone()
     return telephone.arreter()
   }),
 )
 ipcMain.handle('telephone-nouveau-code', () => resultat(() => telephone.nouveauCode()))
-app.on('before-quit', () => void telephone.arreter())
-app.whenReady().then(() => {
-  if (reglagesTelephone.get('actif') && process.env.DEVOPS_QUIZ_SMOKE !== '1')
-    telephone.demarrer().catch(e => console.error('Partage téléphone impossible :', e.message))
-  createWindow()
-  app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().length) createWindow()
+ipcMain.handle('rappels-lire', () => resultat(() => ({ ...lireRappels(), notifications: Notification.isSupported() })))
+ipcMain.handle('rappels-ecrire', (_, reglages) =>
+  resultat(() => {
+    const r = normaliserRappels(reglages)
+    // Activer ou changer l'heure : le prochain rappel suit les nouveaux réglages.
+    reglagesRappels.set({ ...r, dernierEnvoi: null })
+    appliquerDemarrage()
+    majIcone()
+    return { ...r, notifications: Notification.isSupported() }
+  }),
+)
+ipcMain.handle('rappels-tester', () => resultat(() => envoyerRappel(true)))
+
+// Une seule instance : relancer l'appli montre la fenêtre déjà ouverte (ou cachée).
+const premiere = SMOKE || app.requestSingleInstanceLock()
+if (!premiere) app.quit()
+else {
+  app.on('second-instance', montrerFenetre)
+  app.on('before-quit', () => {
+    enTrainDeQuitter = true
+    void telephone.arreter()
   })
-})
+  app.whenReady().then(() => {
+    app.setAppUserModelId('fr.legendarydevops.app')
+    if (reglagesTelephone.get('actif') && !SMOKE)
+      telephone.demarrer().catch(e => console.error('Partage téléphone impossible :', e.message))
+    fenetre = createWindow()
+    majIcone()
+    appliquerDemarrage()
+    // Pas de fenêtre ni d'icône (aucune raison de rester) : un lancement en arrière-plan s'arrête.
+    if (EN_ARRIERE_PLAN && !icone) montrerFenetre()
+    if (!SMOKE)
+      setInterval(() => {
+        try {
+          envoyerRappel()
+        } catch (e) {
+          console.error('Rappel impossible :', e.message)
+        }
+      }, 60 * 1000)
+    app.on('activate', () => {
+      if (!BrowserWindow.getAllWindows().length) fenetre = createWindow(true)
+      else montrerFenetre()
+    })
+  })
+}
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })

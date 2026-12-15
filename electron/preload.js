@@ -47,6 +47,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
    * Version téléphone (D-63) : serveur local sur le Wi-Fi, éteint par défaut.
    * Chaque appel renvoie { success, etat: { actif, adresse, lien, qr, origine, derniereActivite } }.
    */
+  /**
+   * Rappels d'encouragement (D-65). Réglages : { actif, frequence, heure, siPause, arrierePlan, demarrage }.
+   * Chaque appel renvoie { success, etat }.
+   */
+  rappels: {
+    lire: () => ipcRenderer.invoke('rappels-lire'),
+    ecrire: reglages => ipcRenderer.invoke('rappels-ecrire', reglages),
+    tester: () => ipcRenderer.invoke('rappels-tester'),
+  },
+
   telephone: {
     etat: () => ipcRenderer.invoke('telephone-etat'),
     demarrer: () => ipcRenderer.invoke('telephone-demarrer'),
