@@ -72,7 +72,16 @@ function Choix({ libelle, options, valeur, onChange }) {
  * « En combien de temps ? » (D-64) : temps restant pour le poste choisi en haut de la page,
  * selon les heures par semaine et le temps passé sur les vidéos, labs et projets.
  */
-export default function TimeSimulator({ poste, postes, socle, modules, questions, resultats, comprendreVus }) {
+export default function TimeSimulator({
+  poste: posteDeLaPage,
+  postes,
+  socle,
+  modules,
+  questions,
+  resultats,
+  comprendreVus,
+  onChoisirPoste,
+}) {
   const [r, setR] = useState(lireReglages)
   useEffect(() => {
     try {
@@ -82,9 +91,15 @@ export default function TimeSimulator({ poste, postes, socle, modules, questions
     }
   }, [r])
   const maj = cle => v => setR(x => ({ ...x, [cle]: v }))
+  // Cible du simulateur : le poste choisi en haut de la page, ou le socle commun à toutes les offres.
+  const SOCLE = { id: 'socle', intitule: 'Socle commun', indispensable: socle, apprecie: [] }
+  const [cibleId, setCibleId] = useState(null)
+  useEffect(() => setCibleId(null), [posteDeLaPage.id])
+  const poste = cibleId === 'socle' ? SOCLE : posteDeLaPage
+  const cibles = [SOCLE, ...postes]
   const donnees = { modules, questions, resultats, comprendreVus, reglages: r }
   const sim = simulerPoste(poste, donnees)
-  const tous = [...postes, { id: 'socle', intitule: 'Socle commun', indispensable: socle, apprecie: [] }].map(p => ({
+  const tous = cibles.map(p => ({
     p,
     sim: p.id === poste.id ? sim : simulerPoste(p, donnees),
   }))
@@ -115,6 +130,16 @@ export default function TimeSimulator({ poste, postes, socle, modules, questions
             max={40}
             step={0.5}
             onChange={maj('heures')}
+          />
+          <Choix
+            libelle="Ce que je vise"
+            options={cibles.map(p => ({ id: p.id, libelle: court(p) }))}
+            valeur={poste.id}
+            onChange={id => {
+              if (id === 'socle') return setCibleId('socle')
+              setCibleId(null)
+              if (id !== posteDeLaPage.id) onChoisirPoste?.(id)
+            }}
           />
           <Choix libelle="Objectif" options={OBJECTIFS} valeur={r.objectif} onChange={maj('objectif')} />
           <Choix libelle="Ton rythme de mémorisation" options={RYTHMES} valeur={r.rythme} onChange={maj('rythme')} />
@@ -165,7 +190,7 @@ export default function TimeSimulator({ poste, postes, socle, modules, questions
             aria-live="polite"
           >
             <p className="text-sm opacity-90">
-              {poste.intitule} · {objectif.libelle}
+              {poste.id === 'socle' ? 'Socle commun à toutes les offres' : poste.intitule} · {objectif.libelle}
             </p>
             <p className="text-5xl font-extrabold mt-2 leading-none" data-testid="sim-semaines">
               {atteint ? 'Atteint' : semaines(sim.semaines)}

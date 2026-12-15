@@ -230,6 +230,7 @@ export default function ObjectiveView() {
           questions={s.questions}
           resultats={s.resultats}
           comprendreVus={s.comprendreVus}
+          onChoisirPoste={choisir}
         />
 
         <section className="panel mt-5" aria-labelledby="titre-detail">

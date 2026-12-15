@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.1 — 2026-12-15
+
+- Simulateur : choix « Ce que je vise », avec le socle commun à toutes les offres en plus des quatre stages.
+
 ## 1.4.0 — 2026-12-15
 
 - Page Paramètres (roue dentée en haut à droite) : rappels, tutos, apparence et « Repartir de zéro », qui quitte le bas de Mon parcours.
