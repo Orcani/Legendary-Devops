@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 2026-12-14 |
-| **État** | Version 1.1.0 · phases 0 à 5 et phases A à F de l'audit terminées · 16 modules, 972 questions (dont 292 avec extrait, au moins 30 % par étape P1), 141 fiches Codex, branche Kubernetes de 150 questions sur 6 étapes, leçons en cinq temps avec ressources, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
+| **État** | Version 1.2.0 (version téléphone, D-63) · phases 0 à 5 et phases A à F de l'audit terminées · 16 modules, 972 questions (dont 292 avec extrait, au moins 30 % par étape P1), 141 fiches Codex, branche Kubernetes de 150 questions sur 6 étapes, leçons en cinq temps avec ressources, page « Mon objectif », révision mélangée, titres liés à la maîtrise · installateur Windows testé (installation et démarrage) · reste : désinstallation et QCM dans la version installée |
 | **Version précédente** | `architecture.v1.md` (archive, ne plus utiliser) |
 
 ---
@@ -905,7 +905,7 @@ Le palier règle les **poids du tirage** (débutant / intermédiaire / avancé) 
 | D-61 | 2026-12-14 | **Leçons en cinq temps** : boutons de méthode, « À toi de reproduire », « Côté sécurité » après le quiz ; ressources vidéo (Xavki, Nana), cours (Stéphane Robert), lab (Killercoda, KodeKloud, Isovalent) | Méthode d'apprentissage recommandée par les conseils DevSecOps reçus ; liens vérifiés un par un |
 | D-62 | 2026-12-14 | **Phases E et F** : 6 étapes Kubernetes de 25 questions alignées sur les domaines CKAD plus la sécurité ; 2 questions avec extrait par étape P2 | Rendre « Kubernetes intermédiaire » crédible ; les étapes P2 n'avaient aucun extrait |
 
-## D-63 · Version téléphone synchronisée sur le Wi-Fi (branche telephone-wifi)
+## D-63 · Version téléphone synchronisée sur le Wi-Fi (1.2.0)
 
 - Le PC fait référence. « Ouvrir sur mon téléphone » allume un serveur HTTP (`electron/telephone.js`, port 47610), éteint par défaut, qui sert `dist/` et deux routes : `GET /api/progression` et `POST /api/sync`.
 - Accès : code aléatoire dans le QR code, gardé en cookie HttpOnly et dans l'adresse (raccourci iPhone). « Nouveau code » révoque les téléphones associés.

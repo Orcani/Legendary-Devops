@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.2.0 — 2026-12-15
+
+Version téléphone, synchronisée sur le Wi-Fi.
+
+- Bouton « Ouvrir sur mon téléphone » : partage sur le réseau local, éteint par défaut, protégé par un code transmis par QR code. Le partage se rallume au lancement suivant tant qu'il n'est pas arrêté.
+- Tuto Android et iPhone dans la fenêtre du QR code.
+- Sur le téléphone : appli installable sur l'écran d'accueil, utilisable sans Wi-Fi sur Android, progression gardée en local puis envoyée au PC.
+- Fusion des progressions : la réponse la plus récente compte, les tentatives s'additionnent, aucune session comptée deux fois. Chaque réponse est désormais datée.
+- Quiz et onglets adaptés aux petits écrans.
+
 ## 1.1.0 — 2026-12-15
 
 Mise en œuvre de l'audit pédagogique du 14 décembre 2026 (phases A à F).
