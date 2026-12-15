@@ -9,6 +9,7 @@ import { pluriel } from '../lib/format'
 import AppHeader from '../components/shared/AppHeader'
 import BasesGauge from '../components/objective/BasesGauge'
 import ReadinessBar from '../components/objective/ReadinessBar'
+import TimeSimulator from '../components/objective/TimeSimulator'
 
 const CLE_POSTE = 'devops-quiz-objectif-poste'
 const NB_A_TRAVAILLER = 4
@@ -220,6 +221,16 @@ export default function ObjectiveView() {
             </p>
           )}
         </section>
+
+        <TimeSimulator
+          poste={poste}
+          postes={postes}
+          socle={s.objectifs.socle}
+          modules={s.modules}
+          questions={s.questions}
+          resultats={s.resultats}
+          comprendreVus={s.comprendreVus}
+        />
 
         <section className="panel mt-5" aria-labelledby="titre-detail">
           <div className="flex items-center justify-between gap-4">

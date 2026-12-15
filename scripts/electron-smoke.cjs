@@ -213,6 +213,13 @@ async function main() {
     )
     await click('Stage SRE')
     await until("document.querySelector('main').innerText.includes('Prometheus')")
+    // Simulateur « En combien de temps ? » (D-64) : le curseur des heures change le nombre de semaines.
+    await until("!!document.querySelector('[data-testid=sim-semaines]')")
+    const avant = await run("document.querySelector('[data-testid=sim-semaines]').textContent")
+    await run(
+      `(() => { const i = document.getElementById('sim-heures'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '40'); i.dispatchEvent(new Event('input', { bubbles: true })) })()`,
+    )
+    await until(`document.querySelector('[data-testid=sim-semaines]').textContent !== ${JSON.stringify(avant)}`)
     await capture('objectif')
     await start()
     await correct()

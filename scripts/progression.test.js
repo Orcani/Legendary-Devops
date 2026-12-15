@@ -689,3 +689,51 @@ test('téléphone : serveur Wi-Fi protégé par le code, synchronisation de bout
     'la carte Wi-Fi passe avant les cartes virtuelles',
   )
 })
+
+test('simulateur : temps restant par activité, étapes commencées et projets', async () => {
+  const { simulerPoste, REGLAGES_DEFAUT, HEURES_PAR_PROJET } = await import('../src/lib/simulation.js')
+  const choix = ['a', 'b', 'c', 'd'].map(id => ({ id }))
+  const questions = Array.from({ length: 10 }, (_, i) => ({
+    id: 'q' + i,
+    sous_module_id: 's1',
+    reponse_correcte: 'a',
+    choix,
+  }))
+  const modules = [
+    {
+      id: 'm',
+      label: 'Module',
+      sous_modules: [
+        {
+          id: 's1',
+          comprendre: { notions: Array(180).fill('mot').join(' '), a_reproduire: ['un', 'deux'] },
+          ressources: [{ type: 'video' }, { type: 'lab' }],
+        },
+      ],
+    },
+  ]
+  const poste = { indispensable: ['s1', 'inconnue'], apprecie: [] }
+  const base = { modules, questions, resultats: {}, aujourdhui: new Date(2026, 11, 15) }
+  const r = simulerPoste(poste, { ...base, reglages: { ...REGLAGES_DEFAUT, projets: 0 } })
+  // Leçon : 180 mots = 1 min + 2 exercices × 6 min ; 7 questions × 2,2 × 1,15 ; 60 min de vidéo ; 90 min de lab.
+  assert.ok(Math.abs(r.heuresParPart.lecon * 60 - 13) < 0.01)
+  assert.ok(Math.abs(r.heuresParPart.quiz * 60 - 7 * 2.2 * 1.15) < 0.01)
+  assert.equal(r.heuresParPart.ressources, 1)
+  assert.equal(r.heuresParPart.labs, 1.5)
+  assert.equal(r.questionsRestantes, 7)
+  assert.equal(r.etapes, 1)
+  // Étape déjà lue : seuls les quiz restent. Projets : 20 h chacun.
+  const lue = simulerPoste(poste, { ...base, comprendreVus: ['s1'], reglages: { ...REGLAGES_DEFAUT, projets: 2 } })
+  assert.equal(lue.heuresParPart.lecon + lue.heuresParPart.ressources + lue.heuresParPart.labs, 0)
+  assert.equal(lue.heuresParPart.projets, 2 * HEURES_PAR_PROJET)
+  // Objectif déjà atteint : rien à faire sur l'étape.
+  const resultats = Object.fromEntries(
+    questions.slice(0, 7).map(q => [q.id, { tentatives: 1, reussites: 1, derniere: true }]),
+  )
+  const fait = simulerPoste(poste, { ...base, resultats, reglages: { ...REGLAGES_DEFAUT, projets: 0 } })
+  assert.equal(fait.heures, 0)
+  // Semaines et date d'arrivée suivent les heures par semaine.
+  const s = simulerPoste(poste, { ...base, reglages: { ...REGLAGES_DEFAUT, projets: 1, heures: 10 } })
+  assert.ok(Math.abs(s.semaines - s.heures / 10) < 1e-9)
+  assert.ok(s.arrivee > base.aujourdhui)
+})

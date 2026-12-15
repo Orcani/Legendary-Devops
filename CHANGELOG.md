@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.0 — 2026-12-15
+
+- Simulateur « En combien de temps ? » sur la page Mon objectif : heures par semaine, objectif, rythme de mémorisation, temps de vidéos, de labs et de projets. Il donne le nombre de semaines, la date d'arrivée, la comparaison des postes et le temps par module, à partir de ta progression.
+
 ## 1.2.0 — 2026-12-15
 
 Version téléphone, synchronisée sur le Wi-Fi.
