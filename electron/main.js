@@ -248,7 +248,9 @@ else {
     void telephone.arreter()
   })
   app.whenReady().then(() => {
-    app.setAppUserModelId('fr.legendarydevops.app')
+    // Seulement pour l'appli installée : en développement ou en test, Electron créerait un raccourci
+    // « Electron » avec le même identifiant, et Windows afficherait son atome dans la barre des tâches.
+    if (app.isPackaged && !SMOKE) app.setAppUserModelId('fr.legendarydevops.app')
     if (reglagesTelephone.get('actif') && !SMOKE)
       telephone.demarrer().catch(e => console.error('Partage téléphone impossible :', e.message))
     fenetre = createWindow()

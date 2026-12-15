@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.2 — 2026-12-15
+
+- Barre des tâches : le logo de l'appli remplace l'atome d'Electron (raccourci de test qui partageait l'identifiant de l'appli).
+
 ## 1.4.1 — 2026-12-15
 
 - Simulateur : choix « Ce que je vise », avec le socle commun à toutes les offres en plus des quatre stages.
