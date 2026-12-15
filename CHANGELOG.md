@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.5.0 — 2026-12-15
+
+- Nouveau module « Cybersécurité — DevSecOps » : 6 étapes (penser comme un défenseur, OWASP Top 10, chiffrement et identité, sécurité dès la conception, chaîne logicielle, détection et réponse aux incidents), 108 questions et 23 fiches Codex.
+- Ressources vérifiées : cours de Stéphane Robert, OWASP, ANSSI (SecNumacadémie), labs PortSwigger et Juice Shop.
+- Mon objectif : nouveau poste « Stage DevSecOps · Cybersécurité ».
+
 ## 1.4.2 — 2026-12-15
 
 - Barre des tâches : le logo de l'appli remplace l'atome d'Electron (raccourci de test qui partageait l'identifiant de l'appli).
